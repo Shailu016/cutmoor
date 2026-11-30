@@ -197,8 +197,8 @@ export function BenchmarksPage() {
             <li><code>node scripts/make-card-art.mjs &lt;preview-origin&gt;</code> to repeat the real tool-page captures</li>
           </ul>
           <p>
-            Read the <Link to="/editorial">editorial policy</Link> for how corrections are handled, or the{" "}
-            <Link to="/changelog">changelog</Link> for recent changes to tools and evidence.
+            Read the <Link className="text-link" to="/editorial">editorial policy</Link> for how corrections are handled, or the{" "}
+            <Link className="text-link" to="/changelog">changelog</Link> for recent changes to tools and evidence.
           </p>
         </section>
 

@@ -40,6 +40,12 @@
   font-size: 0.9rem;
 }
 
+.article-section .text-link {
+  color: var(--accent-strong, #1f37c4);
+  text-decoration: underline;
+  text-underline-offset: 3px;
+}
+
 .changelog-list {
   display: grid;
   gap: 1.5rem;

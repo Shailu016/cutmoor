@@ -22,7 +22,10 @@ const PAGES = ["/", "/tools/", "/tools/compress/", "/tools/convert-image/", "/gu
 const browser = await puppeteer.launch({
   executablePath: process.env.CHROME_PATH ?? "C:/Program Files/Google/Chrome/Application/chrome.exe",
   headless: true,
-  args: process.env.CI ? ["--no-sandbox"] : [],
+  args: [
+    ...(process.env.CI ? ["--no-sandbox"] : []),
+    ...(process.env.CHROME_ARGS ?? "").split(" ").filter(Boolean),
+  ],
   protocolTimeout: 300_000,
 });
 const page = await browser.newPage();
