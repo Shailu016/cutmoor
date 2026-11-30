@@ -3,122 +3,93 @@ import type { GuideBody } from "../../types";
 export const body: GuideBody = {
   sections: [
     {
-      heading: "What a trim actually does",
+      heading: "What Cutmoor's trim tool does",
       paragraphs: [
-        "Every trimmed export is one of two operations. The tool can copy the compressed video stream and throw away the packets outside your range, or it can decode the frames, cut at the exact moment you chose, and encode a new stream. The first is fast and lossless. The second is slower and always changes the picture a little, even at high quality settings.",
-        "That difference explains most surprises people hit: a clip that starts a second early, a file that looks softer after export, or a one-minute cut that takes longer than expected. None of it is random. It comes down to where the cut lands relative to keyframes.",
+        "Cutmoor keeps one continuous section of a video: everything from Start up to End, and discards the material outside that range. It then decodes and re-encodes that range as an MP4 with H.264 video and AAC audio. The cut does not snap back to the nearest keyframe, which makes the tool useful when the first frame of a short clip matters.",
+        "This is not a middle-cut editor. To remove a section from the middle, export the footage before and after it as two clips, then join those clips in an editor. Cutmoor also does not resize the picture or expose codec, bitrate, preset, or frame-rate controls in the trim tool.",
       ],
       callout:
-        "Rule of thumb: copy when you need speed or an archive cut, re-encode when the exact frame matters.",
+        "Cutmoor always re-encodes a trim. Stream copy is not offered, so do not expect a bit-for-bit copy or the speed of a remux.",
     },
     {
-      heading: "Keyframes decide where a fast cut can land",
+      heading: "Set the Start and End fields",
       paragraphs: [
-        "Video compression does not store every frame in full. It stores keyframes, also called I-frames, and then a run of predicted frames that only describe what changed. A typical keyframe interval is one to ten seconds. Encoders such as x264 default to 250 frames, which is about 8.3 seconds at 30 fps.",
-        "A stream copy can only start on a keyframe. Ask for 00:00:05.000 and the nearest keyframe might be at 4.2 seconds. The export will either start at 4.2 or pad the gap, depending on the tool. The picture is untouched, but the timing is not what you requested. If the first frame must be exact, a copy is the wrong tool.",
+        "Choose a video first. Cutmoor reads its duration, fills Start with 0:00 and End with the full duration, and shows a Keeping preview as you edit the range. End must be later than Start.",
+        "Both fields accept seconds, minutes and seconds, or hours, minutes and seconds. Decimals are allowed. For example, 83, 1:23, and 01:02:03.5 are valid timecodes. Clear End to keep everything from Start to the end of the file.",
       ],
       bullets: [
-        "Keyframe spacing is set by the encoder, not by the file extension.",
-        "Long GOPs are efficient but make fast cuts coarser.",
-        "Phone footage often uses short GOPs, so copy cuts land closer to the request.",
+        "To remove an introduction, set Start to the first frame you want to keep. Leave End blank to keep the rest, or enter a later End boundary.",
+        "To remove an ending, leave Start at 0:00 (or at the first frame you want to keep) and set End to the first frame you want to exclude.",
+        "To keep only the middle, enter both boundaries. The result is still one continuous clip.",
+        "Use a player's timecode as a guide, then check the export: players and containers can report slightly different durations.",
       ],
     },
     {
-      heading: "Fast trim vs exact trim",
+      heading: "Trim, download, and check the edges",
       paragraphs: [
-        "Most editors hide this choice behind labels like fast, precise, or smart. The labels vary; the trade-off does not.",
-      ],
-      table: {
-        headers: ["Method", "What happens", "Speed", "Quality", "Best for"],
-        rows: [
-          [
-            "Stream copy",
-            "Cuts at the nearest keyframe and copies compressed packets",
-            "Seconds",
-            "No loss",
-            "Rough cuts, archives, long recordings",
-          ],
-          [
-            "Exact re-encode",
-            "Decodes and re-encodes from the requested frame",
-            "Slower",
-            "One generation of loss",
-            "Frame-accurate clips, social posts",
-          ],
-          [
-            "Smart cut",
-            "Copies the middle, re-encodes the first and last GOP",
-            "Moderate",
-            "Minimal loss",
-            "Editing workflows that need both",
-          ],
-        ],
-        caption:
-          "Stream copy is sometimes called trimming without re-encoding. Smart cuts are often the default in desktop editors.",
-      },
-    },
-    {
-      heading: "Step by step",
-      paragraphs: [
-        "A clean trim takes less than a minute once you know which mode you are using.",
+        "Press Trim video and keep the tab open while the selected range is encoded on your device. When the job finishes, download the MP4 from the result panel. Processing takes longer than a stream copy because every exported frame is encoded again.",
       ],
       bullets: [
-        "Load the file and set the in and out points. Write down the exact timecodes.",
-        "Decide whether the first frame must be exact. If yes, choose exact trim. If no, choose stream copy.",
-        "Keep the source resolution, frame rate, and rotation. A trim is not the place to resize.",
-        "Export to MP4 with H.264 video and AAC audio unless the source uses another codec you need to preserve.",
-        "Play the first and last two seconds. Check for a frozen frame, a black flash, or audio that starts late.",
-        "Keep the original file until the export has been checked on a second device.",
+        "Play the first and last two seconds. Check for a missing word, a black flash, or an abrupt cut.",
+        "Compare the exported duration with End minus Start. Small differences can come from frame boundaries and container timing.",
+        "Check that speech still matches the picture, especially with variable-frame-rate phone footage.",
+        "Check orientation on a second player. Rotation metadata can be handled differently by different workflows.",
+        "Keep the original until the downloaded clip has passed these checks.",
       ],
     },
     {
-      heading: "When quality is lost",
+      heading: "Why re-encoding avoids a keyframe snap",
       paragraphs: [
-        "A single re-encode at a sane setting is hard to see. H.264 at CRF 18 to 20 is visually near-lossless for most footage; CRF 23 is the common default and still good; CRF 28 starts to smooth skin, gradients, and fine grain. The damage comes from stacking generations: trim, then compress, then add captions, then resize, with a fresh encode each time.",
-        "Other avoidable losses: exporting at a higher resolution than the source, forcing a frame rate change, and using a bitrate below what the content needs. A static interview survives 3 Mbps at 1080p. Fast motion, confetti, and water need far more.",
-        "In a command-line tool, a stream copy looks like this: ffmpeg -ss 00:01:23.500 -i input.mp4 -t 12 -c copy output.mp4. Remove -c copy and the same command re-encodes, which makes the start frame accurate. In browser tools such as Cutmoor, the export dialog usually exposes the same choice as a speed or quality setting.",
+        "For background, compressed video stores occasional keyframes and predicted frames between them. A stream-copy cut can only begin at a keyframe, so a requested start at five seconds may land earlier. Re-encoding decodes the frames around the requested range and builds a new stream, allowing the cut to start at the requested frame instead.",
+        "That accuracy has a cost: a new lossy generation and more processing time. Some desktop editors offer a choice between stream copy and re-encode. Cutmoor does not expose that choice; its trim workflow is the re-encode path.",
       ],
     },
     {
-      heading: "Common mistakes",
+      heading: "Quality and output format",
       paragraphs: [
-        "Most bad trims are caused by a small set of habits. Fix these and the rest becomes predictable.",
+        "The output is H.264 video with AAC audio in an MP4 container. The source dimensions are not deliberately changed, but the picture and sound are encoded again. A single high-quality export is usually difficult to distinguish from the source at normal viewing size; repeated trims and conversions are more likely to show softness or artifacts.",
+        "Trim before compressing so deleted footage does not cost encoding time. Avoid converting a file immediately before trimming unless the conversion is needed for compatibility: that creates an extra generation. If you only need to shorten a clip, do not run a separate compression pass as well.",
+      ],
+    },
+    {
+      heading: "Common trim problems",
+      paragraphs: [
+        "Most failures are range or source-file issues rather than encoder settings.",
       ],
       bullets: [
-        "Assuming a fast cut is frame-accurate because the timeline shows the exact time.",
-        "Re-encoding a file that only needed a copy, then compressing it again.",
-        "Cutting inside the first or last keyframe interval and losing a second of usable footage.",
-        "Trimming a variable frame rate phone clip and blaming the editor for audio drift.",
-        "Exporting over the only copy of the original.",
-        "Ignoring rotation metadata, which can leave a vertical clip sideways after a copy.",
+        "Invalid range: End is blank only when you intend to keep the rest; otherwise make it later than Start.",
+        "An unexpected timecode: use decimal seconds such as 12.5 if minutes and seconds are causing confusion.",
+        "A slow or failed job: close heavy tabs and try a shorter clip, particularly on a phone.",
+        "Soft output: start from the original rather than a downloaded social-media copy, and avoid repeated exports.",
+        "A sideways result: check the source in another player and use the rotation tool if its metadata is not being respected.",
       ],
     },
   ],
   faqs: [
     {
-      question: "Does trimming a video reduce quality?",
+      question: "Does Cutmoor trim without re-encoding?",
       answer:
-        "Only when the tool re-encodes. A stream copy keeps the original frames bit for bit. An exact trim re-encodes and loses a small amount, which is usually invisible at CRF 18 to 20 but adds up over repeated exports.",
+        "No. Cutmoor decodes and re-encodes the selected range to H.264 MP4 with AAC audio. This avoids keyframe snapping but adds a lossy generation and takes longer than stream copy.",
     },
     {
-      question: "Why does my trimmed clip start earlier than the time I set?",
+      question: "Can I remove a section from the middle?",
       answer:
-        "The cut snapped to the previous keyframe. Use exact trim, or set the in point a keyframe or two later if the tool only supports copy.",
+        "Not in one trim. Export the part before the section and the part after it as separate clips, then join them in an editor. Start and End define one continuous range only.",
     },
     {
-      question: "Can I trim without re-encoding in a browser?",
+      question: "What time formats can I enter?",
       answer:
-        "Sometimes. Browsers can copy some MP4 streams, but support depends on the codec and container. If the option is not offered, the tool is re-encoding.",
+        "Seconds such as 83, minutes and seconds such as 1:23, or hours, minutes and seconds such as 1:02:03. Decimals such as 1:02:03.5 are also accepted.",
     },
     {
-      question: "What is the best format for a trimmed clip?",
+      question: "Does trimming change the resolution or frame rate?",
       answer:
-        "MP4 with H.264 video and AAC audio is the safest choice. It plays nearly everywhere and is accepted by every major platform.",
+        "The trim tool does not ask you to change them and does not deliberately resize the picture. It re-encodes the source range to H.264 and AAC, so some quality loss is still possible.",
     },
     {
-      question: "Should I trim before or after compressing?",
+      question: "Should I trim before compressing?",
       answer:
-        "Trim first. Compressing footage you are about to delete wastes time and, if you export twice, adds an extra generation of loss.",
+        "Yes. Remove unwanted footage first, then compress only if the result still needs to be smaller. That avoids spending time encoding footage you will discard.",
     },
   ],
 };

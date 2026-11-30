@@ -33,6 +33,11 @@ export interface CardArtEntry {
   /** frames only: how many frames the picture holds, and the sample text the tool's stand-in engine wrote. */
   frames?: number;
   sampleText?: string;
+  /** Provenance for real tool-page captures. Older entries may not have these fields. */
+  sourceFile?: string;
+  sourceSha256?: string;
+  capturedAt?: string;
+  browser?: string;
 }
 
 export const CARD_ART: Record<string, CardArtEntry> = ${JSON.stringify(existing, null, 2)};

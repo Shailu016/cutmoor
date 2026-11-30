@@ -10,7 +10,7 @@ export const meta: GuideMeta = {
     "A 1080 × 1350 photo is the safe portrait post for Instagram. A 1200 × 630 image is the safe link preview. Everything else is a crop decision.",
   category: "Social media",
   published: "2026-11-11",
-  modified: "2026-11-11",
+  modified: "2026-11-30",
   readingMinutes: 8,
   tools: ["resize-image", "compress-image", "crop-image"],
 };

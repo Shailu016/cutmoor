@@ -23,7 +23,7 @@ describe("tool search", () => {
 
   const cases: Array<[string, string]> = [
     ["make video smaller", "compress"],
-    ["jpeg to png", "jpg-to-png"],
+    ["jpeg to png", "convert-image"],
     ["remove sound", "mute-video"],
     ["join clips", "merge-videos"],
     ["combine videos", "merge-videos"],
@@ -37,7 +37,7 @@ describe("tool search", () => {
     ["play backwards", "reverse-video"],
     ["flip video", "rotate-video"],
     ["iphone photo", "heic-to-jpg"],
-    ["webp", "webp-to-jpg"],
+    ["webp", "convert-image"],
     ["circle crop", "crop-image"],
     ["add music", "add-audio-to-video"],
     ["slideshow", "slideshow-maker"],
@@ -103,10 +103,16 @@ describe("tool search", () => {
     expect(best("slow motion")).toEqual(["video-speed"]);
   });
 
-  it("goes straight to a conversion page that exists", () => {
-    expect(best("jpeg to png")).toEqual(["jpg-to-png"]);
-    expect(best("WebP to JPG")).toEqual(["webp-to-jpg"]);
+  it.each(["jpeg to png", "WebP to JPG", "PNG to JPG", "SVG to PNG", "AVIF to JPG", "turn a JPEG into a PNG"])(
+    'sends "%s" to the canonical image conversion hub',
+    (query) => {
+      expect(best(query)).toEqual(["convert-image"]);
+    },
+  );
+
+  it("still goes straight to a dedicated conversion page that exists", () => {
     expect(best("gif to mp4")).toEqual(["gif-to-mp4"]);
+    expect(best("how to turn heic to jpg")).toEqual(["heic-to-jpg"]);
   });
 
   it("puts tools named after the words ahead of tools that only mention them", () => {

@@ -36,13 +36,16 @@ export type CaptionErrorCode =
   | "internal";
 
 export class CaptionError extends Error {
+  readonly code: CaptionErrorCode;
+
   constructor(
-    readonly code: CaptionErrorCode,
+    code: CaptionErrorCode,
     message: string,
     options?: { cause?: unknown },
   ) {
     super(message, options);
     this.name = "CaptionError";
+    this.code = code;
   }
 }
 

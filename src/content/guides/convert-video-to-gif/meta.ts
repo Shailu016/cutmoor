@@ -10,7 +10,7 @@ export const meta: GuideMeta = {
     "A GIF stores every frame as a full picture with at most 256 colours. Keep it short, narrow, and at a low frame rate, and it stays small enough to share.",
   category: "Conversion",
   published: "2026-11-13",
-  modified: "2026-11-13",
+  modified: "2026-11-30",
   readingMinutes: 7,
   tools: ["convert", "trim"],
 };

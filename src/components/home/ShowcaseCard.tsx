@@ -27,7 +27,7 @@ export function caption(slug: string, art: CardArtEntry): string {
   switch (slug) {
     case "compress":
     case "compress-image":
-      return `Looks the same. ${saved}% smaller.`;
+      return `${saved}% smaller in this generated sample. Compare before and after.`;
     case "auto-captions":
       return "Captions that light up word by word. Sample text.";
     case "convert-image":

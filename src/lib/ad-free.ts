@@ -3,6 +3,8 @@
  * that only allows our own model host, and its privacy promise says it loads nothing from advertisers.
  * Every place that adds an ad script, an ad meta tag or an ad slot asks this first.
  */
+import { metaForPath } from "./seo";
+
 const AD_FREE_PREFIXES = ["/tools/auto-captions"];
 
 export function isAdFreePath(pathname: string): boolean {
@@ -18,4 +20,22 @@ export function isAdFreePath(pathname: string): boolean {
  */
 export function crossesAdFreeBoundary(fromPath: string, toPath: string): boolean {
   return isAdFreePath(fromPath) !== isAdFreePath(toPath);
+}
+
+/** Ads belong on substantive discovery/tool/article pages, not legal, contact, utility, or security-isolated pages. */
+export function canServeAds(pathname: string): boolean {
+  if (isAdFreePath(pathname) || metaForPath(pathname).noindex) return false;
+  const path = (pathname.split("?")[0].split("#")[0] || "/").replace(/\/+$/, "") || "/";
+  return (
+    path === "/" ||
+    path === "/tools" ||
+    path.startsWith("/tools/") ||
+    path === "/guides" ||
+    path.startsWith("/guides/")
+  );
+}
+
+/** Auto ads cannot be unloaded by React, so crossing this policy boundary needs a new document. */
+export function crossesAdServingBoundary(fromPath: string, toPath: string): boolean {
+  return canServeAds(fromPath) !== canServeAds(toPath);
 }

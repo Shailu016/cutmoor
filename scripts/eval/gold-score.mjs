@@ -12,33 +12,13 @@
  *        [--out results.json] [--md report.md] [--thresholds thresholds.json] [--json]
  */
 
-import { register } from "node:module";
-import { spawnSync } from "node:child_process";
-import { fileURLToPath } from "node:url";
+import { registerHooks } from "node:module";
 import { existsSync } from "node:fs";
 import { readFile, writeFile } from "node:fs/promises";
 import process from "node:process";
+import { resolve } from "./ts-hooks.mjs";
 
-/*
- * Same Node 24 re-exec as run.mjs: the frozen contracts.ts uses a TypeScript parameter property,
- * which strip-only type removal refuses to run. Re-exec once with the full transform so plain
- * `node scripts/eval/gold-score.mjs` needs no loader package and no build step.
- */
-if (process.env.CUTMOOR_GOLD_TRANSFORM !== "1" && !process.execArgv.includes("--experimental-transform-types")) {
-  const child = spawnSync(
-    process.execPath,
-    [
-      "--experimental-transform-types",
-      "--disable-warning=ExperimentalWarning",
-      fileURLToPath(import.meta.url),
-      ...process.argv.slice(2),
-    ],
-    { stdio: "inherit", env: { ...process.env, CUTMOOR_GOLD_TRANSFORM: "1" } },
-  );
-  process.exit(child.status ?? 1);
-}
-
-register(new URL("./ts-hooks.mjs", import.meta.url));
+registerHooks({ resolve });
 
 const USAGE = `Cutmoor gold-set scorer - multi-reference WER, hallucination and timing metrics.
 

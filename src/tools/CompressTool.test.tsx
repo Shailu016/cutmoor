@@ -236,6 +236,23 @@ describe("CompressTool chooses an engine", () => {
     expect(mocks.native.calls).toHaveLength(0);
     expect(mocks.encoder.calls[0].outputName).toBe("clip-compressed.mp4");
     expect(mocks.encoder.calls[0].args("input.hevc")).toContain("libx264");
+    expect(mocks.encoder.calls[0].onProgress).toEqual(expect.any(Function));
+    expect(mocks.encoder.progress).toHaveLength(0);
+    expect(container.textContent).toContain("Your file is ready");
+  });
+
+  it("passes scoped progress to the FFmpeg fallback without a global subscription", async () => {
+    mocks.native.error = new Error("browser encoder failed");
+    await pick(videoFile());
+
+    const run = runButton();
+    if (!run) throw new Error("no run button");
+    await click(run);
+
+    expect(mocks.native.calls).toHaveLength(1);
+    expect(mocks.encoder.calls).toHaveLength(1);
+    expect(mocks.encoder.calls[0].onProgress).toEqual(expect.any(Function));
+    expect(mocks.encoder.progress).toHaveLength(0);
     expect(container.textContent).toContain("Your file is ready");
   });
 });

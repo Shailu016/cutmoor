@@ -3,6 +3,9 @@
   "private": true,
   "version": "0.1.0",
   "type": "module",
+  "engines": {
+    "node": "^24.0.0 || >=26.0.0"
+  },
   "description": "Cutmoor — the browser video and image toolkit. Compress, crop, trim, convert, extract audio, resize images, and convert HEIC to JPG without uploading.",
   "scripts": {
     "dev": "vite",
@@ -19,7 +22,9 @@
     "models:build": "node scripts/models/build-manifest.mjs",
     "models:verify": "node scripts/models/verify-manifest.mjs",
     "models:upload": "node scripts/models/upload-r2.mjs",
-    "verify:captions": "node scripts/verify/captions-network.mjs"
+    "verify:captions": "node scripts/verify/captions-network.mjs",
+    "verify:seo": "node scripts/verify/seo.mjs",
+    "verify:redirects": "node scripts/verify/redirects-http.mjs"
   },
   "dependencies": {
     "@ffmpeg/core": "^0.12.10",
@@ -48,7 +53,7 @@
     "@vitejs/plugin-react": "^4.3.4",
     "jsdom": "^25.0.1",
     "typescript": "~5.9.3",
-    "vite": "^6.0.0",
-    "vitest": "^3.2.7"
+    "vite": "^6.4.0",
+    "vitest": "^5.1.2"
   }
 }

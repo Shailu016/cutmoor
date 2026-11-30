@@ -2,7 +2,7 @@ import { useEffect, useRef, useState } from "react";
 import { Outlet, useLocation } from "react-router-dom";
 import { Link, NavLink } from "./Link";
 import { ArrowRight, Menu, X } from "lucide-react";
-import { isAdFreePath } from "../lib/ad-free";
+import { canServeAds } from "../lib/ad-free";
 import { takeTransitionFlag } from "../lib/motion";
 import { AdSlot } from "./AdSlot";
 import { ToolIcon } from "./ToolIcon";
@@ -31,7 +31,7 @@ const FOOTER = [
       { to: "/tools/convert-image", label: "Convert image" },
       { to: "/tools/heic-to-jpg", label: "HEIC to JPG" },
       { to: "/tools/crop-image", label: "Crop image" },
-      { to: "/tools/webp-to-jpg", label: "WebP to JPG" },
+      { to: "/tools/convert-image/?from=webp&to=jpg", label: "WebP to JPG" },
       { to: "/tools/remove-photo-metadata", label: "Remove photo metadata" },
       { to: "/tools/blur-image", label: "Blur part of an image" },
     ],
@@ -40,14 +40,17 @@ const FOOTER = [
     title: "Learn",
     links: [
       { to: "/guides", label: "Guides" },
+      { to: "/benchmarks", label: "Benchmarks & methodology" },
       { to: "/guides/compress-video-for-whatsapp", label: "WhatsApp limits" },
       { to: "/guides/social-media-image-sizes", label: "Image sizes" },
       { to: "/editorial", label: "Editorial policy" },
+      { to: "/changelog", label: "Changelog" },
     ],
   },
   {
     title: "Site",
     links: [
+      { to: "/tools", label: "All tools" },
       { to: "/about", label: "About" },
       { to: "/contact", label: "Contact" },
       { to: "/privacy", label: "Privacy" },
@@ -105,6 +108,17 @@ export function SiteLayout() {
   const firstRender = useRef(true);
 
   const toolsActive = location.pathname.startsWith("/tools");
+  const adServing = canServeAds(location.pathname);
+  const adServingRef = useRef(adServing);
+
+  useEffect(() => {
+    // Back/forward navigation can cross the ad-policy boundary without our Link component. Auto ads cannot be
+    // unloaded by React, so use a document load to guarantee the suppressed page stays ad-free.
+    if (adServingRef.current !== adServing) {
+      adServingRef.current = adServing;
+      window.location.assign(`${location.pathname}${location.search}${location.hash}`);
+    }
+  }, [adServing, location.pathname, location.search, location.hash]);
 
   useEffect(() => {
     // The first paint is prerendered, so the entrance animation only runs on
@@ -294,7 +308,7 @@ export function SiteLayout() {
         <Outlet />
       </main>
 
-      {SHOW_FOOTER_AD && !isAdFreePath(location.pathname) && (
+      {SHOW_FOOTER_AD && canServeAds(location.pathname) && (
         <div className="shell footer-ad">
           <AdSlot slot={import.meta.env.VITE_ADSENSE_SLOT_FOOTER} />
         </div>

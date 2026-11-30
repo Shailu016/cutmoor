@@ -83,6 +83,12 @@ export function createBurnInExporter(): BurnInExporter {
 
       const input = new Input({ source: new BlobSource(file), formats: ALL_FORMATS });
       let conversion: Conversion | null = null;
+      let cancellation: Promise<void> | null = null;
+      const cancelConversion = (): Promise<void> => {
+        if (!conversion) return Promise.resolve();
+        cancellation ??= conversion.cancel().catch(() => undefined);
+        return cancellation;
+      };
       // Rejects the moment the signal fires, so every setup step below (probing, planning, font loading)
       // can be raced against it and a cancel is never stuck behind a slow await.
       let rejectAbort: (error: CaptionError) => void = () => {};
@@ -92,7 +98,7 @@ export function createBurnInExporter(): BurnInExporter {
       abortPromise.catch(() => undefined); // never an unhandled rejection if nothing is racing it right now
       const onAbort = () => {
         rejectAbort(aborted());
-        void conversion?.cancel();
+        void cancelConversion();
       };
       signal?.addEventListener("abort", onAbort, { once: true });
       const guard = <T,>(promise: Promise<T>): Promise<T> => (signal ? Promise.race([promise, abortPromise]) : promise);
@@ -152,9 +158,10 @@ export function createBurnInExporter(): BurnInExporter {
 
         // Conversion shifts every frame so the file starts at 0, but caption events are on the source's own
         // timeline (the audio reader keeps source timestamps). Add the shift back before comparing.
+        // Conversion clamps a negative source start to zero, so caption time must use that same clamped shift.
         const sourceStartSeconds = Math.max(await guard(input.getFirstTimestamp()), 0);
 
-        conversion = await guard(Conversion.init({
+        const initialization = Conversion.init({
           input,
           output,
           showWarnings: false,
@@ -175,7 +182,13 @@ export function createBurnInExporter(): BurnInExporter {
               return canvas;
             },
           },
-        }));
+        }).then((created) => {
+          // If abort won the race while init was pending, capture the late conversion so it is still cancelled.
+          conversion = created;
+          if (signal?.aborted) void cancelConversion();
+          return created;
+        });
+        conversion = await guard(initialization);
 
         const lostAudio = conversion.discardedTracks.find((d) => d.track.isAudioTrack() && d.reason !== "discarded_by_user");
         if (!conversion.isValid || !conversion.utilizedTracks.some((t) => t.isVideoTrack())) {
@@ -201,11 +214,7 @@ export function createBurnInExporter(): BurnInExporter {
         onProgress?.(1);
         return writer.toBlob(MP4_MIME);
       } catch (error) {
-        try {
-          await conversion?.cancel();
-        } catch {
-          /* already finished or cancelled */
-        }
+        await cancelConversion();
         throw toCaptionError(error, signal);
       } finally {
         signal?.removeEventListener("abort", onAbort);

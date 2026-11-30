@@ -6,6 +6,40 @@ import { join } from "node:path";
 import type { Plugin } from "vite";
 import { ffmpegCoreHashes, resolveFfmpegBase, resolveSiteUrl } from "./scripts/deploy-env.mjs";
 
+function redirectMiddleware(root: string) {
+  let redirectsPromise: Promise<Map<string, string>> | null = null;
+  const redirects = () => {
+    redirectsPromise ??= readFile(join(root, "dist", "_redirects"), "utf8")
+      .catch(() => readFile(join(root, "public", "_redirects"), "utf8"))
+      .then((text) => new Map(text.split(/\r?\n/).flatMap((line) => {
+        const trimmed = line.trim();
+        if (!trimmed || trimmed.startsWith("#")) return [];
+        const [source, target, status] = trimmed.split(/\s+/);
+        return status === "301" && source && target ? [[source, target] as const] : [];
+      })))
+      .catch(() => {
+        throw new Error("Redirect rules are missing from both dist/_redirects and public/_redirects.");
+      });
+    return redirectsPromise;
+  };
+  return async (req: import("node:http").IncomingMessage, res: import("node:http").ServerResponse, next: () => void) => {
+    let pathname: string;
+    try {
+      pathname = decodeURIComponent((req.url ?? "").split("?")[0]);
+    } catch {
+      next();
+      return;
+    }
+    if (req.method !== "GET" && req.method !== "HEAD") return next();
+    const rules = await redirects();
+    const target = rules.get(pathname) ?? rules.get(`${pathname}/`);
+    if (!target) return next();
+    res.statusCode = 301;
+    res.setHeader("Location", target);
+    res.end();
+  };
+}
+
 /**
  * vite preview does not map /tools/compress to dist/tools/compress/index.html
  * the way a static host does. Reproduce pretty URLs and the 404 status locally
@@ -15,7 +49,11 @@ function prettyUrlPreview(): Plugin {
   return {
     name: "cutmoor-pretty-url-preview",
     apply: "serve",
+    configureServer(server) {
+      server.middlewares.use(redirectMiddleware(server.config.root));
+    },
     configurePreviewServer(server) {
+      server.middlewares.use(redirectMiddleware(server.config.root));
       server.middlewares.use(async (req, res, next) => {
         let pathname: string;
         try {
@@ -107,6 +145,7 @@ export default defineConfig(async ({ command, mode }) => {
         // Framework code changes rarely; a separate chunk stays cached across deploys.
         manualChunks(id: string) {
           if (id.includes("node_modules/react") || id.includes("node_modules/scheduler")) return "vendor";
+          if (id.includes("node_modules/lucide-react")) return "icons";
           // Guide articles are loaded one at a time, so each stays its own chunk. Only the small
           // index and the site pages share the "content" chunk.
           if (id.includes("/src/content/") && !id.endsWith("/body.ts")) return "content";

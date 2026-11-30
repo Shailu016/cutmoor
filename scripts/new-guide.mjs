@@ -5,7 +5,9 @@
  *
  * Creates src/content/guides/<slug>/meta.ts and body.ts with the next order
  * number and today's date. Fill in every TODO: the tests fail while any
- * remain, so an unfinished guide cannot be merged.
+ * remain, so an unfinished guide cannot be merged. If the guide states a
+ * platform limit or recommendation, add its official source and check date to
+ * src/content/guide-sources.ts.
  */
 import { existsSync, mkdirSync, readFileSync, readdirSync, writeFileSync } from "node:fs";
 import { join } from "node:path";
@@ -38,7 +40,7 @@ export const meta: GuideMeta = {
   order: ${order},
   slug: "${slug}",
   title: "TODO: the headline readers search for",
-  description: "TODO: one or two sentences for search results, under 300 characters.",
+  description: "TODO: one or two sentences for search results, under 160 characters.",
   excerpt: "TODO: the answer in a sentence or two, under 260 characters.",
   category: "TODO: Compression, Conversion, Editing, Audio, Subtitles, Social media or a new category",
   published: "${today}",
@@ -54,6 +56,7 @@ writeFileSync(
   `import type { GuideBody } from "../../types";
 
 export const body: GuideBody = {
+  // Platform-specific claims also need an entry in src/content/guide-sources.ts.
   sections: [
     {
       heading: "TODO: first heading",

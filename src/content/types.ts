@@ -39,3 +39,15 @@ export interface GuideBody {
 }
 
 export type Guide = GuideMeta & GuideBody;
+
+/**
+ * Long-form help for a tool page. Like a guide body, this is loaded only when
+ * its tool is opened. The title and introduction frame the detailed sections;
+ * FAQs are merged with the short questions in the tool index.
+ */
+export interface ToolBody {
+  title: string;
+  intro: string;
+  sections: GuideSection[];
+  faqs: GuideFaq[];
+}

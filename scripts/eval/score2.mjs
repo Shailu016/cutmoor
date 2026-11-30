@@ -11,32 +11,12 @@
  *        [--duration <clip>=<ms>] [--no-voice-span <clip>=<startMs>-<endMs>]
  */
 
-import { register } from "node:module";
-import { spawnSync } from "node:child_process";
-import { fileURLToPath } from "node:url";
+import { registerHooks } from "node:module";
 import { readFile, writeFile } from "node:fs/promises";
 import process from "node:process";
+import { resolve } from "./ts-hooks.mjs";
 
-/*
- * Same Node 24 re-exec as gold-score.mjs: the frozen contracts.ts uses a TypeScript parameter
- * property, which strip-only type removal refuses to run. Re-exec once with the full transform so
- * plain `node scripts/eval/score2.mjs` needs no loader package and no build step.
- */
-if (process.env.CUTMOOR_SCORE2_TRANSFORM !== "1" && !process.execArgv.includes("--experimental-transform-types")) {
-  const child = spawnSync(
-    process.execPath,
-    [
-      "--experimental-transform-types",
-      "--disable-warning=ExperimentalWarning",
-      fileURLToPath(import.meta.url),
-      ...process.argv.slice(2),
-    ],
-    { stdio: "inherit", env: { ...process.env, CUTMOOR_SCORE2_TRANSFORM: "1" } },
-  );
-  process.exit(child.status ?? 1);
-}
-
-register(new URL("./ts-hooks.mjs", import.meta.url));
+registerHooks({ resolve });
 
 const USAGE = `Cutmoor score2 - script-aware, transliteration-aware, multi-reference scoring.
 

@@ -1,10 +1,10 @@
 import { useEffect } from "react";
 import { useLocation } from "react-router-dom";
-import { isAdFreePath } from "../lib/ad-free";
+import { canServeAds } from "../lib/ad-free";
 
 export function AdSlot({ slot, className = "" }: { slot?: string; className?: string }) {
-  // Ad-free pages never load ads, even if a slot is placed on them by mistake.
-  const adFree = isAdFreePath(useLocation().pathname);
+  // Security-isolated and trust/utility pages never load ads, even if a slot is placed on them by mistake.
+  const adFree = !canServeAds(useLocation().pathname);
   const client = adFree ? "" : String(import.meta.env.VITE_ADSENSE_CLIENT ?? "").trim();
 
   useEffect(() => {

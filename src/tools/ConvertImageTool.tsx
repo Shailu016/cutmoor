@@ -1,4 +1,5 @@
-import { useEffect, useState } from "react";
+import { useEffect, useRef, useState } from "react";
+import { useLocation } from "react-router-dom";
 import { ArrowRight, Info, ShieldCheck } from "lucide-react";
 import { Link } from "../components/Link";
 import { FileDrop } from "../components/FileDrop";
@@ -7,7 +8,14 @@ import { useImageEncoderSupport } from "../hooks/useImageEncoderSupport";
 import { useImageJob } from "../hooks/useImageJob";
 import { baseName } from "../lib/format";
 import {
+  ANY_IMAGE,
+  parseImageConversionPreset,
+  POPULAR_IMAGE_CONVERSIONS,
+  type ImageConversionPreset,
+} from "../lib/image-conversions";
+import {
   clampDimensions,
+  detectSourceKind,
   formatExtension,
   renderImage,
   sourceKindNote,
@@ -24,22 +32,51 @@ const FORMATS: { value: ImageFormat; label: string; note: string }[] = [
 interface ConvertImageToolProps {
   defaultFormat?: ImageFormat;
   heicMode?: boolean;
-  /** The kinds of file the picker takes. Pages such as "WebP to JPG" narrow it to the one they are about. */
-  accept?: string;
-  /** The line under the drop box. */
-  hint?: string;
-  /** The output formats offered. Defaults to all three. */
-  formats?: ImageFormat[];
 }
 
-const ANY_IMAGE = "image/jpeg,image/png,image/webp,image/avif,image/gif,image/bmp,image/svg+xml,image/heic,image/heif";
-
-export function ConvertImageTool({ defaultFormat = "jpeg", heicMode = false, accept = ANY_IMAGE, hint, formats }: ConvertImageToolProps) {
+export function ConvertImageTool({ defaultFormat = "jpeg", heicMode = false }: ConvertImageToolProps) {
+  const location = useLocation();
   const job = useImageJob();
   const support = useImageEncoderSupport();
+  const [preset, setPreset] = useState<ImageConversionPreset | null>(null);
   const [format, setFormat] = useState<ImageFormat>(defaultFormat);
   const [quality, setQuality] = useState(90);
   const [background, setBackground] = useState("#ffffff");
+  const [selectionError, setSelectionError] = useState<string | null>(null);
+  const previousPresetSource = useRef<ImageConversionPreset["source"] | null | undefined>(undefined);
+
+  // The server and first browser render must match the prerendered generic hub.
+  // Read the URL only after mount, and again if client-side navigation changes it.
+  useEffect(() => {
+    const next = heicMode ? null : parseImageConversionPreset(location.search);
+    const nextSource = next?.source ?? null;
+    // A source change invalidates the loaded file and any result. Output-only changes keep the file.
+    if (previousPresetSource.current !== undefined && previousPresetSource.current !== nextSource) {
+      job.clear();
+      setSelectionError(null);
+    }
+    previousPresetSource.current = nextSource;
+    setPreset(next);
+    setFormat(next?.output ?? defaultFormat);
+  }, [location.search, defaultFormat, heicMode, job.clear]);
+
+  const clear = () => {
+    job.clear();
+    setSelectionError(null);
+  };
+
+  const selectFile = (file: File) => {
+    const detected = detectSourceKind(file);
+    if (preset && detected !== preset.source) {
+      job.clear();
+      setSelectionError(
+        `This preset accepts ${sourceLabel(preset.source)} files. The selected file was detected as ${sourceLabel(detected)}. Choose a ${sourceLabel(preset.source)} file or use the generic Convert image tool.`,
+      );
+      return;
+    }
+    setSelectionError(null);
+    void job.selectFile(file);
+  };
 
   useEffect(() => {
     if (!support.webp && format === "webp") setFormat("jpeg");
@@ -48,9 +85,13 @@ export function ConvertImageTool({ defaultFormat = "jpeg", heicMode = false, acc
   const effectiveFormat = format === "webp" && !support.webp ? "jpeg" : format;
   const outputSize = job.meta ? clampDimensions(job.meta.width, job.meta.height) : null;
   const outputName = `${baseName(job.file?.name ?? "image")}${heicMode ? "" : "-converted"}.${formatExtension(effectiveFormat)}`;
+  const pickerAccept = preset?.accept ?? ANY_IMAGE;
+  const pickerHint = heicMode
+    ? "HEIC or HEIF from an iPhone. Decoded locally; the photo is never uploaded."
+    : preset?.hint ?? "JPG, PNG, WebP, AVIF, GIF, BMP, SVG, or HEIC. Transparency is handled in the browser.";
 
   const run = () => {
-    if (!job.file || !job.meta || !outputSize) return;
+    if (!job.file || !job.meta || !outputSize || (preset && job.meta.kind !== preset.source)) return;
     const meta = job.meta;
     job.run(async ({ loaded, onProgress, signal }) => {
       if (signal.aborted) throw new DOMException("Cancelled", "AbortError");
@@ -99,21 +140,33 @@ export function ConvertImageTool({ defaultFormat = "jpeg", heicMode = false, acc
   return (
     <div className="tool-workbench">
       <section className="tool-input">
+        {!heicMode && (
+          <nav className="popular-conversions" aria-label="Popular image conversions">
+            <span className="mono-label">Popular conversions</span>
+            <ul className="popular-list">
+              {POPULAR_IMAGE_CONVERSIONS.map((conversion) => (
+                <li key={conversion.href}>
+                  <Link to={conversion.href}>{conversion.label}</Link>
+                </li>
+              ))}
+            </ul>
+          </nav>
+        )}
         <FileDrop
           file={job.file}
           meta={job.meta}
-          onFile={job.selectFile}
-          onClear={job.clear}
-          accept={accept}
-          hint={
-            hint ??
-            (heicMode
-              ? "HEIC or HEIF from an iPhone. Decoded locally; the photo is never uploaded."
-              : "JPG, PNG, WebP, AVIF, GIF, BMP, SVG, or HEIC. Transparency is handled in the browser.")
-          }
+          onFile={selectFile}
+          onClear={clear}
+          accept={pickerAccept}
+          hint={pickerHint}
           disabled={busy}
           kind="image"
         />
+        {selectionError && (
+          <p className="field-error" role="alert">
+            {selectionError}
+          </p>
+        )}
 
         {job.file && job.meta && outputSize && (
           <div className="settings-card">
@@ -135,7 +188,7 @@ export function ConvertImageTool({ defaultFormat = "jpeg", heicMode = false, acc
               </span>
             </div>
             <div className="segmented" role="group" aria-label="Output format">
-              {FORMATS.filter((item) => !formats || formats.includes(item.value)).map((item) => {
+              {FORMATS.map((item) => {
                 const disabled = item.value === "webp" && !support.webp;
                 return (
                   <button

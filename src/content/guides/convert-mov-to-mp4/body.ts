@@ -5,92 +5,70 @@ export const body: GuideBody = {
     {
       heading: "What MOV actually is",
       paragraphs: [
-        "MOV is a container format Apple introduced with QuickTime in 1991. The name describes the box, not the video inside it. A MOV file can hold H.264, HEVC, ProRes, or uncompressed video, plus several audio tracks, timecode, chapter markers, and an alpha channel. That flexibility is why iPhones and Macs default to it.",
-        "An iPhone recording is usually HEVC or H.264 in a MOV container. A camera rig may write ProRes, which is huge but easy to edit. Neither is visible from the extension, so two clip.mov files can behave differently.",
+        "MOV is a container introduced with QuickTime. The extension describes the box, not the codec inside it. A MOV can hold H.264, HEVC, ProRes, or another supported codec, along with audio and metadata. Two files named clip.mov can therefore need very different decoding work.",
+        "An iPhone recording is commonly H.264 or HEVC in MOV, while a camera master may use a much larger editing codec. Changing the extension to .mp4 does not convert either one: the streams inside remain unchanged.",
       ],
     },
     {
       heading: "When MP4 is the better choice",
       paragraphs: [
-        "MP4 is also a container, but it is the one the rest of the world expects. Windows, Android, smart TVs, browsers, and social platforms all handle MP4 with H.264 and AAC without extra codecs.",
+        "MP4 is also a container, but MP4 with H.264 video and AAC audio is the familiar delivery combination across phones, browsers, TVs, and social platforms. That compatibility is the main reason to convert a MOV rather than a guarantee that every MP4 will play everywhere.",
       ],
       bullets: [
-        "Playback: no codec pack, no unsupported-format message.",
-        "Web: faststart lets the video begin before the whole file downloads.",
-        "Sharing: messaging apps and social platforms accept MP4 everywhere.",
-        "Size: H.264 MP4 is a fraction of a ProRes MOV for the same footage.",
-        "Handoff: MP4 is safer when the other person is on a different platform.",
+        "Sharing: H.264 MP4 is less likely to need an extra codec on the recipient's device.",
+        "Web delivery: Cutmoor's MP4 exports place the playback index at the front of the file.",
+        "Size: converting a large editing codec to H.264 can produce a much smaller file, with some quality loss.",
+        "Handoff: a standard MP4 is a safer choice when you do not know what software the other person uses.",
       ],
-      table: {
-        headers: ["Property", "MOV", "MP4"],
-        rows: [
-          ["Origin", "Apple QuickTime", "ISO media standard"],
-          ["Common codecs", "ProRes, HEVC, H.264", "H.264, HEVC, AV1"],
-          ["Platform support", "Best on Apple devices", "Broad on phones, TVs, browsers"],
-          ["Alpha channel", "Supported with some codecs", "Not with H.264"],
-          ["Streaming", "Possible", "Faststart is standard"],
-        ],
-      },
     },
     {
-      heading: "H.264 vs HEVC",
+      heading: "What Cutmoor does automatically",
       paragraphs: [
-        "H.264 is the safe default. It plays on almost everything made in the last 15 years, encodes quickly, and has universal hardware support. HEVC, also called H.265, delivers similar quality at a lower bitrate, often 25 to 50 percent lower, but support is patchier. Older Windows machines may need a codec pack, some Android devices lack hardware decoding, and browser support varies.",
-        "Use H.264 for files you share. Keep HEVC for your own archive only when you know the playback device handles it. Do not pick it just because the number is smaller.",
-      ],
-      table: {
-        headers: ["Codec", "Compatibility", "Efficiency", "Use it for"],
-        rows: [
-          ["H.264", "Excellent", "Good", "Sharing, web, editing handoffs"],
-          ["HEVC", "Mixed on older devices", "25 to 50 percent smaller", "Personal archives, newer Apple gear"],
-          ["ProRes", "Apple and pro editors", "Very large files", "Editing, not delivery"],
-        ],
-      },
-    },
-    {
-      heading: "Settings that keep the quality",
-      paragraphs: [
-        "Conversion means a stream copy, which keeps the codec and is lossless, or a decode and re-encode. A stream copy only works when the target supports the codec, so most MOV to MP4 jobs need a real encode.",
+        "The Convert video tool asks for an input file and an output format. Choose MOV as the input and MP4 as the output; Cutmoor handles the codec settings.",
       ],
       bullets: [
-        "CRF 18 to 23 for H.264. Lower is better. 18 is close to visually lossless for most footage, and 23 is a sensible delivery default.",
-        "Preset medium or slow. Slower presets buy efficiency, not quality, and they take longer.",
-        "Profile High, level 4.1 for 1080p and 5.1 for 4K.",
-        "Keep the source resolution and frame rate. Do not upscale.",
-        "Audio AAC at 192 kbps, 48 kHz. Decide whether a surround source should be downmixed to stereo.",
-        "Enable faststart when the file will be streamed.",
-        "Tone map HDR to SDR, or colors will look washed out on non-HDR displays.",
+        "Video: re-encoded to H.264 with a fixed veryfast preset and CRF 23. CRF and preset are encoder defaults, not UI controls.",
+        "Audio: encoded to AAC at 192 kbps. There is no audio bitrate, channel, or track selector.",
+        "Container: MP4 with faststart enabled automatically; there is no faststart switch.",
+        "Compatibility output: no HEVC, ProRes, AV1, alpha-channel, or lossless MP4 mode is offered.",
+        "Stream copy: not offered. Even when the MOV already contains H.264 and AAC, Cutmoor decodes and re-encodes the file.",
+        "Advanced video handling: no profile, level, keyframe, two-pass, frame-rate, or HDR tone-mapping controls are exposed.",
       ],
       callout:
-        "Renaming .mov to .mp4 does not convert anything. The container and codec stay the same, and players that failed before will keep failing.",
+        "If the source is already the MP4 you need, do not convert it again. Cutmoor's conversion is always a new encode, not a container-only remux.",
     },
     {
-      heading: "Step by step",
+      heading: "H.264 versus HEVC, as background",
       paragraphs: [
-        "Check the source before choosing settings. A ProRes master and an iPhone clip need different treatment even though both are MOV files.",
+        "H.264 trades some compression efficiency for broad playback support. HEVC can deliver similar quality with fewer bits, but older devices and editors may not decode it. That distinction explains why an HEVC MOV may be smaller than the H.264 MP4 you create for compatibility.",
+        "Cutmoor's MP4 output is H.264. You cannot choose HEVC in this converter, so the comparison is context for the trade-off rather than a setting you can apply in the tool.",
+      ],
+    },
+    {
+      heading: "Convert a MOV step by step",
+      paragraphs: [
+        "Use the highest-quality source you have and keep it until the downloaded MP4 has been checked.",
       ],
       bullets: [
-        "1. Inspect the file. Note the codec, resolution, frame rate, audio channels, and whether it is HDR.",
-        "2. Choose MP4 with H.264 unless you have a specific reason to keep HEVC.",
-        "3. Set CRF 20 and preset medium for a good balance of size and quality.",
-        "4. Match the audio to the source. Do not turn mono into stereo for no reason.",
-        "5. Export, then play the result in a different player than the one you used to convert.",
-        "6. Check duration, audio sync, and rotation before you delete the original.",
-        "7. Keep the MOV until the MP4 is verified. Cutmoor converts in the browser, so the file stays on your machine.",
+        "1. Open Convert video at /tools/convert and choose the MOV file.",
+        "2. Select MP4. The format note confirms H.264 video and AAC audio.",
+        "3. Press Convert to MP4 and wait for the browser encoder to finish.",
+        "4. Download the result and compare its duration, dimensions, orientation, and sound with the original.",
+        "5. Play it in a second player or on the device that will receive it before deleting the MOV.",
       ],
     },
     {
       heading: "Conversion pitfalls",
       paragraphs: [
-        "Most failed conversions are mismatched expectations about what a container can hold.",
+        "A new container does not repair a damaged source or preserve every feature of a professional MOV.",
       ],
       bullets: [
-        "Expecting a ProRes file to shrink with no visible change. H.264 at CRF 20 is far smaller, but not identical.",
-        "Losing alpha. H.264 in MP4 does not carry transparency. Use ProRes 4444 or a WebM codec that supports alpha.",
-        "Washed-out HDR. Naive tone mapping clips highlights or shifts skin tones. Check a frame before exporting.",
-        "Variable frame rate. Phone recordings often use VFR. Some encoders assume constant and let audio drift. Force a constant rate when the tool allows it.",
-        "Dropped rotation metadata. A portrait iPhone clip may be stored landscape with a flag. Some converters ignore it, and the video arrives sideways.",
-        "Multiple audio tracks. MP4 can hold several, but many players pick the first. Choose the right one during export.",
+        "Quality loss: H.264 is lossy, and a large ProRes source will not remain identical after conversion.",
+        "Transparency: H.264 MP4 does not carry an alpha channel. A transparent source needs a different delivery format.",
+        "HDR: Cutmoor has no tone-mapping control. HDR footage can look washed out or clipped on a standard display, so check it carefully before delivery.",
+        "Multiple audio tracks: Cutmoor does not let you pick one. Prepare a file with the intended soundtrack first if the default stream is wrong.",
+        "Variable frame rate and rotation: these source characteristics can expose player differences. Check motion, sync, and orientation in the exported file.",
+        "Unsupported codecs: a browser-readable extension is not a guarantee that every codec inside it will decode. Start with a common H.264 or HEVC source if conversion fails.",
       ],
     },
   ],
@@ -98,27 +76,27 @@ export const body: GuideBody = {
     {
       question: "Is MOV higher quality than MP4?",
       answer:
-        "No. The container does not set quality. Codec, bitrate, and resolution do. A ProRes MOV can be excellent, and an H.264 MP4 can match it visually at a much smaller size.",
+        "Not by container alone. Quality depends on the codec, bitrate, resolution, and source. A ProRes MOV is designed for editing; an H.264 MP4 is usually a smaller delivery copy.",
     },
     {
       question: "Will converting MOV to MP4 lose quality?",
       answer:
-        "A re-encode is lossy, but at CRF 18 to 20 the difference is hard to see. If the MOV already contains H.264 or HEVC, a stream copy can change the container without re-encoding at all.",
+        "Yes, because Cutmoor re-encodes to H.264 and AAC. Stream copy could avoid that when the streams are compatible, but Cutmoor does not offer it.",
     },
     {
-      question: "Can I convert MOV to MP4 on an iPhone?",
+      question: "Can I choose HEVC or adjust CRF in Cutmoor?",
       answer:
-        "Yes, but Photos may hand you another MOV. A browser-based converter avoids installing an app and keeps the file local.",
+        "No. The MP4 conversion uses fixed H.264 settings. CRF 23 and the veryfast preset happen inside the encoder and are not controls in the interface.",
     },
     {
-      question: "Why is my MP4 larger than the MOV?",
+      question: "Does Cutmoor tone-map HDR MOV footage?",
       answer:
-        "Different codecs or settings. ProRes is an editing format with a huge bitrate; H.264 is built for delivery. A bigger MP4 usually means a higher quality or less efficient preset.",
+        "No HDR tone-mapping option is available. Check an HDR source on a standard display and use a colour-managed editor if accurate SDR conversion is required.",
     },
     {
-      question: "Does MP4 support 4K and HEVC?",
+      question: "Why is the MP4 not smaller than the MOV?",
       answer:
-        "Yes. MP4 can hold 4K H.264, 4K HEVC, and AV1. The container is not the limit; the player and device are.",
+        "The source may already use an efficient codec, or the new encode may use more bits for its content and settings. Compare the actual file sizes and keep the original rather than assuming every conversion saves space.",
     },
   ],
 };

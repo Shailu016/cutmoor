@@ -13,7 +13,7 @@ export const body: GuideBody = {
     {
       heading: "Platform numbers for 2026",
       paragraphs: [
-        "The duration column matters more than the resolution column. A three-minute Reel and a three-minute Short are different products from a 60-minute TikTok web upload, even though all three can be 1080x1920.",
+        "The duration column matters more than the resolution column. Instagram's current 20-minute Reel guidance covers recording and editing, not a recommendation to publish every clip at that length. TikTok also has separate limits for in-app recording, in-app uploads, and TikTok Studio rather than one universal number.",
       ],
       table: {
         headers: ["Platform", "Aspect", "Resolution", "Duration", "Working file size"],
@@ -22,15 +22,15 @@ export const body: GuideBody = {
             "Instagram Reels",
             "9:16",
             "1080x1920",
-            "Up to 3 minutes",
+            "Up to 20 minutes to record/edit; check upload eligibility",
             "8-12 Mbps, about 60-90 MB per minute",
           ],
           [
             "TikTok",
             "9:16",
             "1080x1920",
-            "Up to 10 minutes in app, 60 minutes on web",
-            "8-12 Mbps, keep under 500 MB",
+            "In-app recording up to 10 minutes; in-app upload up to 60 minutes; Studio up to 30 minutes",
+            "Studio: under 10 GB; mobile upload dialog may differ",
           ],
           [
             "YouTube Shorts",
@@ -48,14 +48,22 @@ export const body: GuideBody = {
           ],
         ],
         caption:
-          "Limits change. Check the current upload help page before a campaign. The working sizes are practical targets, not platform guarantees.",
+          "Official help checked 30 November 2026. Working sizes are practical targets, not platform guarantees. TikTok Support lists Studio uploads up to 30 minutes and under 10 GB, while an official TikTok Studio promotion advertises 60 minutes and 30 GB. Those official sources conflict, so this table uses the Support baseline and the upload dialog as the final check.",
       },
+    },
+    {
+      heading: "Duration ceilings are not recommendations",
+      paragraphs: [
+        "A 20-minute Reel timeline is useful for a long interview, recap, or tutorial, but it is not automatically a good short-form edit. Keep only the moments that serve the viewer. Likewise, a 60-minute TikTok upload allowance does not mean a phone recording can last 60 minutes, and the separate Studio route has its own file-size rule.",
+        "Account access, app version, region, and the publishing surface can change what is offered. If the app rejects a file that fits a published ceiling, use the limit shown in that upload flow rather than assuming the guide is wrong.",
+      ],
     },
     {
       heading: "Bitrate and file size math",
       paragraphs: [
-        "File size is bitrate multiplied by duration, divided by eight. At 10 Mbps, one second is 1.25 MB, so one minute is 75 MB and three minutes is 225 MB. That fits comfortably within mobile upload limits and still looks sharp after the platform's re-encode.",
+        "File size is bitrate multiplied by duration, divided by eight. At 10 Mbps, one second is 1.25 MB, so one minute is 75 MB, three minutes is 225 MB, and 20 minutes is 1.5 GB. Duration and upload route therefore matter as much as resolution.",
         "Use H.264 High profile for compatibility, AAC audio at 128-192 kbps, and a 48 kHz sample rate. Keep the frame rate at 30 fps for talking heads and 60 fps for gameplay or fast motion. Do not mix frame rates in one timeline; convert before export.",
+        "Those frame-rate choices are editor-export guidance. Cutmoor's compressor has no manual frame-rate selector: its native route caps output to 30 fps for videos at least 20 minutes long or below 1,500 kbps planned video bitrate, and otherwise caps at 60 fps. The FFmpeg fallback applies no frame-rate conversion filter.",
         "A lower bitrate is not automatically safer. Platforms compress again, and a starved upload develops blocky gradients and smeared motion that no server-side encode can fix.",
       ],
     },
@@ -106,6 +114,11 @@ export const body: GuideBody = {
       question: "Is 4K better for Reels or TikTok?",
       answer:
         "Usually no. The platforms re-encode uploads, and most viewers watch on a 1080p phone screen. A clean 1080x1920 file at 8-12 Mbps is the better trade.",
+    },
+    {
+      question: "How long can a Reel or TikTok video be?",
+      answer:
+        "Instagram currently allows recording and editing Reels up to 20 minutes, but that is a ceiling rather than a recommended length. TikTok Support lists up to 10 minutes for in-app recording, 60 minutes for in-app uploads, and 30 minutes for Studio uploads under 10 GB. Official Studio promotional material conflicts on the larger limits, so check the upload dialog.",
     },
     {
       question: "Can I use the same file for all three platforms?",

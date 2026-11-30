@@ -1,6 +1,6 @@
 import { NO_AUDIO_ROUTE_MESSAGE } from "./compress-engine";
-import { onFFmpegProgress, resetFFmpeg, runFFmpeg } from "./ffmpeg";
-import type { CompressJob } from "./native-compress-core";
+import { runFFmpeg } from "./ffmpeg";
+import { createOutputFileName, type CompressJob } from "./native-compress-core";
 import type { CompressWorkerMessage } from "./native-compress.worker";
 
 export interface NativeCompressOptions {
@@ -31,29 +31,31 @@ function cancelled(): DOMException {
 }
 
 async function removeStored(name: string | null): Promise<void> {
-  if (!name) return;
+  if (!name || typeof navigator === "undefined" || typeof navigator.storage?.getDirectory !== "function") return;
   const folder = await navigator.storage.getDirectory().catch(() => null);
   await folder?.removeEntry(name).catch(() => undefined);
 }
 
+/** Missing files and repeated release calls are both harmless; share one removal attempt per result. */
+function removeStoredOnce(name: string | null): () => Promise<void> {
+  let removal: Promise<void> | null = null;
+  return () => (removal ??= removeStored(name));
+}
+
 /** Sound the browser cannot decode (AC3, DTS and others) goes through the FFmpeg engine, which reads only the audio. */
 async function convertAudioWithFFmpeg(options: NativeCompressOptions): Promise<Blob> {
-  const stopProgress = onFFmpegProgress((value) => options.onProgress(value * 0.1));
-  const stop = () => resetFFmpeg();
-  options.signal.addEventListener("abort", stop, { once: true });
   try {
     return await runFFmpeg({
       file: options.file,
       outputName: "cutmoor-audio.m4a",
       args: (input) => ["-i", input, "-map", "0:a:0", "-vn", "-c:a", "aac", "-ac", "2", "-b:a", `${options.audioKbps}k`, "-y", "cutmoor-audio.m4a"],
+      onProgress: (value) => options.onProgress(value * 0.1),
+      signal: options.signal,
     });
   } catch (error) {
     if (options.signal.aborted) throw cancelled();
     options.onLog?.(`Sound conversion failed: ${error instanceof Error ? error.message : String(error)}`);
     throw new Error(NO_AUDIO_ROUTE_MESSAGE);
-  } finally {
-    stopProgress();
-    options.signal.removeEventListener("abort", stop);
   }
 }
 
@@ -76,10 +78,11 @@ export async function compressNative(options: NativeCompressOptions): Promise<Na
     audioChannels: options.audioChannels,
     durationSeconds: options.durationSeconds,
     expectedBytes: options.expectedBytes,
+    outputName: createOutputFileName(),
   };
 
   const worker = new Worker(new URL("./native-compress.worker.ts", import.meta.url), { type: "module" });
-  let storageName: string | null = null;
+  const releaseJob = removeStoredOnce(job.outputName);
   try {
     return await new Promise<NativeCompressResult>((resolve, reject) => {
       const stop = () => reject(cancelled());
@@ -90,19 +93,20 @@ export async function compressNative(options: NativeCompressOptions): Promise<Na
         if (message.type === "progress") options.onProgress(message.value);
         else if (message.type === "status") options.onStatus(message.text);
         else if (message.type === "bytes") options.onOutputBytes(message.value);
-        else if (message.type === "storage") storageName = message.name;
+        else if (message.type === "storage") {
+          // Informational only: job.outputName was allocated on this thread before worker startup.
+        }
         else if (message.type === "failed") reject(new Error(message.message));
         else {
-          const stored = message.storageName;
           options.signal.removeEventListener("abort", stop);
-          resolve({ blob: message.blob, release: () => removeStored(stored) });
+          resolve({ blob: message.blob, release: removeStoredOnce(message.storageName) });
         }
       };
       worker.postMessage(job);
     });
   } catch (error) {
     worker.terminate();
-    await removeStored(storageName);
+    await releaseJob();
     throw error;
   } finally {
     worker.terminate();

@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest";
 import { hasMoreTool } from "../tools/more/registry";
-import { TOOL_CATEGORIES, TOOLS, toolsInCategory } from "./tools";
+import { TOOL_CATEGORIES, TOOLS, toolBySlug, toolsInCategory } from "./tools";
 
 describe("tool list", () => {
   it("has a unique slug for every tool", () => {
@@ -25,6 +25,14 @@ describe("tool list", () => {
     for (const category of TOOL_CATEGORIES) {
       expect(toolsInCategory(category).map((tool) => tool.slug)).toEqual(category.slugs.filter((slug) => TOOLS.some((tool) => tool.slug === slug)));
     }
+  });
+
+  it("keeps common image conversions on the canonical hub", () => {
+    for (const slug of ["webp-to-jpg", "png-to-jpg", "jpg-to-png", "svg-to-png", "avif-to-jpg"]) {
+      expect(toolBySlug(slug), slug).toBeUndefined();
+      expect(hasMoreTool(slug), slug).toBe(false);
+    }
+    expect(toolBySlug("convert-image")).toBeDefined();
   });
 });
 

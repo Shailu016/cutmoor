@@ -4,32 +4,52 @@ import { StaticRouter } from "react-router-dom";
 import { App } from "./App";
 import {
   INDEXABLE_PAGES,
+  PRERENDER_PAGES,
   SITE,
   absoluteUrl,
   canonicalFor,
   jsonLdForPath,
   metaForPath,
+  robotsDirective,
   type PageMeta,
 } from "./lib/seo";
 import { TOOL_CATEGORIES, TOOLS, toolsInCategory } from "./lib/tools";
 import { primeGuideBodies } from "./content/guide-content";
+import { getToolBody, primeToolBodies, toolFaqs } from "./content/tool-content";
 import { GUIDES } from "./content/guides";
 import { GUIDE_BODIES } from "./content/guides.server";
-import { isAdFreePath } from "./lib/ad-free";
+import { TOOL_BODIES } from "./content/tool-content.server";
+import { canServeAds } from "./lib/ad-free";
 
-// Every article is available before rendering, so each guide is prerendered in full.
+// Every article is available before rendering and head generation, so pages,
+// merged FAQ JSON-LD, and the LLM reference all use the same complete content.
 primeGuideBodies(GUIDE_BODIES);
+primeToolBodies(TOOL_BODIES);
 
+export const PRERENDER_PATHS = PRERENDER_PAGES.map((page) => page.path);
 export const INDEXABLE_PATHS = INDEXABLE_PAGES.map((page) => page.path);
-export { INDEXABLE_PAGES };
+export { INDEXABLE_PAGES, PRERENDER_PAGES };
 export const SITE_URL = SITE.url;
 export const SITE_EMAIL = SITE.email;
 export const SITE_INFO = { name: SITE.name, tagline: SITE.tagline, description: SITE.description, themeColor: SITE.themeColor };
 export const LLM_TOOLS = TOOLS.map((t) => ({ slug: t.slug, name: t.name, description: t.description }));
-/** The tools grouped by job, with the facts an assistant needs to answer "how do I ...": steps and common questions. */
+/** The tools grouped by job, with the facts an assistant needs to answer "how do I ...". */
 export const LLM_CATEGORIES = TOOL_CATEGORIES.map((category) => ({
   title: `${category.kind === "video" ? "Video" : "Images"}: ${category.title}`,
-  tools: toolsInCategory(category).map((t) => ({ slug: t.slug, name: t.name, short: t.short, description: t.description, intro: t.intro, keywords: t.keywords, steps: t.steps, faqs: t.faqs })),
+  tools: toolsInCategory(category).map((t) => {
+    const body = getToolBody(t.slug);
+    return {
+      slug: t.slug,
+      name: t.name,
+      short: t.short,
+      description: t.description,
+      intro: t.intro,
+      keywords: t.keywords,
+      steps: t.steps,
+      faqs: toolFaqs(t.slug, t.faqs),
+      body: body ? { title: body.title, intro: body.intro, sections: body.sections } : undefined,
+    };
+  }),
 })).filter((category) => category.tools.length > 0);
 export const LLM_GUIDES = GUIDES.map((g) => ({
   slug: g.slug,
@@ -63,10 +83,10 @@ export function headForPath(pathname: string): string {
   const meta = metaForPath(pathname);
   const url = canonicalFor(pathname);
   const image = absoluteUrl(meta.image ?? SITE.ogImage);
-  const robots = meta.noindex ? "noindex, nofollow" : "index, follow, max-image-preview:large";
+  const robots = robotsDirective(meta);
   const jsonLd = JSON.stringify(jsonLdForPath(pathname)).replace(/</g, "\\u003c");
-  // Ad-free pages (the captions tool) get no ad meta tag, preconnect or script: their security policy forbids them.
-  const adsenseClient = isAdFreePath(pathname) ? "" : String(import.meta.env.VITE_ADSENSE_CLIENT ?? "").trim();
+  // Security-isolated, trust, contact, and utility pages get no ad meta tag, preconnect, or script.
+  const adsenseClient = canServeAds(pathname) ? String(import.meta.env.VITE_ADSENSE_CLIENT ?? "").trim() : "";
   const canonical = meta.noindex ? "" : `<link rel="canonical" href="${escapeHtml(url)}" />`;
 
   return [

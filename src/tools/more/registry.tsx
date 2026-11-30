@@ -22,11 +22,6 @@ const loaders: Record<string, () => Promise<{ default: ComponentType }>> = {
   "remove-photo-metadata": () => import("./RemoveMetadataTool").then((m) => ({ default: m.RemoveMetadataTool })),
   "blur-image": () => import("./BlurImageTool").then((m) => ({ default: m.BlurImageTool })),
   "watermark-image": () => import("./WatermarkImageTool").then((m) => ({ default: m.WatermarkImageTool })),
-  "webp-to-jpg": () => import("./FormatPages").then((m) => ({ default: m.WebpToJpg })),
-  "png-to-jpg": () => import("./FormatPages").then((m) => ({ default: m.PngToJpg })),
-  "jpg-to-png": () => import("./FormatPages").then((m) => ({ default: m.JpgToPng })),
-  "svg-to-png": () => import("./FormatPages").then((m) => ({ default: m.SvgToPng })),
-  "avif-to-jpg": () => import("./FormatPages").then((m) => ({ default: m.AvifToJpg })),
 };
 
 const components = new Map<string, ComponentType>();

@@ -8,6 +8,21 @@ describe("format compatibility table", () => {
     expect(Object.keys(TOOL_COMPAT).sort()).toEqual(slugs);
   });
 
+  it("documents image conversions on the hub, not retired wrapper pages", () => {
+    expect(compatForTool("convert-image")).toBeDefined();
+    for (const slug of ["webp-to-jpg", "png-to-jpg", "jpg-to-png", "svg-to-png", "avif-to-jpg"]) {
+      expect(compatForTool(slug), slug).toBeUndefined();
+    }
+  });
+
+  it("keeps SVG external-resource and JPG-to-PNG quality warnings on the hub", () => {
+    const convert = compatForTool("convert-image")!;
+    expect(convert.inputs.find((entry) => entry.label === "SVG")?.note).toMatch(/external fonts and linked images/i);
+    expect(convert.outputs.find((entry) => entry.label === "PNG")?.note).toMatch(/cannot restore detail/i);
+    expect(convert.limitations.join(" ")).toMatch(/external fonts and linked images/i);
+    expect(convert.limitations.join(" ")).toMatch(/cannot restore detail/i);
+  });
+
   // "Supported" means a real file went through the tool's real code path on the browsers we claim. Auto captions
   // has been run with real files only in desktop Chrome on Windows, so every row is still "limited". It is exempt
   // until other browsers are verified, and the exemption must be removed then. Nothing else may use this list.

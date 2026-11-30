@@ -35,15 +35,20 @@ const TOOLS = [
   { slug: "compress-image", file: PHOTO },
   { slug: "resize-image", file: PHOTO },
   { slug: "convert-image", file: PHOTO },
+  { slug: "convert-image", label: "convert-webp", query: "from=webp&to=jpg", file: null, idleOnly: true },
+  { slug: "convert-image", label: "convert-png", query: "from=png&to=jpg", file: null, idleOnly: true },
+  { slug: "convert-image", label: "convert-jpg", query: "from=jpg&to=png", file: null, idleOnly: true },
+  { slug: "convert-image", label: "convert-svg", query: "from=svg&to=png", file: null, idleOnly: true },
+  { slug: "convert-image", label: "convert-avif", query: "from=avif&to=jpg", file: null, idleOnly: true },
   { slug: "heic-to-jpg", file: PHOTO },
   { slug: "captions", file: null },
   // The editing tools added later: their idle layout (panel size, nothing moving) is checked here; their real runs are in more-tools.mjs and more-image-tools.mjs.
   ...[
     "mute-video", "rotate-video", "video-speed", "reverse-video", "loop-video", "gif-to-mp4", "compress-gif", "resize-gif",
     "merge-videos", "watermark-video", "add-audio-to-video", "slideshow-maker", "crop-image", "rotate-image",
-    "remove-photo-metadata", "blur-image", "watermark-image", "webp-to-jpg", "png-to-jpg", "jpg-to-png", "svg-to-png", "avif-to-jpg",
+    "remove-photo-metadata", "blur-image", "watermark-image",
   ].map((slug) => ({ slug, file: null, idleOnly: true })),
-].filter((tool) => !only || only.includes(tool.slug));
+].filter((tool) => !only || only.includes(tool.slug) || only.includes(tool.label));
 
 const browser = await puppeteer.launch({
   executablePath: process.env.CHROME_PATH ?? "C:/Program Files/Google/Chrome/Application/chrome.exe",
@@ -92,7 +97,7 @@ const clickText = (selector, texts) =>
 
 const results = [];
 for (const tool of TOOLS) {
-  await page.goto(`${BASE}/tools/${tool.slug}/`, { waitUntil: "networkidle0" });
+  await page.goto(`${BASE}/tools/${tool.slug}/${tool.query ? `?${tool.query}` : ""}`, { waitUntil: "networkidle0" });
   await new Promise((resolve) => setTimeout(resolve, 700));
   await page.evaluate(() => {
     window.__shift = { all: 0, afterNoInput: 0 };
@@ -189,7 +194,7 @@ for (const tool of TOOLS) {
     return values.length ? Math.max(...values) - Math.min(...values) : 0;
   };
   results.push({
-    tool: tool.slug,
+    tool: tool.label ?? tool.slug,
     panel: [...new Set(snaps.map((s) => s.panel).filter((v) => v !== null))].join(" / ") || "-",
     panelSpread: spread("panel"),
     benchSpread: spread("bench", true),

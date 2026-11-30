@@ -1,5 +1,7 @@
 import { getGuideBody } from "../content/guide-content";
+import { toolFaqs } from "../content/tool-content";
 import { GUIDES } from "../content/guides";
+import { GUIDE_SOURCES } from "../content/guide-sources";
 import { SITE_PAGES } from "../content/site-pages";
 import { TOOL_CATEGORIES, TOOLS, toolsInCategory } from "./tools";
 
@@ -26,6 +28,7 @@ export interface PageMeta {
   path: string;
   type?: PageType;
   noindex?: boolean;
+  nofollow?: boolean;
   published?: string;
   modified?: string;
   image?: string;
@@ -52,11 +55,28 @@ const guidesIndex: PageMeta = {
   path: "/guides",
 };
 
+const benchmarks: PageMeta = {
+  title: "Benchmarks and test methodology | Cutmoor",
+  description:
+    "Recorded Cutmoor sample outputs, format verification, privacy checks, test setup, and the limits of the evidence.",
+  path: "/benchmarks",
+  modified: "2026-11-30",
+};
+
+const changelog: PageMeta = {
+  title: "Changelog — tools, fixes, and editorial updates | Cutmoor",
+  description:
+    "User-facing changes to Cutmoor tools, supported formats, limits, privacy behavior, and editorial guidance.",
+  path: "/changelog",
+  modified: "2026-11-30",
+};
+
 const notFound: PageMeta = {
   title: "Page not found — Cutmoor",
   description: "That page does not exist. Browse the video and image tools or the Cutmoor guides instead.",
   path: "/404",
   noindex: true,
+  nofollow: true,
 };
 
 const toolPages: PageMeta[] = TOOLS.map((tool) => ({
@@ -67,7 +87,7 @@ const toolPages: PageMeta[] = TOOLS.map((tool) => ({
 
 /** Search results cut titles at roughly 60 characters, so long guide titles get a shorter form. */
 const GUIDE_SEO_TITLES: Record<string, string> = {
-  "trim-video-online": "How to trim a video online without re-encoding",
+  "trim-video-online": "How to trim a video online with accurate cuts",
   "social-media-image-sizes": "Social media image sizes for 2026: every platform",
   "heic-to-jpg-guide": "HEIC to JPG: why iPhone photos need converting",
   "convert-video-to-gif": "Convert video to GIF: small files that still look good",
@@ -97,9 +117,17 @@ const sitePages: PageMeta[] = SITE_PAGES.map((page) => ({
   modified: page.updated,
 }));
 
-export const PAGE_META: PageMeta[] = [home, toolsIndex, guidesIndex, ...toolPages, ...guidePages, ...sitePages, notFound];
+export const PAGE_META: PageMeta[] = [home, toolsIndex, guidesIndex, benchmarks, changelog, ...toolPages, ...guidePages, ...sitePages, notFound];
 
-export const INDEXABLE_PAGES: PageMeta[] = PAGE_META.filter((page) => !page.noindex);
+/** Every real route that should have static HTML, including retained utility/noindex pages. The 404 is written separately. */
+export const PRERENDER_PAGES: PageMeta[] = PAGE_META.filter((page) => page.path !== "/404");
+
+export const INDEXABLE_PAGES: PageMeta[] = PRERENDER_PAGES.filter((page) => !page.noindex);
+
+export function robotsDirective(meta: PageMeta): string {
+  if (meta.noindex) return meta.nofollow ? "noindex, nofollow" : "noindex, follow";
+  return "index, follow, max-image-preview:large";
+}
 
 export function normalizePath(pathname: string): string {
   const clean = (pathname || "/").split("?")[0].split("#")[0];
@@ -214,6 +242,16 @@ export function articleJsonLd(guide: {
     author: { "@type": "Organization", name: "Cutmoor Team", url: `${SITE.url}/editorial/` },
     publisher: { "@id": `${SITE.url}/#organization` },
     isAccessibleForFree: true,
+    ...(GUIDE_SOURCES[guide.slug]?.length
+      ? {
+          citation: GUIDE_SOURCES[guide.slug].map((source) => ({
+            "@type": "CreativeWork",
+            name: source.title,
+            url: source.url,
+            publisher: { "@type": "Organization", name: source.publisher },
+          })),
+        }
+      : {}),
   };
 }
 
@@ -269,7 +307,7 @@ export function jsonLdForPath(pathname: string): Record<string, unknown> {
         applicationCategory: "MultimediaApplication",
         applicationSubCategory: tool.kind === "video" ? "Video editing tool" : "Image editing tool",
         operatingSystem: "Any modern browser",
-        browserRequirements: "Requires JavaScript and WebAssembly.",
+        browserRequirements: "Requires JavaScript, WebCodecs for native routes, and WebAssembly for FFmpeg fallback routes.",
         isAccessibleForFree: true,
         inLanguage: "en",
         keywords: tool.keywords.join(", "),
@@ -309,7 +347,7 @@ export function jsonLdForPath(pathname: string): Record<string, unknown> {
           url: `${canonicalFor(path)}#step-${index + 1}`,
         })),
       });
-      graph.push(faqJsonLd(tool.faqs));
+      graph.push(faqJsonLd(toolFaqs(tool.slug, tool.faqs)));
       graph.push(
         breadcrumbJsonLd([
           { name: "Home", path: "/" },
@@ -362,14 +400,24 @@ export function jsonLdForPath(pathname: string): Record<string, unknown> {
 
   if (path !== "/" && !path.startsWith("/tools") && !path.startsWith("/guides")) {
     const meta = metaForPath(path);
+    const sitePage = SITE_PAGES.find((page) => `/${page.slug}` === path);
+    const label = path === "/benchmarks" ? "Benchmarks" : path === "/changelog" ? "Changelog" : sitePage?.eyebrow ?? meta.title.replace(/ —.*$/, "");
     graph.push({
       "@type": "WebPage",
-      name: meta.title,
+      name: meta.noindex ? meta.title : label,
       description: meta.description,
       url: canonicalFor(path),
       isPartOf: { "@id": `${SITE.url}/#website` },
       dateModified: meta.modified,
     });
+    if (!meta.noindex) {
+      graph.push(
+        breadcrumbJsonLd([
+          { name: "Home", path: "/" },
+          { name: label, path },
+        ]),
+      );
+    }
   }
 
   return { "@context": "https://schema.org", "@graph": graph };
@@ -379,12 +427,12 @@ export const HOME_FAQS = [
   {
     question: "Does Cutmoor upload my video or image?",
     answer:
-      "No. Video is encoded inside your browser with WebAssembly, and images are decoded and re-encoded with the canvas API. Files are read from your device, processed in memory, and saved back to your device. There is no Cutmoor server that receives them.",
+      "No. Video compression uses the browser's native encoder when possible, with WebAssembly as a fallback; images use the canvas API or a local decoder. Files are read from your device, processed there, and saved back to your device. There is no Cutmoor server that receives them.",
   },
   {
     question: "Is Cutmoor really free?",
     answer:
-      "Yes. Every video and image tool is free, with no account, watermark, or export limit. The site is supported by advertising, which keeps every tool free.",
+      "Yes. Every video and image tool is free to use, with no account, watermark, or subscription quota. Browser and device limits still apply. The site is supported by advertising.",
   },
   {
     question: "Which formats can I use?",
@@ -394,7 +442,7 @@ export const HOME_FAQS = [
   {
     question: "Does Cutmoor work offline?",
     answer:
-      "Not as a promise. The page and the video encoder have to be downloaded the first time, and Cutmoor has no offline mode. Your browser may keep those files in its cache afterwards, but you should expect to need a connection to open the site.",
+      "Not as a promise. The page must load first, and routes that use FFmpeg or a speech model need those program files. Native WebCodecs routes may avoid the FFmpeg download. Cutmoor has no offline mode, so expect to need a connection to open the site even if the browser cached some files.",
   },
   {
     question: "Why does processing speed vary?",
@@ -419,7 +467,7 @@ export const HOME_FAQS = [
   {
     question: "How big can a file be?",
     answer:
-      "Browser memory is the real limit. The largest video we have tested is 104 MB (a 20-second 1080p clip), which compressed in about a minute and a half on a desktop. Larger files may work, but they depend on your device's memory, and phones and older laptops are more likely to run out. Image output is capped at 16.7 megapixels for canvas safety, and very large photos are scaled down before export.",
+      "Browser memory is the real limit. Our large-file checks include a sparse 2.9 GiB MP4 fixture for storage and offset handling, not a real-world 2.9 GB encode. A smaller 104 MB 1080p clip was measured on a desktop. None of these is a guarantee for another codec or device. Phones and older laptops are more likely to run out. Image output is capped at 16.7 megapixels for canvas safety. Read the benchmarks and methodology for the tested setup and limitations.",
   },
   {
     question: "Do I need to install anything?",

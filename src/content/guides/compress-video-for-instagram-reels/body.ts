@@ -3,81 +3,89 @@ import type { GuideBody } from "../../types";
 export const body: GuideBody = {
   sections: [
     {
-      heading: "The specs that matter",
+      heading: "Plan for a vertical delivery copy",
       paragraphs: [
-        "Reels are vertical, full-screen, and short. The platform accepts other shapes and then pads or crops them, which rarely looks intentional. Start with the right canvas and the rest of the settings are easier to reason about.",
+        "A Reel is viewed full-screen on a phone, so 9:16 at 1080 x 1920 is a practical delivery canvas. Instagram accepts other shapes and may adapt them, but starting with the intended frame avoids an unexpected crop or padded result.",
+        "Instagram's current creation guidance says you can record and edit Reels up to 20 minutes. That is a feature ceiling, not a recommended length: shorter edits often hold attention better. Recording or editing eligibility does not guarantee that every upload path, account, or region will accept the full duration, so check the publishing flow.",
       ],
       table: {
-        headers: ["Spec", "Target"],
+        headers: ["Planning choice", "Practical target", "Why"],
         rows: [
-          ["Aspect ratio", "9:16"],
-          ["Resolution", "1080 x 1920"],
-          ["Duration", "Up to 3 minutes on current builds"],
-          ["Frame rate", "30 fps, or 60 for fast motion"],
-          ["Video codec", "H.264, High profile"],
-          ["Video bitrate", "8 to 12 Mbps"],
-          ["Audio", "AAC, 192 kbps, 48 kHz"],
-          ["File size", "50 to 100 MB for a 60-second Reel"],
-          ["Container", "MP4"],
+          ["Aspect ratio", "9:16", "Fills a vertical screen"],
+          ["Delivery size", "1080 x 1920", "Common full-HD vertical canvas"],
+          ["Container and codecs", "MP4, H.264, AAC", "Broad compatibility"],
+          ["Recording/editing duration", "Up to 20 minutes", "Official creation ceiling, not a recommendation; check upload eligibility"],
+          ["Frame rate", "No manual conversion control", "The native compressor may cap to 30 fps under its long-video or low-bitrate rule"],
+          ["File size", "Only reduce when needed", "Instagram does not require a universal master bitrate"],
         ],
         caption:
-          "Instagram accepts MOV and other formats, but MP4 with H.264 is the least surprising choice.",
+          "These are workflow recommendations, not a claim that Instagram requires one exact bitrate or file size.",
       },
     },
     {
-      heading: "Why bitrate decides how it looks after upload",
+      heading: "What Cutmoor does automatically",
       paragraphs: [
-        "Every upload gets re-encoded. Instagram decodes your file, fits it into its delivery ladder, and encodes again at bitrates tuned for mobile playback. A master that is already soft, blocky, or noisy gives that second encoder bad input. The artifacts get worse, especially in shadows, gradients, and fast camera moves.",
-        "File size is a poor proxy for quality. A 100 MB export of a static talking head is mostly wasted bits. A 20 MB export of a confetti explosion is starved. Bits per pixel is the useful measure. At 1080x1920 and 30 fps, 8 Mbps is a comfortable floor for detailed footage.",
-      ],
-    },
-    {
-      heading: "Build the master",
-      paragraphs: [
-        "Shoot vertical when you can. Cropping a horizontal frame to 9:16 throws away about two-thirds of the width, and upscaling the remaining strip makes it softer before Instagram touches it.",
+        "Cutmoor splits this job across separate tools. Trim handles one continuous Start/End range, Crop & resize handles the canvas, and Compress video handles file size. Each export is a new encode, so use only the steps your source needs.",
       ],
       bullets: [
-        "Export at 1080x1920. A 4K file will be downscaled, and upscaling a 720p source adds nothing.",
-        "Use H.264 High profile, level 4.2, at 30 fps, with a keyframe every one to two seconds.",
-        "Rate control: CRF 20 to 23, or 8 to 10 Mbps variable bitrate with a two-pass encode.",
-        "Audio: AAC at 192 kbps, 48 kHz stereo. Normalize to about -14 LUFS integrated with peaks below -1 dBTP.",
-        "Keep the first frame clean. It is often used as the thumbnail, and a blurry opening frame costs you the scroll.",
-      ],
-    },
-    {
-      heading: "Framing and safe zones",
-      paragraphs: [
-        "Reels are full-screen, and the interface sits on top of your video. On a 1080x1920 canvas, the top 250 pixels hold the status area and the Reels label, while the bottom 350 to 400 pixels hold the caption, audio name, and action buttons. The right edge carries more buttons near the bottom. Text placed there is invisible in practice.",
-      ],
-      bullets: [
-        "Keep captions between roughly y=300 and y=1450 on a 1080x1920 frame.",
-        "Keep faces, logos, and prices out of the bottom-right corner.",
-        "Leave at least 60 pixels of margin on each side.",
-        "If you reuse a TikTok or Shorts edit, check caption placement again. The interfaces differ.",
+        "Compression target: choose a percentage smaller or enter a size in MB. Cutmoor calculates the video bitrate from the target and duration.",
+        "Compression resolution: the original, 1080p, 720p, or 480p is selected automatically, within the browser's encoding limits.",
+        "Compression codecs: H.264 MP4 with AAC audio. Some compatible stereo AAC tracks are copied; other audio is re-encoded.",
+        "Compression audio: the native video route uses 128 kbps, or 96 kbps for videos at least one hour long. The full FFmpeg video fallback uses 128 kbps.",
+        "Compression frame rate: no manual selector. The native route caps output to 30 fps at 20 minutes or longer, or below 1,500 kbps planned video bitrate; otherwise it caps at 60 fps. The FFmpeg fallback applies no frame-rate conversion filter.",
+        "Resize output: a chosen preset or custom even dimensions, with H.264 and AAC. The 9:16 preset is 1080 x 1920.",
+        "Resize framing: centered crop to fill, or centered black-bar padding to keep the whole frame.",
+        "Not exposed: CRF, preset, profile, level, keyframe interval, two-pass encoding, 30/60 fps selection, audio bitrate, loudness normalization, or HDR tone mapping.",
+        "Not part of compression: trimming, cropping, caption placement, and reframing are not performed by the compressor.",
       ],
       callout:
-        "A caption pinned to the very bottom of the frame is a caption nobody reads. Move it up before you export, not after.",
+        "A target size is a tool setting, not an Instagram requirement. Do not compress a sharp, upload-ready Reel just to reach a number from a generic export table.",
     },
     {
-      heading: "Step by step",
+      heading: "Why the upload can look different",
       paragraphs: [
-        "A clean master takes one export, not five. Do the reframing and audio work before the encode.",
+        "Instagram processes uploads for delivery. A master that is already blocky, noisy, or badly upscaled gives that process poor input, and the difference is easiest to see in gradients, shadows, fine text, and fast motion.",
+        "File size alone does not predict quality. A static talking head and a fast dance clip can have very different needs at the same dimensions and duration. Start from the best source, avoid repeated exports, and compare the uploaded preview before assuming the original master was poor.",
+      ],
+    },
+    {
+      heading: "Choose crop or black bars deliberately",
+      paragraphs: [
+        "Cropping a 1920 x 1080 landscape frame to full-height 9:16 leaves about 608 pixels of width, which must then be enlarged to 1080. A 4K source has more pixels to spare and usually makes a sharper vertical crop. Upscaling cannot recreate detail that was never recorded.",
+        "Cutmoor's crop is centered and static. If the subject is off-center or moves out of frame, use Pad with bars or reframe the shot in an editor before importing it. Blur padding and keyframed subject tracking are not available in the resize tool.",
+      ],
+    },
+    {
+      heading: "Keep text away from the interface",
+      paragraphs: [
+        "Social apps draw controls over the video. Exact positions vary by app version and device, so use generous margins and check the current preview rather than treating pixel counts as official specifications.",
       ],
       bullets: [
-        "1. Start from the highest-quality source you have, ideally the original camera file.",
-        "2. Trim to the strongest few seconds. Reels reward completion, and a slow intro loses viewers.",
-        "3. Crop or reframe to 9:16. Keep the subject in the middle third.",
-        "4. Scale to 1080x1920 and confirm the pixel aspect ratio is square.",
-        "5. Encode H.264 at CRF 20 to 23, or 8 to 10 Mbps, with AAC audio at 192 kbps.",
-        "6. Normalize the audio and listen on a phone speaker, not headphones.",
-        "7. Watch the exported file once on a phone before uploading. Check captions, edges, and the first frame.",
+        "Keep important text away from the bottom band, where captions, account names, and action buttons appear.",
+        "Keep faces, logos, and prices away from the lower-right edge.",
+        "Leave breathing room above a face instead of cropping the forehead against the top edge.",
+        "Preview a vertical export in Reels before publishing; an overlay in one platform may not match another.",
+      ],
+    },
+    {
+      heading: "Prepare a Reel step by step",
+      paragraphs: [
+        "Use the original camera file when possible. Every additional export can add generation loss.",
+      ],
+      bullets: [
+        "1. Trim unwanted footage at /tools/trim if the Start/End range is all you need to remove.",
+        "2. Open Crop & resize at /tools/resize and choose the 9:16 preset.",
+        "3. Check the centered preview. Choose Crop to fill when the edges are expendable, or Pad with bars when the whole frame matters.",
+        "4. Resize and download the MP4. This step re-encodes H.264 video and AAC audio.",
+        "5. If that file still needs to be smaller for your workflow, open Compress video at /tools/compress and choose a percentage or target size.",
+        "6. Let Cutmoor select resolution and bitrate, then compare the actual output size and picture with the previous file.",
+        "7. Watch the final file on a phone, upload it once, and check the processed Reel before reposting.",
       ],
     },
     {
       heading: "Quality and reach",
       paragraphs: [
-        "Instagram does not publish a formula that maps bitrate to reach, and anyone who claims otherwise is guessing. What the platform does say is that Reels are ranked on signals such as watch time and completion. A blurry, stuttering video loses viewers in the first second, and that shows up in those signals. Clean motion and readable captions are worth more than a marginally higher resolution.",
-        "Upload once, from the master. Downloading a Reel and re-uploading it stacks another generation of compression, and the drop is visible. Cutmoor can do the trim, crop, and encode in the browser without sending the file anywhere.",
+        "There is no export setting that prevents a platform from processing an upload. Clean framing, readable text, stable motion, and intelligible sound are more useful goals than chasing a universal bitrate. Avoid downloading a published Reel and uploading it again, because that stacks platform compression onto platform compression.",
       ],
     },
   ],
@@ -85,27 +93,37 @@ export const body: GuideBody = {
     {
       question: "Does Instagram compress Reels?",
       answer:
-        "Yes. Every upload is re-encoded for delivery. A high-quality master survives that pass better, but no export setting prevents it.",
+        "Yes, uploads are processed for delivery. A clean source survives that step better, but no Cutmoor setting can prevent the platform from re-encoding it.",
     },
     {
       question: "What is the best file size for a Reel?",
       answer:
-        "Aim for 50 to 100 MB per minute of 1080x1920 footage. Bitrate matters more than the total: 8 to 12 Mbps is a practical range for detailed video.",
+        "There is no universal requirement for every Reel. Duration, motion, resolution, and current upload rules all matter. Use Cutmoor's target-size control only when you actually need a smaller file.",
     },
     {
-      question: "Can I upload a 4K vertical video?",
+      question: "How long can an Instagram Reel be?",
       answer:
-        "Yes, but Instagram will downscale it. Exporting at 1080x1920 avoids a wasted upload and gives you more control over the final sharpness.",
+        "Instagram currently says Reels can be recorded and edited for up to 20 minutes. Treat that as a creation ceiling, not a recommendation or a guarantee for every upload path; much shorter edits are often better for holding attention.",
     },
     {
-      question: "Should I use 60 fps for Reels?",
+      question: "Will compression keep a 60 fps Reel at 60 fps?",
       answer:
-        "Only for fast motion such as sports or gameplay. At 30 fps you get more bits per frame at the same file size, which usually looks better for talking-head and product clips.",
+        "Not always. The native compressor caps output to 30 fps when the source is at least 20 minutes long or planned video bitrate is below 1,500 kbps; otherwise its ceiling is 60 fps. The FFmpeg fallback does not apply a frame-rate conversion filter. Check the exported file when smooth motion matters.",
+    },
+    {
+      question: "Can I choose CRF, two-pass, or a keyframe interval in Cutmoor?",
+      answer:
+        "No. Those are internal encoder concepts, not controls in Cutmoor's compression or resize interfaces. Choose a target size or output dimensions and check the result instead.",
+    },
+    {
+      question: "Can Cutmoor make a 9:16 crop follow my subject?",
+      answer:
+        "No. The crop is centered and static, and there is no keyframed reframing or blur padding. Use Pad with bars or prepare the reframing in an editor first.",
     },
     {
       question: "Why is my Reel blurry after upload?",
       answer:
-        "Common causes are a low-bitrate master, a horizontal clip cropped and upscaled, heavy denoising, or re-uploading a file that was already downloaded from the platform.",
+        "Common causes include an already-compressed source, aggressive size reduction, a horizontal crop enlarged from too few pixels, or re-uploading a downloaded Reel. Compare the local master with the processed version to identify the step that introduced the problem.",
     },
   ],
 };

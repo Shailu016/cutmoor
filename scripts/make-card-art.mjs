@@ -10,6 +10,7 @@
  * where six real frames are laid side by side) and src/lib/card-art.generated.ts.
  */
 import { mkdirSync, readFileSync, writeFileSync } from "node:fs";
+import { createHash } from "node:crypto";
 import puppeteer from "puppeteer-core";
 import { mergeCardArt } from "./card-data.mjs";
 import { serveCoreLocally } from "./verify/local-core.mjs";
@@ -27,6 +28,8 @@ const browser = await puppeteer.launch({
   headless: true,
   protocolTimeout: 1_800_000,
 });
+const browserVersion = await browser.version();
+const capturedAt = new Date().toISOString();
 const page = await browser.newPage();
 await page.setViewport({ width: 1280, height: 1100 });
 await serveCoreLocally(page);
@@ -136,7 +139,16 @@ async function capture(slug, sourcePath, kind, mode, srcType) {
   writeFileSync(`${OUT}/${slug}-after${suffix}.webp`, Buffer.from(result.afterImg.split(",")[1], "base64"));
   delete result.beforeImg;
   delete result.afterImg;
-  return { slug, mode, beforeBytes: sourceBytes, ...result };
+  return {
+    slug,
+    mode,
+    beforeBytes: sourceBytes,
+    sourceFile: sourcePath,
+    sourceSha256: createHash("sha256").update(sourceBuffer).digest("hex"),
+    capturedAt,
+    browser: browserVersion,
+    ...result,
+  };
 }
 
 const flows = {
@@ -168,6 +180,7 @@ const flows = {
 };
 
 const results = [];
+let failed = false;
 for (const [slug, flow] of Object.entries(flows)) {
   if (ONLY.length && !ONLY.includes(slug)) continue;
   try {
@@ -182,12 +195,29 @@ for (const [slug, flow] of Object.entries(flows)) {
     results.push(got);
     console.log("ok", slug, JSON.stringify(got));
   } catch (error) {
+    failed = true;
     console.log("FAIL", slug, error.message.slice(0, 200));
   }
 }
 await browser.close();
+if (failed) {
+  console.error("Card-art capture failed; generated data was left unchanged.");
+  process.exit(1);
+}
 
 // Merge into the generated data file (kept in git, so a partial run updates only the tools it ran).
 const entries = {};
-for (const r of results) entries[r.slug] = { mode: r.mode, beforeBytes: r.beforeBytes, afterBytes: r.afterBytes, name: r.name, before: r.before, after: r.after, ...(r.keep ? { keep: r.keep } : {}) };
+for (const r of results) entries[r.slug] = {
+  mode: r.mode,
+  beforeBytes: r.beforeBytes,
+  afterBytes: r.afterBytes,
+  name: r.name,
+  before: r.before,
+  after: r.after,
+  sourceFile: r.sourceFile,
+  sourceSha256: r.sourceSha256,
+  capturedAt: r.capturedAt,
+  browser: r.browser,
+  ...(r.keep ? { keep: r.keep } : {}),
+};
 mergeCardArt(entries);

@@ -23,6 +23,9 @@ Windows location.
 | `layout-shift.mjs <base-url> [desktop\|mobile]` | Steps through every homepage demo tab and state and fails if the demo changes size, the headline moves, a control row overflows, or the browser's layout-shift score is above 0.02. | `npm run dev` |
 | `tool-layout.mjs <base-url> [desktop\|laptop\|mobile] [tool,tool]` | Runs a real job on every tool page and fails if the output panel changes size, anything below the tool moves, the panel is taller than the window, the Download button is hidden, a job fails, or the layout-shift score is above 0.02. | `npm run dev` |
 | `network.mjs <url> <file> <out.json>` | Loads a deployed tool page, runs a real job on a file, and records every network request, including the encoder's worker. Reports any request that carries a body. | The live or preview site |
+| `seo.mjs [origin]` | Compares generated HTML/sitemap/route-manifest sets, checks canonicals, robots, JSON-LD, internal links/assets, hash targets, ad suppression, and exact legacy redirect rules. | `npm run build` |
+| `redirects-http.mjs <base-url>` | Issues GET and HEAD requests for every retired URL and asserts the 301 status and exact Location target. | Running dev or preview server |
+| `more-image-tools.mjs <base-url> --only=...` | Drives real image-tool pages and conversion presets, checks the selected output/accept state before upload, and validates output bytes/pixels. | Running dev or preview server plus Chrome |
 
 `formats.mjs` and `extra.mjs` import `/src/lib/*.ts` straight from the Vite dev
 server, so they exercise the same functions the tools use.
@@ -31,7 +34,7 @@ server, so they exercise the same functions the tools use.
 
 - The VP9 encoder crashes the single-thread WebAssembly core with `memory access
   out of bounds` in every configuration tried, including a real Convert job on
-  the live site. Convert to WebM now uses VP8 + Opus, which works.
+  the live site. Convert to WebM now uses VP8 + Vorbis, which works in the tested build.
 - Audio extraction from a video with no sound used to fail with a bare
   "encoder exited with code 1"; it now says the file has no audio track.
 - During a real compress job on the live site, the only requests were `GET`s for
@@ -39,4 +42,4 @@ server, so they exercise the same functions the tools use.
   file, and the largest request body in the whole session was 848 bytes.
 
 
-`a11y.mjs`, `layout-shift.mjs` and `tool-layout.mjs` answer the encoder's CDN requests from the installed `@ffmpeg/core` (`local-core.mjs`), so they do not depend on unpkg. The bytes are identical and the page still checks their SHA-256. Set `USE_CDN_CORE=1` to fetch from the real CDN. CI runs all three through `.github/workflows/gates.yml`, on pull requests and before every production deploy.
+`a11y.mjs`, `layout-shift.mjs` and `tool-layout.mjs` answer the encoder's CDN requests from the installed `@ffmpeg/core` (`local-core.mjs`), so they do not depend on unpkg. The bytes are identical and the page still checks their SHA-256. Set `USE_CDN_CORE=1` to fetch from the real CDN. CI also runs the static SEO/redirect checks, live GET/HEAD redirect checks, image conversion smoke tests, and native eval CLIs on Node 24 and 26 through `.github/workflows/gates.yml`.

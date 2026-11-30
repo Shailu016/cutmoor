@@ -10,7 +10,7 @@ export const meta: GuideMeta = {
     "One 1080x1920 master covers all three platforms. Here are the numbers behind that claim, plus the safe zones that keep captions visible.",
   category: "Social media",
   published: "2026-11-11",
-  modified: "2026-11-11",
+  modified: "2026-11-30",
   readingMinutes: 6,
   tools: ["resize", "compress"],
 };

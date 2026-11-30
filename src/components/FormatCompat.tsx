@@ -1,4 +1,5 @@
 import { Check, TriangleAlert, X } from "lucide-react";
+import { Link } from "./Link";
 import {
   browserRequirement,
   compatForTool,
@@ -42,7 +43,8 @@ export function FormatList({ title, entries, level = 3 }: { title: string; entri
 export function TestedNote() {
   return (
     <p className="format-tested">
-      Verified on {TESTED_SETUP.date} with real files in {TESTED_SETUP.browser}. {TESTED_SETUP.scope}
+      Verified on {TESTED_SETUP.date} with real files in {TESTED_SETUP.browser}. {TESTED_SETUP.scope}{" "}
+      <Link to="/benchmarks/#methodology">How we test</Link>
     </p>
   );
 }

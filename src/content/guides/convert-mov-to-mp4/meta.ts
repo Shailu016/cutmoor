@@ -5,12 +5,12 @@ export const meta: GuideMeta = {
   slug: "convert-mov-to-mp4",
   title: "How to convert MOV to MP4 (free, in your browser)",
   description:
-    "MOV is Apple's container; MP4 is the one everything else plays. What changes during conversion, when H.264 beats HEVC, and how to avoid the common traps.",
+    "Convert MOV to MP4 in your browser. Cutmoor re-encodes to H.264 and AAC with fixed settings; stream copy and advanced encoder controls are not offered.",
   excerpt:
-    "A MOV file is a box, not a codec. Learn what is inside, why MP4 travels better, and which settings keep the picture intact without a giant file.",
+    "MOV is a container, not a codec. Learn what changes when Cutmoor converts it to MP4, what is chosen automatically, and what to check before sharing.",
   category: "Conversion",
   published: "2026-11-11",
-  modified: "2026-11-11",
+  modified: "2026-11-30",
   readingMinutes: 6,
   tools: ["convert", "compress"],
 };

@@ -1,5 +1,6 @@
 import { describe, expect, it } from "vitest";
-import { inspectMetadata, orientationOnlyExif, sniffKind, stripMetadata } from "./exif";
+import { inspectMetadata, metadataRemovalError, orientationOnlyExif, sniffKind, stripMetadata } from "./exif";
+import { assertCleanImage } from "../tools/more/RemoveMetadataTool";
 
 const enc = (s: string) => Array.from(s, (c) => c.charCodeAt(0));
 
@@ -72,7 +73,7 @@ function buildTiff(options: { orientation?: number; gps?: boolean }): Uint8Array
   return Uint8Array.from(out);
 }
 
-function jpeg(options: { orientation?: number; gps?: boolean; exif?: boolean; xmp?: boolean; comment?: string }): Uint8Array {
+function jpeg(options: { orientation?: number; gps?: boolean; exif?: boolean; xmp?: boolean; comment?: string; icc?: string }): Uint8Array {
   const parts: number[] = [0xff, 0xd8];
   // JFIF
   parts.push(0xff, 0xe0, 0x00, 0x10, ...enc("JFIF\0"), 1, 1, 0, 0, 1, 0, 1, 0, 0);
@@ -89,11 +90,21 @@ function jpeg(options: { orientation?: number; gps?: boolean; exif?: boolean; xm
     const body = enc(options.comment);
     parts.push(0xff, 0xfe, (body.length + 2) >> 8, (body.length + 2) & 0xff, ...body);
   }
-  // ICC profile (must survive) and a tiny scan
-  const icc = [...enc("ICC_PROFILE\0"), 1, 1, ...enc("abcdef")];
-  parts.push(0xff, 0xe2, (icc.length + 2) >> 8, (icc.length + 2) & 0xff, ...icc);
+  if (options.icc) {
+    const body = [...enc("ICC_PROFILE\0"), 1, 1, ...enc(options.icc)];
+    parts.push(0xff, 0xe2, (body.length + 2) >> 8, (body.length + 2) & 0xff, ...body);
+  }
   parts.push(0xff, 0xda, 0x00, 0x08, 1, 1, 0, 0, 0x3f, 0, 0x12, 0x34, 0xff, 0xd9);
   return Uint8Array.from(parts);
+}
+
+function jpegSegment(marker: number, body: number[]): number[] {
+  const length = body.length + 2;
+  return [0xff, marker, length >> 8, length & 0xff, ...body];
+}
+
+function afterSoi(bytes: Uint8Array, segment: number[]): Uint8Array {
+  return Uint8Array.from([...bytes.subarray(0, 2), ...segment, ...bytes.subarray(2)]);
 }
 
 const text = (bytes: Uint8Array) => String.fromCharCode(...bytes);
@@ -122,27 +133,46 @@ describe("inspectMetadata (JPEG)", () => {
     expect(labels).toContain("XMP data");
     expect(labels).toContain("Comment");
   });
-  it("survives a damaged EXIF block without throwing", () => {
+  it("detects identifying ICC profile metadata", () => {
+    const info = inspectMetadata(jpeg({ exif: false, icc: "Owner: Asha" }));
+    expect(info.hasMetadata).toBe(true);
+    expect(info.findings).toContainEqual({
+      label: "Colour profile (ICC)",
+      value: "may identify the profile owner; removed for privacy",
+      risk: "high",
+    });
+  });
+  it("recognises metadata after JPEG marker fill bytes", () => {
+    const icc = [...enc("ICC_PROFILE\0"), 1, 1, ...enc("Owner: Asha")];
+    const original = afterSoi(jpeg({ exif: false }), [0xff, ...jpegSegment(0xe2, icc)]);
+    expect(inspectMetadata(original).findings.map((finding) => finding.label)).toContain("Colour profile (ICC)");
+    const clean = stripMetadata(original)!;
+    expect(text(clean)).not.toContain("Owner: Asha");
+    expect(metadataRemovalError(clean)).toBeNull();
+  });
+  it("survives damaged or truncated input without throwing", () => {
     const bytes = jpeg({ gps: true });
-    const broken = bytes.slice(0, 60);
-    expect(() => inspectMetadata(broken)).not.toThrow();
+    expect(() => inspectMetadata(bytes.slice(0, 60))).not.toThrow();
+    expect(inspectMetadata(bytes.slice(0, -2)).findings.map((finding) => finding.label)).toContain("Malformed JPEG container");
   });
 });
 
 describe("stripMetadata (JPEG)", () => {
-  it("removes EXIF, GPS, XMP and comments but keeps the profile and the picture data", () => {
-    const original = jpeg({ gps: true, xmp: true, comment: "secret" });
+  it("removes EXIF, GPS, XMP, comments and ICC data but keeps the picture data", () => {
+    const original = jpeg({ gps: true, xmp: true, comment: "secret", icc: "Owner: Asha" });
     const clean = stripMetadata(original)!;
     const info = inspectMetadata(clean);
     expect(info.findings).toEqual([]);
     expect(text(clean)).not.toContain("Apple");
     expect(text(clean)).not.toContain("secret");
-    expect(text(clean)).toContain("ICC_PROFILE");
+    expect(text(clean)).not.toContain("Owner: Asha");
+    expect(text(clean)).not.toContain("ICC_PROFILE");
     expect(text(clean)).toContain("JFIF");
     expect(clean[0]).toBe(0xff);
     expect(clean[1]).toBe(0xd8);
     expect([...clean.subarray(clean.length - 2)]).toEqual([0xff, 0xd9]);
     expect(clean.length).toBeLessThan(original.length);
+    expect(metadataRemovalError(clean)).toBeNull();
   });
   it("keeps only the orientation so a turned phone photo still shows upright", () => {
     const clean = stripMetadata(jpeg({ orientation: 6, gps: true }))!;
@@ -158,6 +188,47 @@ describe("stripMetadata (JPEG)", () => {
     const clean = stripMetadata(original)!;
     const tail = (bytes: Uint8Array) => text(bytes.subarray(text(bytes).indexOf("\xff\xda")));
     expect(tail(clean)).toBe(tail(original));
+  });
+  it("removes metadata between the scan and EOI", () => {
+    const original = jpeg({ exif: false });
+    const comment = [0xff, 0xfe, 0x00, 0x08, ...enc("secret")];
+    const withLate = Uint8Array.from([...original.subarray(0, original.length - 2), ...comment, 0xff, 0xd9]);
+    expect(inspectMetadata(withLate).findings.map((finding) => finding.label)).toContain("Comment");
+    const clean = stripMetadata(withLate)!;
+    expect(text(clean)).not.toContain("secret");
+    expect([...clean.subarray(clean.length - 2)]).toEqual([0xff, 0xd9]);
+  });
+  it("drops metadata and arbitrary trailing bytes after EOI", () => {
+    const original = jpeg({ exif: false });
+    const tail = [0xff, 0xe1, 0x00, 0x0e, ...enc("Exif\0\0"), ...enc("private"), 0xde, 0xad, 0xbe, 0xef];
+    const withTail = Uint8Array.from([...original, ...tail]);
+    const clean = stripMetadata(withTail)!;
+    expect(clean.length).toBe(original.length);
+    expect(text(clean)).not.toContain("private");
+    expect([...clean.subarray(clean.length - 2)]).toEqual([0xff, 0xd9]);
+  });
+  it("fails closed when the JPEG is truncated or has no EOI", () => {
+    const original = jpeg({ orientation: 6, gps: true });
+    expect(stripMetadata(original.slice(0, -2))).toBeNull();
+    expect(stripMetadata(original.slice(0, -1))).toBeNull();
+    expect(metadataRemovalError(original.slice(0, -2))).toMatch(/end marker|incomplete marker/i);
+  });
+  it("reports and removes malformed EXIF instead of treating it as clean", () => {
+    const malformed = jpegSegment(0xe1, [...enc("Exif\0\0not-a-tiff-private")]);
+    const original = afterSoi(jpeg({ exif: false }), malformed);
+    const info = inspectMetadata(original);
+    expect(info.hasMetadata).toBe(true);
+    expect(info.findings).toContainEqual({ label: "EXIF data", value: "present but malformed; removed for privacy", risk: "high" });
+    const clean = stripMetadata(original)!;
+    expect(text(clean)).not.toContain("not-a-tiff-private");
+    expect(metadataRemovalError(clean)).toBeNull();
+  });
+  it("drops private JPEG application segments that are not recognised metadata", () => {
+    const original = afterSoi(jpeg({ exif: false }), jpegSegment(0xe3, enc("private-owner")));
+    expect(inspectMetadata(original).findings.map((finding) => finding.label)).toContain("Private application data (APP3)");
+    const clean = stripMetadata(original)!;
+    expect(text(clean)).not.toContain("private-owner");
+    expect(metadataRemovalError(clean)).toBeNull();
   });
   it("builds an orientation block the reader understands", () => {
     const block = orientationOnlyExif(8);
@@ -178,26 +249,35 @@ describe("PNG", () => {
     ...pngChunk("tEXt", [...enc("Author"), 0, ...enc("Asha")]),
     ...pngChunk("tIME", [7, 232, 5, 17, 10, 30, 0]),
     ...pngChunk("eXIf", [1, 2, 3, 4]),
-    ...pngChunk("iCCP", [1, 2, 3]),
+    ...pngChunk("iCCP", [0, ...enc("Owner: Asha"), 0, 0]),
     ...pngChunk("IDAT", [9, 9, 9]),
     ...pngChunk("IEND", []),
   ]);
-  it("finds text, time and EXIF chunks", () => {
+  it("finds text, time, EXIF and identifying ICC chunks", () => {
     const info = inspectMetadata(png);
     expect(info.kind).toBe("png");
     expect(info.hasMetadata).toBe(true);
-    expect(info.findings.map((f) => f.label)).toEqual(["Text note", "Last-changed time", "EXIF data"]);
+    expect(info.findings.map((f) => f.label)).toEqual(["Text note", "Last-changed time", "EXIF data", "Colour profile (ICC)"]);
+    expect(info.findings.at(-1)).toMatchObject({ risk: "high" });
   });
-  it("removes those chunks and keeps the rest", () => {
+  it("removes those chunks, including the ICC profile, and keeps the image chunks", () => {
     const clean = stripMetadata(png)!;
     const names = text(clean);
     expect(names).not.toContain("tEXt");
     expect(names).not.toContain("eXIf");
     expect(names).not.toContain("tIME");
-    expect(names).toContain("iCCP");
+    expect(names).not.toContain("iCCP");
+    expect(names).not.toContain("Owner: Asha");
     expect(names).toContain("IDAT");
     expect(names).toContain("IEND");
     expect(inspectMetadata(clean).hasMetadata).toBe(false);
+    expect(metadataRemovalError(clean)).toBeNull();
+  });
+  it("fails closed on trailing bytes after IEND", () => {
+    const withTail = Uint8Array.from([...png, 0xde, 0xad, 0xbe, 0xef]);
+    expect(inspectMetadata(withTail).findings.map((finding) => finding.label)).toContain("Malformed PNG container");
+    expect(stripMetadata(withTail)).toBeNull();
+    expect(metadataRemovalError(withTail)).toMatch(/trailing bytes/i);
   });
 });
 
@@ -226,10 +306,45 @@ describe("WebP", () => {
     expect(text(clean)).not.toContain("XMP ");
     expect(text(clean)).toContain("VP8 ");
     expect(clean[12 + 8] & 0x0c).toBe(0);
+    expect(metadataRemovalError(clean)).toBeNull();
   });
   it("returns a clean file unchanged", () => {
     const cleanOne = riff([["VP8 ", [1, 2, 3, 4]]]);
     expect(stripMetadata(cleanOne)).toBe(cleanOne);
+  });
+  it("detects and removes ICC profile metadata and clears its VP8X flag", () => {
+    const withIcc = riff([["VP8X", [0x20, 0, 0, 0, 1, 0, 0, 1, 0, 0]], ["VP8 ", [1, 2, 3, 4]], ["ICCP", [...enc("Owner: Asha")]]]);
+    const info = inspectMetadata(withIcc);
+    expect(info.findings).toContainEqual({ label: "Colour profile (ICC)", value: "may identify the profile owner; removed for privacy", risk: "high" });
+    const clean = stripMetadata(withIcc)!;
+    expect(text(clean)).not.toContain("ICCP");
+    expect(text(clean)).not.toContain("Owner: Asha");
+    expect(clean[20] & 0x20).toBe(0);
+    expect(metadataRemovalError(clean)).toBeNull();
+  });
+  it("drops unknown/private chunks rather than letting them survive a clean result", () => {
+    const privateOne = riff([["VP8X", [0, 0, 0, 0, 1, 0, 0, 1, 0, 0]], ["VP8 ", [1, 2, 3, 4]], ["PRIV", [...enc("owner: Asha")]], ["zzzz", [7]]]);
+    expect(inspectMetadata(privateOne).findings.map((finding) => finding.label)).toContain("Private or unknown WebP chunk");
+    const clean = stripMetadata(privateOne)!;
+    expect(text(clean)).not.toContain("PRIV");
+    expect(text(clean)).not.toContain("zzzz");
+    expect(text(clean)).not.toContain("owner: Asha");
+    expect(new DataView(clean.buffer, clean.byteOffset, clean.byteLength).getUint32(4, true)).toBe(clean.length - 8);
+    expect(metadataRemovalError(clean)).toBeNull();
+  });
+  it("fails closed on trailing bytes outside the RIFF container", () => {
+    const cleanOne = riff([["VP8 ", [1, 2, 3, 4]]]);
+    const withTail = Uint8Array.from([...cleanOne, 0xde, 0xad, 0xbe, 0xef]);
+    expect(inspectMetadata(withTail).findings.map((finding) => finding.label)).toContain("Malformed WebP container");
+    expect(stripMetadata(withTail)).toBeNull();
+    expect(metadataRemovalError(withTail)).toMatch(/trailing bytes/i);
+  });
+  it("clears metadata flags even when their chunks are already absent", () => {
+    const flagsOnly = riff([["VP8X", [0x2c, 0, 0, 0, 1, 0, 0, 1, 0, 0]], ["VP8 ", [1, 2, 3, 4]]]);
+    expect(inspectMetadata(flagsOnly).hasMetadata).toBe(true);
+    const clean = stripMetadata(flagsOnly)!;
+    expect(clean[20] & 0x2c).toBe(0);
+    expect(metadataRemovalError(clean)).toBeNull();
   });
 });
 
@@ -239,5 +354,42 @@ describe("other files", () => {
     expect(sniffKind(gif)).toBe("other");
     expect(stripMetadata(gif)).toBeNull();
     expect(inspectMetadata(gif).hasMetadata).toBe(false);
+  });
+});
+
+describe("RemoveMetadataTool output guard", () => {
+  it("accepts only the exact orientation block generated by this module", () => {
+    const exact = afterSoi(jpeg({ exif: false }), [...orientationOnlyExif(6)]);
+    expect(metadataRemovalError(exact)).toBeNull();
+    expect(() => assertCleanImage(exact)).not.toThrow();
+
+    const extra = Uint8Array.from([...orientationOnlyExif(6), 0xde, 0xad]);
+    const residual = afterSoi(jpeg({ exif: false }), jpegSegment(0xe1, [...extra.subarray(4)]));
+    expect(inspectMetadata(residual).findings).toEqual([]);
+    expect(metadataRemovalError(residual)).toMatch(/Unexpected EXIF/);
+    expect(() => assertCleanImage(residual)).toThrow(/privacy check.*Unexpected EXIF/);
+  });
+  it("rejects malformed residual EXIF even though inspection cannot decode it", () => {
+    const residual = afterSoi(jpeg({ exif: false }), jpegSegment(0xe1, [...enc("Exif\0\0private")]));
+    expect(inspectMetadata(residual).findings.length).toBeGreaterThan(0);
+    expect(() => assertCleanImage(residual)).toThrow(/privacy check/);
+  });
+  it("rejects truncated JPEGs and trailing WebP bytes instead of returning them as clean", () => {
+    expect(() => assertCleanImage(jpeg({ exif: false }).slice(0, -2))).toThrow(/privacy check/);
+    const webp = riff([["VP8 ", [1, 2, 3, 4]]]);
+    expect(() => assertCleanImage(Uint8Array.from([...webp, 1, 2, 3]))).toThrow(/privacy check/);
+  });
+  it("rejects retained ICC profiles and private WebP chunks", () => {
+    expect(() => assertCleanImage(jpeg({ exif: false, icc: "Owner: Asha" }))).toThrow(/privacy check/);
+    const png = Uint8Array.from([
+      0x89, 0x50, 0x4e, 0x47, 0x0d, 0x0a, 0x1a, 0x0a,
+      ...pngChunk("IHDR", [0, 0, 0, 1, 0, 0, 0, 1, 8, 6, 0, 0, 0]),
+      ...pngChunk("iCCP", [0]),
+      ...pngChunk("IDAT", [9]),
+      ...pngChunk("IEND", []),
+    ]);
+    expect(() => assertCleanImage(png)).toThrow(/privacy check/);
+    const webp = riff([["VP8 ", [1, 2, 3, 4]], ["PRIV", [1]]]);
+    expect(() => assertCleanImage(webp)).toThrow(/private WebP chunk/);
   });
 });

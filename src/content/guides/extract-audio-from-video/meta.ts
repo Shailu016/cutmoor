@@ -5,12 +5,12 @@ export const meta: GuideMeta = {
   slug: "extract-audio-from-video",
   title: "How to extract audio from a video (MP3, WAV, M4A)",
   description:
-    "MP3, WAV, or M4A? Choose the right audio format and bitrate for podcasts, voiceovers, and archives, and know the limits of using someone else's video.",
+    "Extract audio as MP3, M4A, or WAV in your browser. Choose one of three compressed-output bitrates and see what Cutmoor handles automatically.",
   excerpt:
-    "The format you pick controls file size, compatibility, and whether the audio is copied or re-encoded. Here is how to choose without guessing.",
+    "Choose MP3, M4A, or 16-bit WAV, then extract the sound without uploading. Learn which settings are real controls and which require an audio editor.",
   category: "Audio",
   published: "2026-11-11",
-  modified: "2026-11-11",
+  modified: "2026-11-30",
   readingMinutes: 6,
   tools: ["audio", "convert"],
 };

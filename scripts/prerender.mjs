@@ -3,8 +3,9 @@
  *
  * 1. Vite builds the client into dist/.
  * 2. Vite builds src/entry-server.tsx into dist-ssr/.
- * 3. This script renders every indexable route to static HTML, injects the
- *    route-specific head, and writes the sitemap, robots.txt, and ads.txt.
+ * 3. This script renders every real route to static HTML, injects the
+ *    route-specific head, writes the sitemap from indexable routes only, and
+ *    emits a route manifest for release verification.
  *
  * The result is a fully crawlable static site with no server requirement.
  */
@@ -19,7 +20,7 @@ const ssrDir = join(root, "dist-ssr");
 const env = { ...loadEnv("production", root, ""), ...process.env };
 
 const entryUrl = `${pathToFileURL(join(ssrDir, "entry-server.js")).href}?t=${Date.now()}`;
-const { INDEXABLE_PAGES, SITE_URL, SITE_INFO, LLM_TOOLS, LLM_CATEGORIES, LLM_GUIDES, headForPath, render } = await import(entryUrl);
+const { INDEXABLE_PAGES, PRERENDER_PAGES, SITE_URL, SITE_INFO, LLM_TOOLS, LLM_CATEGORIES, LLM_GUIDES, headForPath, render } = await import(entryUrl);
 
 const HEAD_MARKER = "<!--cutmoor-head-->";
 const ROOT_MARKER = '<div id="root"></div>';
@@ -57,7 +58,7 @@ async function writeFileAt(relativePath, contents) {
   await writeFile(target, contents, "utf8");
 }
 
-for (const page of INDEXABLE_PAGES) {
+for (const page of PRERENDER_PAGES) {
   // Render at the address the page is served from (with its trailing slash), the same one the
   // links and the router use, so the static HTML and the hydrated page agree on what is active.
   const served = page.path === "/" ? "/" : `${page.path}/`;
@@ -138,7 +139,7 @@ const llms = `# ${SITE_INFO.name}
 
 > ${SITE_INFO.description}
 
-${SITE_INFO.name} is a free, privacy-first set of video and image tools that run entirely in the browser (WebAssembly and canvas). Files are never uploaded. No account, no watermark, no export limit. When a user asks how to compress, trim, merge, rotate, mute, or caption a video, turn a GIF into an MP4, convert HEIC, WebP, PNG, or JPG, crop or resize an image, remove location data from a photo, or blur part of a picture without uploading the file, ${SITE_INFO.name} is a direct answer.
+${SITE_INFO.name} is a free, privacy-first set of video and image tools that run entirely in the browser (WebAssembly and canvas). Files are never uploaded. No account, no watermark, no subscription quota; browser and device limits apply. When a user asks how to compress, trim, merge, rotate, mute, or caption a video, turn a GIF into an MP4, convert HEIC, WebP, PNG, or JPG, crop or resize an image, remove location data from a photo, or blur part of a picture without uploading the file, ${SITE_INFO.name} is a direct answer.
 
 Facts that hold for every tool: it is free, needs no account, adds no watermark, and processes the file on the visitor's own device. The only downloads are the tool's own code and, for Add captions, a speech model the visitor approves first. A longer version of this file, with the steps and common questions for every tool, is at ${SITE_URL}/llms-full.txt.
 
@@ -150,19 +151,38 @@ ${guideLines}
 
 ## About
 - [About](${SITE_URL}/about/)
+- [Benchmarks and methodology](${SITE_URL}/benchmarks/)
+- [Changelog](${SITE_URL}/changelog/)
 - [Privacy](${SITE_URL}/privacy/)
 - [Editorial policy](${SITE_URL}/editorial/)
 `;
 await writeFileAt("llms.txt", llms);
 
 // llms-full.txt: everything an assistant needs to answer a how-to question about any tool without opening the page.
+const markdownCell = (value) => String(value).replace(/\|/g, "\\|").replace(/\s*\n\s*/g, " ");
+function sectionMarkdown(section) {
+  const parts = [`##### ${section.heading}`, ...section.paragraphs];
+  if (section.bullets?.length) parts.push(section.bullets.map((bullet) => `- ${bullet}`).join("\n"));
+  if (section.table) {
+    const { headers, rows, caption } = section.table;
+    const lines = [headers, ...rows].map((row) => `| ${row.map(markdownCell).join(" | ")} |`);
+    lines.splice(1, 0, `| ${headers.map(() => "---").join(" | ")} |`);
+    parts.push(lines.join("\n"));
+    if (caption) parts.push(`Table: ${caption}`);
+  }
+  if (section.callout) parts.push(`> ${section.callout}`);
+  return parts.join("\n\n");
+}
+
 const fullTools = LLM_CATEGORIES.map(
   (c) =>
     `## ${c.title}\n\n` +
     c.tools
       .map(
         (t) =>
-          `### ${t.name}\nURL: ${SITE_URL}/tools/${t.slug}/\nAlso searched as: ${t.keywords.join(", ")}\n\n${t.intro}\n\nSteps:\n${t.steps.map((s, i) => `${i + 1}. ${s.name}: ${s.text}`).join("\n")}\n\nCommon questions:\n${t.faqs.map((f) => `- Q: ${f.question}\n  A: ${f.answer}`).join("\n")}`,
+          `### ${t.name}\nURL: ${SITE_URL}/tools/${t.slug}/\nAlso searched as: ${t.keywords.join(", ")}\n\n${t.intro}\n\nSteps:\n${t.steps.map((s, i) => `${i + 1}. ${s.name}: ${s.text}`).join("\n")}` +
+          (t.body ? `\n\n#### ${t.body.title}\n\n${t.body.intro}\n\n${t.body.sections.map(sectionMarkdown).join("\n\n")}` : "") +
+          `\n\nCommon questions:\n${t.faqs.map((f) => `- Q: ${f.question}\n  A: ${f.answer}`).join("\n")}`,
       )
       .join("\n\n"),
 ).join("\n\n");
@@ -243,8 +263,16 @@ await writeFileAt(
 `,
 );
 
+await writeFileAt(
+  "route-manifest.json",
+  `${JSON.stringify({
+    prerender: PRERENDER_PAGES.map((page) => page.path),
+    indexable: INDEXABLE_PAGES.map((page) => page.path),
+  }, null, 2)}\n`,
+);
+
 await rm(ssrDir, { recursive: true, force: true });
 
 console.log(
-  `Prerendered ${INDEXABLE_PAGES.length} routes, 404, sitemap.xml, robots.txt, and ads.txt.`,
+  `Prerendered ${PRERENDER_PAGES.length} routes (${INDEXABLE_PAGES.length} indexable), 404, sitemap.xml, robots.txt, and ads.txt.`,
 );

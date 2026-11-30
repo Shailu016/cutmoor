@@ -1,7 +1,7 @@
 import { act, createElement } from "react";
 import { createRoot, type Root } from "react-dom/client";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
-import type { RunOptions } from "../lib/ffmpeg";
+import type { RunJobOptions, RunOptions } from "../lib/ffmpeg";
 import type { CustomJobContext, CustomJobOutput, MediaJob } from "./useMediaJob";
 import { useMediaJob } from "./useMediaJob";
 
@@ -11,8 +11,15 @@ interface EncoderCall {
   reject: (error: unknown) => void;
 }
 
+interface MultiEncoderCall {
+  options: RunJobOptions;
+  resolve: (blob: Blob) => void;
+  reject: (error: unknown) => void;
+}
+
 const encoder = vi.hoisted(() => ({
   calls: [] as EncoderCall[],
+  multiCalls: [] as MultiEncoderCall[],
   logs: [] as Array<(message: string) => void>,
   progress: [] as Array<(value: number) => void>,
   resets: 0,
@@ -37,7 +44,10 @@ vi.mock("../lib/ffmpeg", () => ({
     new Promise<Blob>((resolve, reject) => {
       encoder.calls.push({ options, resolve, reject });
     }),
-  runFFmpegJob: async () => new Blob(["multi"]),
+  runFFmpegJob: (options: RunJobOptions) =>
+    new Promise<Blob>((resolve, reject) => {
+      encoder.multiCalls.push({ options, resolve, reject });
+    }),
   resetFFmpeg: () => {
     encoder.resets += 1;
   },
@@ -67,7 +77,9 @@ function deferred<T>(): Deferred<T> {
 
 let root: Root;
 let container: HTMLDivElement;
+let rootMounted: boolean;
 let latest: MediaJob;
+const createObjectURL = vi.fn(() => "blob:test");
 
 function Probe() {
   latest = useMediaJob();
@@ -87,17 +99,20 @@ async function mountJob(): Promise<void> {
 
 beforeEach(() => {
   encoder.calls = [];
+  encoder.multiCalls = [];
   encoder.logs = [];
   encoder.progress = [];
   encoder.resets = 0;
+  createObjectURL.mockClear();
   container = document.createElement("div");
   document.body.appendChild(container);
   root = createRoot(container);
-  Object.assign(URL, { createObjectURL: () => "blob:test", revokeObjectURL: () => undefined });
+  rootMounted = true;
+  Object.assign(URL, { createObjectURL, revokeObjectURL: () => undefined });
 });
 
 afterEach(async () => {
-  await act(async () => root.unmount());
+  if (rootMounted) await act(async () => root.unmount());
   container.remove();
 });
 
@@ -199,6 +214,7 @@ describe("runCustom", () => {
       latest.cancel();
     });
     expect(context.signal.aborted).toBe(true);
+    expect(encoder.resets).toBe(0);
     expect(latest.phase).toBe("ready");
     expect(latest.wasCancelled).toBe(true);
     expect(latest.progress).toBe(0);
@@ -265,12 +281,34 @@ describe("runCustom", () => {
     });
     expect(latest.phase).toBe("error");
     expect(latest.error).toBe("The browser refused this file.");
-    expect(encoder.resets).toBeGreaterThan(0);
+    expect(encoder.resets).toBe(0);
   });
 });
 
 describe("run", () => {
-  it("still uses the encoder's own progress events", async () => {
+  it("aborts only its own encoder run when cleared and ignores its late result", async () => {
+    await mountJob();
+    let running: Promise<void> = Promise.resolve();
+    await act(async () => {
+      running = latest.run("old.mp4", () => ["-i", "input.mp4", "old.mp4"]);
+    });
+    expect(latest.phase).toBe("working");
+
+    const signal = encoder.calls[0].options.signal;
+    await act(async () => latest.clear());
+    expect(signal?.aborted).toBe(true);
+    expect(encoder.resets).toBe(0);
+    expect(latest.phase).toBe("idle");
+
+    await act(async () => {
+      encoder.calls[0].resolve(new Blob(["late"]));
+      await running;
+    });
+    expect(latest.result).toBeNull();
+    expect(latest.phase).toBe("idle");
+  });
+
+  it("uses scoped encoder log and progress callbacks instead of global broadcasts", async () => {
     await mountJob();
     let running: Promise<void> = Promise.resolve();
 
@@ -278,11 +316,16 @@ describe("run", () => {
       running = latest.run("out.mp4", () => ["-i", "input.mp4", "out.mp4"]);
     });
     expect(latest.phase).toBe("working");
-    expect(encoder.progress).toHaveLength(1);
+    expect(encoder.logs).toHaveLength(0);
+    expect(encoder.progress).toHaveLength(0);
+    expect(encoder.calls[0].options.onLog).toEqual(expect.any(Function));
+    expect(encoder.calls[0].options.onProgress).toEqual(expect.any(Function));
 
     await act(async () => {
-      encoder.progress[0](0.37);
+      encoder.calls[0].options.onLog?.("Encoding frame");
+      encoder.calls[0].options.onProgress?.(0.37);
     });
+    expect(latest.logs).toContain("Encoding frame");
     expect(latest.progress).toBe(0.37);
 
     await act(async () => {
@@ -292,5 +335,181 @@ describe("run", () => {
     });
     expect(latest.phase).toBe("done");
     expect(latest.result).toMatchObject({ name: "out.mp4", size: 4, engineLoadMs: 12, processMs: 34 });
+  });
+
+  it("selecting a new file aborts the old run and invalidates its result", async () => {
+    await mountJob();
+    let running!: Promise<void>;
+    await act(async () => {
+      running = latest.run("old.mp4", () => ["-i", "input.mp4", "old.mp4"]);
+    });
+    const signal = encoder.calls[0].options.signal;
+
+    await act(async () => {
+      await latest.selectFile(new File(["new"], "new.mp4", { type: "video/mp4" }));
+    });
+    expect(signal?.aborted).toBe(true);
+    expect(encoder.resets).toBe(0);
+    expect(latest.file?.name).toBe("new.mp4");
+    expect(latest.phase).toBe("ready");
+
+    await act(async () => {
+      encoder.calls[0].resolve(new Blob(["late"]));
+      await running;
+    });
+    expect(latest.result).toBeNull();
+    expect(latest.phase).toBe("ready");
+  });
+
+  it("unmount aborts owned work without resetting FFmpeg or publishing a late result", async () => {
+    await mountJob();
+    let running!: Promise<void>;
+    await act(async () => {
+      running = latest.run("out.mp4", () => ["-i", "input.mp4", "out.mp4"]);
+    });
+    const signal = encoder.calls[0].options.signal;
+    expect(createObjectURL).toHaveBeenCalledTimes(1);
+
+    await act(async () => root.unmount());
+    rootMounted = false;
+    expect(signal?.aborted).toBe(true);
+    expect(encoder.resets).toBe(0);
+
+    await act(async () => {
+      encoder.calls[0].resolve(new Blob(["late"]));
+      await running;
+    });
+    expect(createObjectURL).toHaveBeenCalledTimes(1);
+  });
+
+  it("keeps two hooks isolated when one cancels", async () => {
+    const jobs: MediaJob[] = [];
+    function Pair() {
+      const first = useMediaJob();
+      const second = useMediaJob();
+      jobs[0] = first;
+      jobs[1] = second;
+      return null;
+    }
+
+    await act(async () => root.render(createElement(Pair)));
+    await act(async () => {
+      await jobs[0].selectFile(video());
+      await jobs[1].selectFile(video());
+    });
+    let firstRunning!: Promise<void>;
+    let secondRunning!: Promise<void>;
+    await act(async () => {
+      firstRunning = jobs[0].run("first.mp4", () => ["-i", "input.mp4", "first.mp4"]);
+      secondRunning = jobs[1].run("second.mp4", () => ["-i", "input.mp4", "second.mp4"]);
+    });
+    const firstSignal = encoder.calls[0].options.signal;
+    const secondSignal = encoder.calls[1].options.signal;
+
+    await act(async () => jobs[0].cancel());
+    expect(firstSignal?.aborted).toBe(true);
+    expect(secondSignal?.aborted).toBe(false);
+    expect(encoder.resets).toBe(0);
+
+    await act(async () => {
+      encoder.calls[1].resolve(new Blob(["second"]));
+      await secondRunning;
+    });
+    expect(jobs[1].phase).toBe("done");
+    expect(jobs[1].result?.name).toBe("second.mp4");
+
+    await act(async () => {
+      encoder.calls[0].resolve(new Blob(["late first"]));
+      await firstRunning;
+    });
+    expect(jobs[0].phase).toBe("ready");
+    expect(jobs[0].result).toBeNull();
+    expect(secondSignal?.aborted).toBe(false);
+  });
+
+  it("does not reset another hook's active run when one job fails", async () => {
+    const jobs: MediaJob[] = [];
+    function Pair() {
+      const first = useMediaJob();
+      const second = useMediaJob();
+      jobs[0] = first;
+      jobs[1] = second;
+      return null;
+    }
+
+    await act(async () => root.render(createElement(Pair)));
+    await act(async () => {
+      await jobs[0].selectFile(video());
+      await jobs[1].selectFile(video());
+    });
+    let firstRunning!: Promise<void>;
+    let secondRunning!: Promise<void>;
+    await act(async () => {
+      firstRunning = jobs[0].run("first.mp4", () => ["-i", "input.mp4", "first.mp4"]);
+      secondRunning = jobs[1].run("second.mp4", () => ["-i", "input.mp4", "second.mp4"]);
+    });
+    const secondSignal = encoder.calls[1].options.signal;
+
+    await act(async () => {
+      encoder.calls[0].reject(new Error("bad input"));
+      await firstRunning;
+    });
+    expect(jobs[0].phase).toBe("error");
+    expect(secondSignal?.aborted).toBe(false);
+    expect(encoder.resets).toBe(0);
+
+    await act(async () => {
+      encoder.calls[1].resolve(new Blob(["second"]));
+      await secondRunning;
+    });
+    expect(jobs[1].phase).toBe("done");
+  });
+});
+
+describe("runMulti", () => {
+  it("passes its inputs, probe option, and owned signal to the FFmpeg runner", async () => {
+    await mountJob();
+    const inputs = [latest.file!, new Blob(["logo"], { type: "image/png" })];
+    let running!: Promise<void>;
+    await act(async () => {
+      running = latest.runMulti("multi.mp4", inputs, () => ["-i", "in0.mp4", "multi.mp4"], { probe: true });
+    });
+    const call = encoder.multiCalls[0];
+    expect(call.options.inputs).toBe(inputs);
+    expect(call.options.probe).toBe(true);
+    expect(call.options.signal?.aborted).toBe(false);
+    expect(call.options.onLog).toEqual(expect.any(Function));
+    expect(call.options.onProgress).toEqual(expect.any(Function));
+    expect(encoder.logs).toHaveLength(0);
+    expect(encoder.progress).toHaveLength(0);
+
+    await act(async () => {
+      call.resolve(new Blob(["multi"]));
+      await running;
+    });
+    expect(latest.phase).toBe("done");
+    expect(latest.result).toMatchObject({ name: "multi.mp4", size: 5 });
+    expect(encoder.resets).toBe(0);
+  });
+
+  it("cancels only its own multi-input run", async () => {
+    await mountJob();
+    let running!: Promise<void>;
+    await act(async () => {
+      running = latest.runMulti("multi.mp4", [latest.file!], () => ["-i", "in0.mp4", "multi.mp4"]);
+    });
+    const signal = encoder.multiCalls[0].options.signal;
+
+    await act(async () => latest.cancel());
+    expect(signal?.aborted).toBe(true);
+    expect(encoder.resets).toBe(0);
+    expect(latest.phase).toBe("ready");
+
+    await act(async () => {
+      encoder.multiCalls[0].resolve(new Blob(["late"]));
+      await running;
+    });
+    expect(latest.result).toBeNull();
+    expect(latest.phase).toBe("ready");
   });
 });

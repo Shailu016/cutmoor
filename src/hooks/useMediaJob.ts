@@ -1,6 +1,6 @@
 import { useCallback, useEffect, useRef, useState } from "react";
 import { releaseBlobUrl } from "../lib/blob-url";
-import { onFFmpegLog, onFFmpegProgress, resetFFmpeg, runFFmpeg, runFFmpegJob, type JobInputs } from "../lib/ffmpeg";
+import { runFFmpeg, runFFmpegJob, type JobInputs } from "../lib/ffmpeg";
 import { describeJobError } from "../lib/ffmpeg-errors";
 import { readVideoMeta, type VideoMeta } from "../lib/media";
 import { holdScreenAwake } from "../lib/wake-lock";
@@ -85,11 +85,11 @@ export function useMediaJob(): MediaJob {
   const [status, setStatus] = useState<string | null>(null);
   const [outputBytes, setOutputBytes] = useState(0);
 
+  /** Every run owns a signal. Aborting it never terminates another hook's job. */
   const abort = useRef<AbortController | null>(null);
   const releaseStorage = useRef<(() => void | Promise<void>) | null>(null);
   const resultUrl = useRef<string | null>(null);
   const previewUrlRef = useRef<string | null>(null);
-  const subscriptions = useRef<Array<() => void>>([]);
   /** Changes whenever the current run ends early or a new one starts, so late results from an old run are ignored. */
   const currentRun = useRef(0);
 
@@ -102,33 +102,34 @@ export function useMediaJob(): MediaJob {
     releaseStorage.current = null;
   }, []);
 
-  const releasePreview = useCallback(() => {
+  const releasePreview = useCallback((updateState = true) => {
     if (previewUrlRef.current) {
       releaseBlobUrl(previewUrlRef.current);
       previewUrlRef.current = null;
     }
-    setPreviewUrl(null);
+    if (updateState) setPreviewUrl(null);
   }, []);
 
-  const unsubscribeAll = useCallback(() => {
-    subscriptions.current.forEach((unsubscribe) => unsubscribe());
-    subscriptions.current = [];
+  const invalidateCurrentRun = useCallback(() => {
+    currentRun.current += 1;
+    abort.current?.abort();
+    abort.current = null;
   }, []);
 
   useEffect(() => {
     return () => {
+      invalidateCurrentRun();
       releaseResult();
-      releasePreview();
-      unsubscribeAll();
+      releasePreview(false);
     };
-  }, [releaseResult, releasePreview, unsubscribeAll]);
+  }, [invalidateCurrentRun, releasePreview, releaseResult]);
 
   const selectFile = useCallback(
     async (next: File) => {
+      invalidateCurrentRun();
       releaseResult();
       releasePreview();
-      unsubscribeAll();
-      currentRun.current += 1;
+      const selection = currentRun.current;
       setFile(next);
       setResult(null);
       setError(null);
@@ -144,17 +145,15 @@ export function useMediaJob(): MediaJob {
       previewUrlRef.current = url;
       setPreviewUrl(url);
       const nextMeta = await readVideoMeta(next);
-      setMeta(nextMeta);
+      if (currentRun.current === selection) setMeta(nextMeta);
     },
-    [releaseResult, releasePreview, unsubscribeAll],
+    [invalidateCurrentRun, releasePreview, releaseResult],
   );
 
   const clear = useCallback(() => {
+    invalidateCurrentRun();
     releaseResult();
     releasePreview();
-    unsubscribeAll();
-    currentRun.current += 1;
-    abort.current?.abort();
     setStatus(null);
     setOutputBytes(0);
     setFile(null);
@@ -166,19 +165,23 @@ export function useMediaJob(): MediaJob {
     setError(null);
     setStartedAt(null);
     setWasCancelled(false);
-  }, [releaseResult, releasePreview, unsubscribeAll]);
+  }, [invalidateCurrentRun, releasePreview, releaseResult]);
 
-  /** Shared by `run` and `runMulti`: progress, result, error and cleanup are the same whatever the command is. */
+  /** Shared by `run`, `runMulti`, and `runCustom`; each call owns its controller and stale-result token. */
   const execute = useCallback(
     async (
       outputName: string,
-      work: (onTimings: (value: { engineLoadMs: number; processMs: number }) => void) => Promise<Blob | CustomJobOutput>,
-      encoderProgress = true,
+      work: (
+        signal: AbortSignal,
+        onTimings: (value: { engineLoadMs: number; processMs: number }) => void,
+        events: { onLog: (message: string) => void; onProgress: (progress: number) => void },
+      ) => Promise<Blob | CustomJobOutput>,
     ) => {
       releaseResult();
-      unsubscribeAll();
-      currentRun.current += 1;
+      invalidateCurrentRun();
       const run = currentRun.current;
+      const controller = new AbortController();
+      abort.current = controller;
       setPhase("working");
       setProgress(0);
       setLogs([]);
@@ -191,29 +194,26 @@ export function useMediaJob(): MediaJob {
       setStartedAt(started);
       const releaseScreen = holdScreenAwake();
       let timings = { engineLoadMs: 0, processMs: 0 };
-
-      subscriptions.current.push(
-        onFFmpegLog((message) => {
+      const isCurrent = () => run === currentRun.current && !controller.signal.aborted;
+      const events = {
+        onLog: (message: string) => {
+          if (!isCurrent()) return;
           // The wasm core prints "Aborted()" when a job's filesystem is torn
           // down even on success; it reads like an error, so drop it.
           if (!message || message === "Aborted()") return;
           setLogs((previous) => [...previous.slice(-6), message]);
-        }),
-      );
-      if (encoderProgress) {
-        subscriptions.current.push(
-          onFFmpegProgress((value) => {
-            setProgress(value);
-          }),
-        );
-      }
+        },
+        onProgress: (progress: number) => {
+          if (isCurrent()) setProgress(progress);
+        },
+      };
 
       try {
-        const finished = await work((measured) => {
+        const finished = await work(controller.signal, (measured) => {
           timings = measured;
-        });
+        }, events);
         const output = finished instanceof Blob ? { blob: finished } : finished;
-        if (run !== currentRun.current) {
+        if (!isCurrent()) {
           await output.release?.();
           return;
         }
@@ -226,25 +226,26 @@ export function useMediaJob(): MediaJob {
         setProgress(1);
         setPhase("done");
       } catch (jobError) {
-        if (run !== currentRun.current) return;
+        if (!isCurrent()) return;
         setError(describeJobError(jobError));
         setStatus(null);
         setPhase("error");
-        // A failed job can leave the wasm worker in a bad state. Throw it away
-        // so the next attempt starts from a clean instance.
-        resetFFmpeg();
+        // The FFmpeg runner discards only the worker it owns. Custom jobs must
+        // leave the shared singleton and every other hook's work alone.
       } finally {
         releaseScreen();
-        if (run === currentRun.current) unsubscribeAll();
+        if (abort.current === controller) abort.current = null;
       }
     },
-    [releaseResult, unsubscribeAll],
+    [invalidateCurrentRun, releaseResult],
   );
 
   const run = useCallback(
     async (outputName: string, buildArgs: (inputName: string) => string[]) => {
       if (!file) return;
-      await execute(outputName, (onTimings) => runFFmpeg({ file, outputName, args: buildArgs, onTimings }));
+      await execute(outputName, (signal, onTimings, events) =>
+        runFFmpeg({ file, outputName, args: buildArgs, onTimings, onLog: events.onLog, onProgress: events.onProgress, signal }),
+      );
     },
     [file, execute],
   );
@@ -252,7 +253,9 @@ export function useMediaJob(): MediaJob {
   const runMulti = useCallback(
     async (outputName: string, inputs: Array<File | Blob>, build: (inputs: JobInputs) => string[], options?: { probe?: boolean }) => {
       if (!file || inputs.length === 0) return;
-      await execute(outputName, (onTimings) => runFFmpegJob({ inputs, outputName, build, probe: options?.probe, onTimings }));
+      await execute(outputName, (signal, onTimings, events) =>
+        runFFmpegJob({ inputs, outputName, build, probe: options?.probe, onTimings, onLog: events.onLog, onProgress: events.onProgress, signal }),
+      );
     },
     [file, execute],
   );
@@ -260,37 +263,33 @@ export function useMediaJob(): MediaJob {
   const runCustom = useCallback(
     async (outputName: string, work: (context: CustomJobContext) => Promise<CustomJobOutput>) => {
       if (!file) return;
-      const controller = new AbortController();
-      abort.current = controller;
       await execute(
         outputName,
-        () =>
-          work({
-            signal: controller.signal,
+        (signal) => {
+          const isCurrent = () => !signal.aborted && abort.current?.signal === signal;
+          return work({
+            signal,
             setProgress: (value) => {
-              if (!controller.signal.aborted) setProgress(value);
+              if (isCurrent()) setProgress(value);
             },
             setStatus: (text) => {
-              if (!controller.signal.aborted) setStatus(text);
+              if (isCurrent()) setStatus(text);
             },
             setOutputBytes: (bytes) => {
-              if (!controller.signal.aborted) setOutputBytes(bytes);
+              if (isCurrent()) setOutputBytes(bytes);
             },
             log: (message) => {
-              if (!controller.signal.aborted) setLogs((previous) => [...previous.slice(-6), message]);
+              if (isCurrent()) setLogs((previous) => [...previous.slice(-6), message]);
             },
-          }),
-        false,
+          });
+        },
       );
     },
     [file, execute],
   );
 
   const cancel = useCallback(() => {
-    currentRun.current += 1;
-    abort.current?.abort();
-    resetFFmpeg();
-    unsubscribeAll();
+    invalidateCurrentRun();
     setPhase(file ? "ready" : "idle");
     setProgress(0);
     setError(null);
@@ -299,7 +298,7 @@ export function useMediaJob(): MediaJob {
     setOutputBytes(0);
     setWasCancelled(true);
     setLogs((previous) => [...previous, "Job cancelled."]);
-  }, [file, unsubscribeAll]);
+  }, [file, invalidateCurrentRun]);
 
   return {
     file,

@@ -5,109 +5,101 @@ export const body: GuideBody = {
     {
       heading: "What extraction actually does",
       paragraphs: [
-        "A video file is a container holding a video stream, one or more audio streams, and metadata. Extracting audio can mean two things: copying the existing audio stream into a new file, or decoding it and encoding a new format. Copying is instant and lossless. Encoding is slower and, for lossy formats, changes the sound.",
-        "If the source is an MP4 with AAC audio, saving to M4A can be a pure copy. Saving to MP3 or WAV requires a decode, and MP3 adds a second lossy generation. WAV preserves exactly what was decoded, but it cannot restore detail that the original compression already removed.",
+        "A video can contain several audio streams: the main mix, commentary, another language, or a music bed. Cutmoor reads a local video or audio file and writes a new audio-only file. It discards the picture rather than copying the source container.",
+        "All three Cutmoor outputs are re-encodes. MP3 and M4A use lossy compression, so they add another generation to an already-compressed soundtrack. WAV uses uncompressed 16-bit PCM: it avoids further lossy compression, but it cannot restore detail the source lost and it may reduce a higher-bit-depth source to 16 bits.",
       ],
     },
     {
-      heading: "Pick the right format",
+      heading: "What Cutmoor does automatically",
       paragraphs: [
-        "There is no single best format. The right one depends on where the file is going and whether it needs to be edited again.",
+        "You choose the input, output format, and—for MP3 or M4A—one of three bitrates. Cutmoor handles the stream selection and encoding without an advanced settings panel.",
+      ],
+      bullets: [
+        "Formats: MP3, M4A (AAC), or WAV. FLAC is not an export option.",
+        "Compressed-output bitrates: 128, 192, or 320 kbps. WAV ignores the bitrate choice and is exported as 16-bit PCM.",
+        "Audio tracks: the encoder selects one audio stream automatically. There is no track picker for files with multiple soundtracks.",
+        "Channels and sample rate: no mono/stereo conversion or sample-rate control is exposed. The output follows the decoded source unless the codec imposes its own constraints.",
+        "Processing: there is no stream-copy mode, loudness normalization, high-pass filter, compressor, limiter, or noise-reduction control.",
+      ],
+      callout:
+        "M4A is still a re-encode in Cutmoor, not a lossless copy of an AAC track. Use an audio editor when you need FLAC, track selection, channel conversion, or loudness processing.",
+    },
+    {
+      heading: "Pick the right supported format",
+      paragraphs: [
+        "Choose by destination and by whether you will edit the sound again. The size figures below are bitrate arithmetic, not measured Cutmoor benchmarks; container overhead makes the real file a little larger.",
       ],
       table: {
-        headers: ["Format", "Type", "Typical setting", "Size per minute", "Best for"],
+        headers: ["Format", "Cutmoor encoding", "Approximate size", "Best for"],
         rows: [
-          ["MP3", "Lossy", "128 kbps stereo", "About 1 MB", "Sharing, older players"],
-          [
-            "M4A (AAC)",
-            "Lossy",
-            "128-256 kbps",
-            "1-2 MB",
-            "Podcasts, Apple devices, MP4 workflows",
-          ],
-          [
-            "WAV",
-            "Uncompressed PCM",
-            "16-bit, 44.1 kHz stereo",
-            "About 10.6 MB",
-            "Editing, mastering, archives",
-          ],
-          [
-            "FLAC",
-            "Lossless compressed",
-            "16-bit, 44.1 kHz",
-            "About 5-7 MB",
-            "Archiving without PCM size",
-          ],
+          ["MP3", "128, 192, or 320 kbps", "0.96–2.4 MB per minute", "Sharing and older players"],
+          ["M4A", "AAC at 128, 192, or 320 kbps", "0.96–2.4 MB per minute", "Apple devices and modern players"],
+          ["WAV", "16-bit PCM", "Depends on sample rate and channels", "Editing and further processing"],
         ],
         caption:
-          "Sizes are decimal megabytes. 128 kbps is 0.96 MB per minute; 16-bit 44.1 kHz stereo PCM is about 10.6 MB per minute.",
+          "One minute at 128 kbps is about 0.96 decimal MB. A higher bitrate cannot restore quality already lost in the source.",
       },
     },
     {
-      heading: "Bitrate choices that actually matter",
+      heading: "Bitrate, mono, and stereo: what needs another editor",
       paragraphs: [
-        "Bitrate is the amount of data per second. More bits can capture more detail, but returns fall off quickly, especially for speech. A useful starting range:",
+        "For background, bitrate is the amount of data used each second. More bits can preserve more detail, but increasing a low-quality source to 320 kbps does not make it sound better. In Cutmoor, 192 kbps is a reasonable starting point for music or speech; 128 kbps saves space, while 320 kbps is useful when compatibility is not a concern.",
+        "Mono can halve the data needed for one voice, while stereo preserves left-right information in music. Cutmoor does not provide a channel selector or a 64 or 96 kbps option. If a source has one silent or duplicated channel, fold it to mono in an audio editor before extraction rather than assuming Cutmoor will do it.",
+      ],
+    },
+    {
+      heading: "Extract audio step by step",
+      paragraphs: [
+        "Open Extract audio and choose a file from your device. The source is processed locally, so there is no upload step.",
       ],
       bullets: [
-        "Voice, one speaker: 96-128 kbps mono.",
-        "Interview or podcast, two people: 128-192 kbps stereo, or two mono tracks.",
-        "Music: 192-256 kbps stereo for casual listening, 320 kbps for MP3 delivery.",
-        "Archive: WAV or FLAC; do not use a high-bitrate MP3 as a master.",
+        "1. Choose MP3, M4A, or WAV.",
+        "2. For MP3 or M4A, select 128, 192, or 320 kbps. The default is 192 kbps.",
+        "3. For WAV, remember that the output is 16-bit PCM and will be much larger than a compressed format.",
+        "4. Press Extract, wait for the result, and download the audio file.",
+        "5. Listen to the beginning, end, and a loud passage. Check sync against the original video before editing or publishing.",
       ],
     },
     {
-      heading: "Mono vs stereo",
+      heading: "Podcast and voiceover work",
       paragraphs: [
-        "Stereo doubles the data. For a single voice, mono is the correct default: it saves half the space, sums cleanly on phone speakers, and avoids the hollow phase problems that come from duplicating one channel.",
-        "Keep stereo for music, field recordings, and anything with real left-right information. Watch for stereo files where one channel is silent or duplicated. Converting those to mono is a free size win with no audible loss.",
-        "If you need both channels but half the size, try 96 kbps per channel rather than folding to mono. The result is still stereo, just leaner. AAC usually sounds better than MP3 at the same bitrate, so 128 kbps AAC is a reasonable music setting while 128 kbps MP3 is more marginal.",
+        "A common external workflow is to keep an untouched master, clean and level the audio in an editor, then export a compressed release copy. Cutmoor can produce the extracted source file, but it does not perform those editing steps.",
+        "Loudness targets, high-pass filtering, compression, limiting, sample-rate conversion, and 24-bit WAV export all require an audio editor. Match the sample rate expected by your video editor when you hand off a voiceover, and keep the original recording so later processing does not have to undo an avoidable generation.",
       ],
     },
     {
-      heading: "Podcast and voiceover settings",
+      heading: "Rights and source quality",
       paragraphs: [
-        "For spoken-word delivery, export a clean master and a compressed release. Master: WAV, 48 kHz, 24-bit, mono or stereo as recorded. Release: MP3 or M4A, 44.1 or 48 kHz, mono for a solo show, 96-128 kbps.",
-        "Normalize loudness rather than peaks. Podcast platforms commonly normalize around -16 LUFS for stereo and -19 LUFS for mono; Spotify targets about -14 LUFS. A high-pass filter at 80-100 Hz removes rumble, and light compression evens out levels before the final limiter.",
-        "A voiceover for video should match the video's sample rate, usually 48 kHz. Export WAV to the editor, then let the video export handle the final AAC encode. Cutmoor extracts audio locally in the browser, so the file never leaves your machine; pick M4A for a copy-friendly result or MP3 for a universal one.",
+        "Extracting a track does not change who owns it. Use recordings you made, licensed material, or audio the owner has permitted you to reuse. A streaming platform's terms are not a copyright licence, and a downloaded copy is often compressed again before it reaches you.",
+        "For client work, confirm that the client controls the recording and has permission from the performers. Keep the licence or release with the project files.",
       ],
-    },
-    {
-      heading: "Legal limits",
-      paragraphs: [
-        "Extracting audio does not change who owns it. Use only recordings you made, content you licensed, or material the owner has explicitly permitted. A platform's terms of service do not grant you copyright, and fair use is a legal defense decided case by case, not a blanket permission.",
-        "Music is the usual trap. Pulling a song from a video and using it in your own upload can trigger Content ID claims, muted audio, or takedowns. Keep receipts for any license, including the track name, license type, and date.",
-        "If you are extracting your own audio for a client, confirm the client owns the recording or has permission from the performers. A one-line release is cheaper than a dispute.",
-      ],
-      callout:
-        "When in doubt, do not publish. Ask the rights holder in writing and keep the reply.",
     },
   ],
   faqs: [
     {
       question: "Does extracting audio reduce quality?",
       answer:
-        "If the tool copies the existing stream, no. If it converts to MP3 or another lossy format, yes, by a small amount. Converting to WAV avoids new loss but cannot undo the original compression.",
+        "MP3 and M4A add a lossy encode. WAV avoids further lossy compression but exports 16-bit PCM and cannot restore detail already missing from the source. Cutmoor does not offer a lossless stream copy.",
     },
     {
-      question: "Can I get a WAV from any video?",
+      question: "Can Cutmoor export FLAC?",
       answer:
-        "Yes, but it will be a decoded copy of a lossy source. It is useful for editing, not for recovering quality that was never there.",
+        "No. The audio tool exports MP3, M4A, or WAV only. Use a dedicated audio converter if you need lossless FLAC compression.",
+    },
+    {
+      question: "Can I choose a mono track or a different audio stream?",
+      answer:
+        "No. Cutmoor selects one audio stream automatically and has no track, channel, or sample-rate controls. Prepare a separate mono or alternate-track file in an audio editor first.",
     },
     {
       question: "Why is the extracted audio out of sync?",
       answer:
-        "The source may use a variable frame rate, a delayed start, or multiple audio streams. Extract from the original file and keep the offset, rather than lining up a re-encode by ear.",
+        "The source may have delayed timestamps, variable frame rate, or multiple audio tracks. Extract from the original local file and compare the waveform with the picture; use an editor for a precise offset.",
     },
     {
-      question: "What bitrate should I use for a voice memo?",
+      question: "Can Cutmoor extract audio from YouTube or another streaming site?",
       answer:
-        "96 kbps mono at 44.1 or 48 kHz. Speech stays clear and the file is small enough to email.",
-    },
-    {
-      question: "Can I extract audio from a YouTube video?",
-      answer:
-        "Only if you own it or have permission. Downloading and extracting someone else's video generally violates the platform's terms and may infringe copyright.",
+        "No. Cutmoor works with files on your device and does not download videos from URLs. Any download or reuse must comply with the rights holder's permission and the platform's terms.",
     },
   ],
 };

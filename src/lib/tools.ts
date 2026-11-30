@@ -64,19 +64,24 @@ export const TOOLS: ToolDef[] = [
     keywords: ["compress video", "video compressor", "reduce video size", "video under 25mb"],
     steps: [
       { name: "Choose the video", text: "Drop an MP4, MOV, WebM, or MKV file. Metadata is read locally to calculate the right bitrate." },
-      { name: "Choose how much smaller", text: "Pick a percentage, or enter an exact size such as 10 MB for Discord. Cutmoor sets the resolution and quality for you." },
+      { name: "Choose how much smaller", text: "Pick a percentage, or enter a size such as 18 MB to leave headroom under Discord's 20 MB non-Nitro baseline. Cutmoor sets the resolution and quality for you." },
       { name: "Compress and download", text: "The browser encoder produces a new MP4. Nothing is uploaded while it runs." },
     ],
     faqs: [
       {
         question: "Will compression make my video blurry?",
         answer:
-          "Some quality loss is unavoidable when the file gets smaller. Cutmoor lowers the resolution only when your size needs it, and it keeps the sound at a clear 128 kbps (96 kbps for videos an hour or longer). For a mild reduction, pick a smaller percentage instead of an aggressive target size.",
+          "Some quality loss is unavoidable when the file gets smaller. Cutmoor lowers the resolution only when your size needs it. Converted audio uses 128 kbps on the native video route, or 96 kbps for videos at least one hour long; the full FFmpeg video fallback uses 128 kbps. Compatible AAC may be copied. For a mild reduction, pick a smaller percentage instead of an aggressive target size.",
       },
       {
         question: "What is the best target size for WhatsApp?",
         answer:
-          "WhatsApp compresses videos again when you send them as media, so aim below the app limit and keep the resolution at 720p or 1080p. If you need the exact file, send it as a document instead of a video.",
+          "Use 64 MB as the conservative WhatsApp chat-video ceiling, or 100 MB when the app offers its faster-connection default. WhatsApp processes media again, so start with a clean 720p or 1080p export. Documents allow up to 2 GB when you need the exact file.",
+      },
+      {
+        question: "Will compression keep a 60 fps video at 60 fps?",
+        answer:
+          "Not always. The native route caps output to 30 fps for videos at least 20 minutes long or below 1,500 kbps planned video bitrate; otherwise it caps at 60 fps. The FFmpeg fallback applies no frame-rate conversion filter. Check the result when frame rate matters.",
       },
       {
         question: "Does Cutmoor upload my video?",
@@ -86,7 +91,7 @@ export const TOOLS: ToolDef[] = [
       {
         question: "How large a file can it handle?",
         answer:
-          "There is no upload quota. The file is read in pieces and long results are written to the browser's private storage, so free disk space matters more than memory. The largest we have tested is a 2.9 GB MKV in Chrome on a Windows PC. Long 4K videos take a long time (about 70 minutes for a 4 h 40 min AV1 video in our test), and phones and older laptops may be slower or run out of space.",
+          "There is no upload quota. Native compression reads supported files in pieces and can write large results to private browser storage, so free disk space matters alongside memory. The large-file harness uses a sparse 2.9 GiB MP4 for large-offset and storage testing, not a completed 2.9 GB MKV benchmark. A 1.3 GB 4K AV1 planner case is unverified without a raw run report. Phones and older laptops may still run out of space or memory.",
       },
     ],
     related: ["resize", "trim", "convert"],
@@ -597,12 +602,12 @@ export const TOOLS: ToolDef[] = [
     slug: "convert-image",
     kind: "image",
     name: "Convert image",
-    short: "JPG, PNG, and WebP in one clean pass.",
+    short: "JPG, PNG, WebP, AVIF, or SVG in one clean pass.",
     title: "Convert images online — JPG, PNG, and WebP, no upload",
     description:
-      "Convert JPG to PNG, PNG to JPG, WebP to JPG or HEIC to JPG in your browser. Control quality and transparency. No upload, no account, no watermark.",
+      "Convert JPG, PNG, WebP, AVIF, GIF, BMP, SVG, or HEIC images in your browser. Choose JPG, PNG, or WebP output and control quality and transparency. No upload.",
     intro:
-      "Formats are a compatibility problem, not a quality problem. A screenshot saved as JPG picks up artifacts around text. A photo saved as PNG is needlessly large. A WebP downloaded from a website will not open in an older editor. Pick the output that fits the destination, and Cutmoor encodes it locally.",
+      "Formats are a compatibility problem, not a quality problem. A screenshot saved as JPG picks up artifacts around text. A photo saved as PNG is needlessly large. A WebP or AVIF image may not open in an older editor, and many sites cannot use SVG. Pick the output that fits the destination, and Cutmoor encodes it locally.",
     icon: "image-convert",
     accent: "violet",
     keywords: [
@@ -611,6 +616,8 @@ export const TOOLS: ToolDef[] = [
       "jpg to png",
       "webp to jpg",
       "webp to png",
+      "svg to png",
+      "avif to jpg",
       "convert image",
     ],
     steps: [
@@ -646,6 +653,16 @@ export const TOOLS: ToolDef[] = [
         question: "Can I convert WebP to JPG?",
         answer:
           "Yes. Cutmoor decodes WebP with the browser and exports JPG or PNG. This is useful when an older editor, a print shop, or an upload form rejects WebP. Converting to JPG flattens transparency, so choose a background colour first.",
+      },
+      {
+        question: "Can converting JPG to PNG restore lost quality?",
+        answer:
+          "No. PNG is lossless, so it preserves the pixels it receives without another lossy encode, but it cannot recover detail that the original JPG compression discarded. The PNG will usually be larger.",
+      },
+      {
+        question: "Why does my SVG look wrong after conversion?",
+        answer:
+          "Cutmoor rasterises the SVG at its declared size without fetching external resources. External fonts, linked images, and other referenced files may not appear, so keep the original SVG and use a self-contained file when those details matter.",
       },
       {
         question: "Does the converted file keep EXIF and GPS data?",
@@ -730,7 +747,7 @@ export const TOOLS: ToolDef[] = [
           "A little. HEIC is more efficient, so the same visual quality takes fewer bytes. Exporting at 90 percent JPG keeps the photo clean for sharing and printing at normal sizes, but the file will usually be larger than the HEIC original. That is the cost of compatibility.",
       },
     ],
-    related: ["convert-image", "compress-image", "avif-to-jpg"],
+    related: ["convert-image", "compress-image", "resize-image"],
   },
   ...VIDEO_EDIT_TOOLS,
   ...IMAGE_EDIT_TOOLS,
@@ -747,8 +764,8 @@ export interface ToolCategory {
 }
 
 /**
- * Every tool belongs to exactly one category (a test checks this). Menus and the tools page group by category, so 36
- * tools read as seven short lists instead of one long one.
+ * Every tool belongs to exactly one category (a test checks this). Menus and the tools page group by category, so the
+ * toolkit reads as seven short lists instead of one long one.
  */
 export const TOOL_CATEGORIES: ToolCategory[] = [
   { id: "video-compress", kind: "video", label: "Compress and cut", title: "Shrink, crop, and cut footage", slugs: ["compress", "resize", "trim"] },
@@ -756,7 +773,7 @@ export const TOOL_CATEGORIES: ToolCategory[] = [
   { id: "video-convert", kind: "video", label: "Convert and extract", title: "Change the format or take a part out", slugs: ["convert", "gif-to-mp4", "compress-gif", "resize-gif", "audio", "frame"] },
   { id: "video-captions", kind: "video", label: "Captions", title: "Captions and subtitles", slugs: ["auto-captions", "captions"] },
   { id: "image-size", kind: "image", label: "Resize and edit", title: "Resize, crop, and turn pictures", slugs: ["compress-image", "resize-image", "crop-image", "rotate-image"] },
-  { id: "image-convert", kind: "image", label: "Convert", title: "Fix the file format", slugs: ["convert-image", "heic-to-jpg", "webp-to-jpg", "png-to-jpg", "jpg-to-png", "svg-to-png", "avif-to-jpg"] },
+  { id: "image-convert", kind: "image", label: "Convert", title: "Fix the file format", slugs: ["convert-image", "heic-to-jpg"] },
   { id: "image-privacy", kind: "image", label: "Privacy and marks", title: "Hide details and add your mark", slugs: ["remove-photo-metadata", "blur-image", "watermark-image"] },
 ];
 

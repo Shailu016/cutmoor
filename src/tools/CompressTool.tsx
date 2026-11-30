@@ -17,7 +17,7 @@ import {
   videoKbpsForTarget,
   type CompressResolution,
 } from "../lib/compress-options";
-import { onFFmpegProgress, runFFmpeg } from "../lib/ffmpeg";
+import { runFFmpeg } from "../lib/ffmpeg";
 import { baseName, formatBytes, targetVideoKbps } from "../lib/format";
 import type { VideoMeta } from "../lib/media";
 import { parseNumberInput } from "../lib/number-input";
@@ -115,12 +115,10 @@ function CompressSettings({
       context.log(`Browser encoder could not start (${message}). Using the slower engine.`);
       context.setStatus("Using the slower engine…");
       context.setProgress(0);
-      const stopProgress = onFFmpegProgress(context.setProgress);
-      try {
-        return { blob: await runFFmpeg({ file, outputName: output, args: ffmpegArgs }), note: "This browser's video encoder could not start, so the slower engine was used." };
-      } finally {
-        stopProgress();
-      }
+      return {
+        blob: await runFFmpeg({ file, outputName: output, args: ffmpegArgs, onProgress: context.setProgress, signal: context.signal }),
+        note: "This browser's video encoder could not start, so the slower engine was used.",
+      };
     }
   };
 

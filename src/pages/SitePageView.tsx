@@ -1,6 +1,7 @@
 import { useParams } from "react-router-dom";
 import { Mail, RefreshCw } from "lucide-react";
 import { Seo } from "../components/Seo";
+import { Link } from "../components/Link";
 import { sitePageBySlug } from "../content/site-pages";
 import { SITE } from "../lib/seo";
 import { slugify } from "../lib/slug";
@@ -16,6 +17,11 @@ export function SitePageView() {
     <>
       <Seo path={`/${page.slug}`} />
       <div className="shell page page-narrow">
+        <nav className="breadcrumb" aria-label="Breadcrumb">
+          <Link to="/">Home</Link>
+          <span>/</span>
+          <span>{page.eyebrow}</span>
+        </nav>
         <header className="page-hero page-hero-left">
           <span className="eyebrow eyebrow-lime">{page.eyebrow}</span>
           <h1>{page.title}</h1>
@@ -57,9 +63,13 @@ export function SitePageView() {
                   <ul className="legal-links">
                     {section.links.map((link) => (
                       <li key={`${link.href}-${link.label}`}>
-                        <a href={link.href} target="_blank" rel="noopener noreferrer">
-                          {link.label}
-                        </a>
+                        {link.internal ? (
+                          <Link to={link.href}>{link.label}</Link>
+                        ) : (
+                          <a href={link.href} target="_blank" rel="noopener noreferrer">
+                            {link.label}
+                          </a>
+                        )}
                         {link.description ? ` — ${link.description}` : ""}
                       </li>
                     ))}

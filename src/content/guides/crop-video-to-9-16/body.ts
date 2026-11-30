@@ -5,39 +5,55 @@ export const body: GuideBody = {
     {
       heading: "What a 9:16 crop actually costs",
       paragraphs: [
-        "Nine-by-sixteen means 16 units of height for every 9 units of width. On a 1080-pixel-wide canvas that is 1920 pixels tall. A standard 16:9 source is the opposite shape, so filling a vertical frame means throwing away the sides.",
-        "Do the math once and the tradeoff is obvious. From a 1920x1080 source, a full-height 9:16 crop is 607 pixels wide. You keep about 32 percent of the frame, then stretch those 607 pixels to 1080, an upscale of 1.8x. From a 4K source, the crop is 1215x2160, which downscales to 1080x1920 and stays sharp. If you shoot horizontal and plan to crop, shoot 4K.",
+        "A 1080 x 1920 frame is nine units wide for every sixteen units of height. A 1920 x 1080 landscape source has the opposite shape, so filling the vertical frame means removing the sides and enlarging what remains.",
+        "At full source height, a 1920 x 1080 frame yields a crop about 608 pixels wide. Enlarging that to 1080 pixels makes the result softer. A 3840 x 2160 source yields a crop about 1215 pixels wide, which can be reduced to 1080 x 1920 without upscaling. If you know you will crop horizontal footage, a higher-resolution original gives you more room.",
       ],
       table: {
-        headers: ["Source", "9:16 crop", "Result after scaling"],
+        headers: ["Source", "Full-height 9:16 crop", "Result at 1080 x 1920"],
         rows: [
-          ["1920 x 1080", "607 x 1080", "Upscaled 1.8x, visibly soft"],
-          ["2560 x 1440", "810 x 1440", "Upscaled 1.3x, acceptable"],
-          ["3840 x 2160", "1215 x 2160", "Downscaled, sharp"],
+          ["1920 x 1080", "About 608 x 1080", "Enlarged; expect less detail"],
+          ["2560 x 1440", "810 x 1440", "Enlarged; some softening"],
+          ["3840 x 2160", "About 1215 x 2160", "Reduced; more detail retained"],
         ],
+        caption:
+          "Geometry only. The exported picture is also re-encoded, so pixel count is not the only source of visible change.",
       },
     },
     {
-      heading: "Center crop vs letterbox vs blur pad",
+      heading: "What Cutmoor does automatically",
       paragraphs: [
-        "Center crop is the default because it is predictable: it keeps the middle and removes equal amounts from each side. For a single speaker or a centered product, it works. For two people side by side, it cuts one out.",
-        "Letterboxing keeps the whole frame but shrinks the video to a strip in the middle. On a phone that strip is small, and viewers notice. Blur padding fills the empty space with a blurred copy of the video. It looks more polished than black bars for casual reposts, but it adds visual noise and encoding cost.",
-        "Manual reframing is the honest answer for action and interviews. Keyframe the crop so it follows the subject.",
+        "Crop & resize offers fixed presets for 9:16, 1:1, 4:5, and 16:9, plus a custom even-sized frame. The 9:16 preset is 1080 x 1920. After you choose the frame, the tool scales and positions the source for you.",
+      ],
+      bullets: [
+        "Crop to fill: scales until the source covers the output, then removes equal amounts from opposite edges to make a centered crop.",
+        "Pad with bars: scales the whole source to fit and centers it on a black background.",
+        "Pixel shape: square pixels are set automatically.",
+        "Encoding: H.264 video and AAC audio in MP4, using fixed internal quality and audio settings.",
+        "Not exposed: crop x/y offsets, animated crop keyframes, subject tracking, blur padding, padding colour, frame rate, bitrate, CRF, preset, or two-pass controls.",
+      ],
+      callout:
+        "Cutmoor cannot move an off-center crop after the fact. Check the live preview first; if the subject is not centered, use black-bar padding or reframe the source elsewhere.",
+    },
+    {
+      heading: "Center crop versus black-bar padding",
+      paragraphs: [
+        "Crop to fill is the better choice when one subject is already near the center and the sides contain nothing important. It uses the whole vertical canvas, but anything outside the centered window is lost.",
+        "Pad with bars is safer for a screen recording, a wide shot, or text near either edge. The complete picture remains visible inside a smaller area. Cutmoor pads with black, not a blurred copy of the video.",
       ],
       table: {
-        headers: ["Approach", "What it does", "Best for", "Cost"],
+        headers: ["Approach", "What Cutmoor keeps", "Best for", "Cost"],
         rows: [
-          ["Center crop", "Fills the frame, cuts both sides", "One centered subject", "Loses the sides"],
-          ["Letterbox", "Whole frame, black bars", "Tutorials with edge text", "Small video area"],
-          ["Blur pad", "Whole frame over blurred fill", "Casual reposts", "Busy, soft edges"],
-          ["Keyframed crop", "Crop follows the subject", "Action, interviews", "Editing time"],
+          ["Centered crop", "The middle of the source", "One centered subject", "Loses both sides and may upscale"],
+          ["Black-bar padding", "The whole source", "Tutorials and wide compositions", "Smaller picture area"],
+          ["Blur padding", "Not available in Cutmoor", "A style choice in other editors", "Requires another editor"],
+          ["Keyframed reframing", "Not available in Cutmoor", "A moving subject", "Requires another editor"],
         ],
       },
     },
     {
       heading: "Keep text inside the safe zone",
       paragraphs: [
-        "Every vertical platform draws controls over the video. The exact pixel counts change with app versions and device sizes, so treat these as design margins rather than hard laws.",
+        "Vertical platforms draw controls over the video. The values below are rough design margins for a 1080 x 1920 frame, not official fixed measurements. App versions and device sizes change the overlays.",
       ],
       table: {
         headers: ["Platform", "Clear top", "Clear bottom", "Right margin"],
@@ -46,68 +62,62 @@ export const body: GuideBody = {
           ["Reels", "About 250 px", "About 400 px", "About 120 px"],
           ["Shorts", "About 150 px", "About 300 px", "About 120 px"],
         ],
-        caption:
-          "Approximate values for a 1080x1920 frame. Check the current app before a paid campaign.",
+        caption: "Check the current app preview before a paid campaign or an important post.",
       },
-      callout:
-        "The bottom band is the one people forget. Captions, handles, and the audio ticker all live there.",
     },
     {
       heading: "The filter, explained in plain English",
       paragraphs: [
-        "An ffmpeg crop filter looks like this: crop=ih*9/16:ih. Read it as width:height. The height stays the input height, written ih. The width is that height multiplied by 9/16, which forces the 9:16 shape. The x and y offsets are omitted, so the crop is centered.",
-        "Order matters. Crop first, then scale: crop=ih*9/16:ih,scale=1080:1920. If you scale first and crop second, you resample the whole frame and then throw most of it away. Add setsar=1 so the pixel aspect ratio is square and the platforms do not stretch the result.",
-        "For letterboxing, the chain goes the other way. Scale to fit the width, then pad the shortfall with black: scale=1080:-2,pad=1080:1920:0:(oh-ih)/2. The -2 keeps the height even, which H.264 requires.",
+        "Under the hood, Cutmoor scales to cover the requested frame and then crops the overflow: scale=1080:1920:force_original_aspect_ratio=increase,crop=1080:1920. Omitting x and y positions centers the crop. setsar=1 marks the pixels as square.",
+        "For black-bar padding, the order is scale to fit, then pad: scale=1080:1920:force_original_aspect_ratio=decrease,pad=1080:1920:(ow-iw)/2:(oh-ih)/2:color=black. These commands explain the behavior; they are not fields you enter in the Cutmoor interface.",
       ],
     },
     {
-      heading: "Step by step",
+      heading: "Crop to 9:16 step by step",
       paragraphs: [
-        "The goal is one clean vertical export, not a stack of test files. Preview before you encode.",
+        "The goal is a checked vertical export, not a series of unnecessary quality-loss generations.",
       ],
       bullets: [
-        "1. Find the subject in the source and decide whether the center crop keeps it.",
-        "2. If two subjects matter, reframe manually with keyframes instead of guessing.",
-        "3. Leave headroom above faces. Vertical frames feel cramped when the forehead touches the top edge.",
-        "4. Check the safe zones before you export. Move captions and logos into the clear area.",
-        "5. Scale to 1080x1920 and set a square pixel aspect ratio.",
-        "6. Export H.264 at 8 to 10 Mbps, 30 fps, with AAC audio.",
-        "7. Watch the result on a phone in the actual app, not just in a desktop player.",
+        "1. Open Crop & resize at /tools/resize and choose the video.",
+        "2. Select the 9:16 preset. The preview uses a 1080 x 1920 frame.",
+        "3. Check whether the centered crop keeps the subject. Switch to Pad with bars if losing the sides would remove important information.",
+        "4. Check captions, logos, and faces against the safe-zone guidance.",
+        "5. Press Resize to 1080 x 1920 and download the MP4.",
+        "6. Play the result on a phone and preview it in the target app before uploading.",
       ],
     },
     {
       heading: "Platform differences",
       paragraphs: [
-        "TikTok, Reels, and Shorts all want 9:16 and 1080x1920, but they do not treat the frame the same. TikTok's interface is the most intrusive at the bottom and right. Reels puts the caption and audio name across the lower third. Shorts keeps the bottom cleaner but overlays the title and channel name at the top.",
-        "Duration caps differ too. Reels and Shorts top out at 3 minutes, while TikTok accepts much longer uploads. A single 9:16 export is reusable across all three, but re-check caption placement and the first frame, since each app chooses its own thumbnail. Cutmoor can crop and export the vertical file locally, so you can compare the framing in each app before posting.",
+        "Reels, Shorts, and TikTok all use vertical video, but their interface overlays and current duration rules differ. The same 9:16 file can be reused, but caption placement and the chosen thumbnail should be checked in each app. Cutmoor does not add platform overlays or choose a cover frame.",
       ],
     },
   ],
   faqs: [
     {
-      question: "Can I crop a video to 9:16 without losing quality?",
+      question: "Can I crop to 9:16 without losing quality?",
       answer:
-        "Only if the source has pixels to spare. Cropping and scaling always resamples the image. A 4K horizontal source gives you a sharp 1080x1920 result; a 1080p source does not.",
+        "Not with Cutmoor's resize tool: it re-encodes the output. A high-resolution source can keep more detail when cropped and reduced, while a 1080p landscape source must be enlarged after the sides are removed.",
     },
     {
-      question: "Should I letterbox instead of cropping?",
+      question: "Can I move the crop away from the center?",
       answer:
-        "Letterbox when the full frame carries information, such as a tutorial with text near both edges. Otherwise the small video area costs more attention than the cropped sides.",
+        "No. Crop to fill is centered, with no x/y control or keyframed reframing. Use Pad with bars or prepare a repositioned crop in another editor.",
+    },
+    {
+      question: "Does Cutmoor offer blur padding?",
+      answer:
+        "No. Padding uses a black background and keeps the whole source visible. Blur padding requires a different editor.",
     },
     {
       question: "Does cropping change the duration or audio?",
       answer:
-        "No. A crop only changes the visible frame. Duration, frame rate, and audio stay the same unless you change them separately.",
+        "The crop and pad filters do not intentionally retime the clip. However, Cutmoor writes a new MP4 with H.264 video and AAC audio, so the streams are re-encoded and you should still check sync.",
     },
     {
       question: "What about 4:5 or 1:1?",
       answer:
-        "Those shapes work for feed posts and carousels. For Reels, Shorts, and TikTok, use 9:16 so the video fills the screen instead of being padded.",
-    },
-    {
-      question: "Can I crop a video on my phone?",
-      answer:
-        "Yes. Most phones have a basic crop in the editor, and browser tools can do the same without installing an app. Check the result in the target app before publishing.",
+        "Both are available presets for feed posts. Use 9:16 when the goal is a full-screen Reel, Short, or TikTok rather than a padded vertical display.",
     },
   ],
 };

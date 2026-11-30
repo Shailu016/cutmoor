@@ -213,28 +213,6 @@ export const MORE_IMAGE_COMPAT: Record<string, ToolCompat> = {
     inputs: [...PICTURE_INPUTS, { label: "Logo: PNG, JPG, WebP, SVG, HEIC", status: "limited", note: "A text mark was verified; a logo file was not run through this page." }],
     limitations: [...PICTURE_LIMITS, "The mark is drawn into the picture and cannot be removed afterwards."],
   }),
-  "webp-to-jpg": pictureTool({
-    inputs: [{ label: "WebP", status: "supported" }],
-    outputs: [{ label: "JPG", status: "supported" }, { label: "PNG", status: "supported", note: "Lossless. Keeps transparency." }],
-  }),
-  "png-to-jpg": pictureTool({
-    inputs: [{ label: "PNG", status: "supported", note: "Transparency is read." }],
-    outputs: [{ label: "JPG", status: "supported" }, { label: "WebP", status: "limited", note: "Works in Chrome. Safari cannot encode WebP from a canvas." }],
-  }),
-  "jpg-to-png": pictureTool({
-    inputs: [{ label: "JPG", status: "supported" }],
-    outputs: [{ label: "PNG", status: "supported", note: "Lossless. Does not restore detail the JPG already lost." }, { label: "WebP", status: "limited", note: "Works in Chrome. Safari cannot encode WebP from a canvas." }],
-  }),
-  "svg-to-png": pictureTool({
-    inputs: [{ label: "SVG", status: "supported", note: "Drawn at the size the file declares." }],
-    outputs: [{ label: "PNG", status: "supported", note: "Keeps transparency." }, { label: "JPG", status: "supported" }],
-    limitations: ["External fonts and linked images inside an SVG are not fetched, so they may not appear.", ...PICTURE_LIMITS],
-  }),
-  "avif-to-jpg": pictureTool({
-    inputs: [{ label: "AVIF", status: "supported", note: "Needs a browser with an AVIF decoder. Verified in Chrome on desktop with a real AVIF file." }],
-    outputs: [{ label: "JPG", status: "supported" }, { label: "PNG", status: "supported", note: "Lossless. Keeps transparency." }],
-    limitations: ["Needs a browser that can show AVIF, such as current Chrome, Edge, or Firefox.", ...PICTURE_LIMITS],
-  }),
 };
 
 export const MORE_IMAGE_SLUGS = new Set(Object.keys(MORE_IMAGE_COMPAT));

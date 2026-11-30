@@ -58,7 +58,7 @@ export function GuidesPage() {
                     <strong>{guide.title}</strong>
                     <p>{guide.excerpt}</p>
                     <span className="guide-meta">
-                      Read guide <ArrowRight size={14} />
+                      Updated {guide.modified} · {guide.readingMinutes} min read <ArrowRight size={14} />
                     </span>
                   </Link>
                 ))}
@@ -74,7 +74,11 @@ export function GuidesPage() {
         <section className="cta-inline">
           <div>
             <h2>Put the guide to work.</h2>
-            <p>Every guide ends with a tool that does the job locally.</p>
+            <p>Every guide ends with a tool that does the job locally. See the evidence and recent changes too.</p>
+            <div className="changelog-links">
+              <Link className="text-link" to="/benchmarks">How we test</Link>
+              <Link className="text-link" to="/changelog">Changelog</Link>
+            </div>
           </div>
           <Link className="button button-primary" to="/tools">
             Open the toolkit <ArrowRight size={17} />

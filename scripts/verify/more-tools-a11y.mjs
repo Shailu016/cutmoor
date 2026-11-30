@@ -21,7 +21,8 @@ const CLIP = join(process.cwd(), "public", "samples", "sample-clip.mp4");
 const PHOTO = join(process.cwd(), "public", "samples", "sample-photo.jpg");
 
 const VIDEO = ["mute-video", "rotate-video", "video-speed", "reverse-video", "loop-video", "merge-videos", "watermark-video", "add-audio-to-video"];
-const PICTURE = ["crop-image", "rotate-image", "remove-photo-metadata", "blur-image", "watermark-image", "webp-to-jpg", "png-to-jpg", "jpg-to-png", "svg-to-png", "avif-to-jpg"];
+const PICTURE = ["crop-image", "rotate-image", "remove-photo-metadata", "blur-image", "watermark-image"];
+const CONVERSIONS = ["from=webp&to=jpg", "from=png&to=jpg", "from=jpg&to=png", "from=svg&to=png", "from=avif&to=jpg"];
 const EMPTY_ONLY = ["gif-to-mp4", "compress-gif", "resize-gif", "slideshow-maker"];
 
 const browser = await puppeteer.launch({
@@ -45,8 +46,8 @@ async function audit(label) {
   console.log(`${violations.length ? "FAIL" : "PASS"}  ${label}${violations.length ? `  (${violations.length} rule${violations.length > 1 ? "s" : ""})` : ""}`);
   for (const v of violations) console.log(`      [${v.impact}] ${v.id} x${v.nodes}: ${v.help}\n        ${v.target}  ${v.html}`);
 }
-const open = async (slug) => {
-  await page.goto(`${BASE}/tools/${slug}/`, { waitUntil: "networkidle0" });
+const open = async (slug, query = "") => {
+  await page.goto(`${BASE}/tools/${slug}/${query ? `?${query}` : ""}`, { waitUntil: "networkidle0" });
   await new Promise((r) => setTimeout(r, 500));
 };
 const withFile = async (slug, file) => {
@@ -55,16 +56,20 @@ const withFile = async (slug, file) => {
   await new Promise((r) => setTimeout(r, 900));
 };
 
-for (const slug of [...VIDEO, ...PICTURE, ...EMPTY_ONLY]) {
+for (const slug of [...VIDEO, ...PICTURE, ...EMPTY_ONLY, "convert-image"]) {
   await open(slug);
   await audit(`${slug} (empty)`);
+}
+for (const query of CONVERSIONS) {
+  await open("convert-image", query);
+  await audit(`convert-image?${query} (empty)`);
 }
 for (const slug of VIDEO) {
   await open(slug);
   await withFile(slug, slug === "merge-videos" ? [CLIP, CLIP] : CLIP);
   await audit(`${slug} (video loaded)`);
 }
-for (const slug of PICTURE.filter((s) => !["webp-to-jpg", "svg-to-png", "avif-to-jpg"].includes(s))) {
+for (const slug of PICTURE) {
   await open(slug);
   await withFile(slug, PHOTO);
   if (slug === "blur-image") {
@@ -77,6 +82,12 @@ for (const slug of PICTURE.filter((s) => !["webp-to-jpg", "svg-to-png", "avif-to
   }
   await audit(`${slug} (picture loaded)`);
 }
+await open("convert-image");
+await withFile("convert-image", PHOTO);
+await audit("convert-image (picture loaded)");
+await open("convert-image", "from=jpg&to=png");
+await withFile("convert-image", PHOTO);
+await audit("convert-image?from=jpg&to=png (picture loaded)");
 await open("slideshow-maker");
 await withFile("slideshow-maker", [PHOTO, PHOTO]);
 await audit("slideshow-maker (pictures loaded)");

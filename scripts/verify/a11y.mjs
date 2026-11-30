@@ -17,7 +17,7 @@ const BASE = (process.argv[2] || "http://localhost:4173").replace(/\/$/, "");
 const require = createRequire(import.meta.url);
 const axeSource = readFileSync(require.resolve("axe-core/axe.min.js"), "utf8");
 
-const PAGES = ["/", "/tools/", "/tools/compress/", "/tools/convert-image/", "/guides/", "/guides/compress-video-for-whatsapp/", "/privacy/", "/about/", "/contact/", "/nope"];
+const PAGES = ["/", "/tools/", "/tools/compress/", "/tools/convert-image/", "/guides/", "/guides/compress-video-for-whatsapp/", "/benchmarks/", "/changelog/", "/privacy/", "/editorial/", "/about/", "/contact/", "/nope"];
 
 const browser = await puppeteer.launch({
   executablePath: process.env.CHROME_PATH ?? "C:/Program Files/Google/Chrome/Application/chrome.exe",

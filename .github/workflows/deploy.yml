@@ -50,6 +50,12 @@ jobs:
       - name: Build
         run: npm run build
 
+      - name: Performance budget
+        run: npm run budget
+
+      - name: Static SEO and redirect checks
+        run: npm run verify:seo
+
       - name: Check the pinned ffmpeg version matches the installed core
         run: |
           # Read the file directly: @ffmpeg/core's "exports" map does not expose package.json to require().

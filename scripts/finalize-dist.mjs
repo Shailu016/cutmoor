@@ -9,7 +9,7 @@
  * - The canonical origin is reported, with a warning when it is not the
  *   configured production domain.
  */
-import { readdir, rm, stat } from "node:fs/promises";
+import { readFile, readdir, rm, stat } from "node:fs/promises";
 import { join, relative } from "node:path";
 import { loadEnv } from "vite";
 import { LAUNCH_ORIGIN, resolveFfmpegBase, resolveSiteUrl } from "./deploy-env.mjs";
@@ -64,4 +64,27 @@ if (site.url !== LAUNCH_ORIGIN) {
     `Note: canonical URLs, the sitemap, and robots.txt point at ${site.url}. ` +
       `Set VITE_SITE_URL=${LAUNCH_ORIGIN} once that domain is connected.`,
   );
+}
+
+if (strict) {
+  if (site.url !== LAUNCH_ORIGIN) {
+    console.error(`Strict deploy refused: canonical origin is ${site.url}, expected ${LAUNCH_ORIGIN}.`);
+    process.exit(1);
+  }
+  const generated = ["index.html", "sitemap.xml", "robots.txt", "feed.xml", "llms.txt", "llms-full.txt"];
+  for (const name of generated) {
+    const text = await readFile(join(dist, name), "utf8");
+    if (text.includes("localhost:")) {
+      console.error(`Strict deploy refused: ${name} contains a localhost URL. Set VITE_SITE_URL to the production origin.`);
+      process.exit(1);
+    }
+  }
+  for await (const file of walk(dist)) {
+    if (!file.endsWith(".html")) continue;
+    const text = await readFile(file, "utf8");
+    if (text.includes("localhost:")) {
+      console.error(`Strict deploy refused: ${relative(dist, file)} contains a localhost URL.`);
+      process.exit(1);
+    }
+  }
 }

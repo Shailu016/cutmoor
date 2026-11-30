@@ -4,6 +4,7 @@ import { ArrowRight, Search, Sparkles } from "lucide-react";
 import { AdSlot } from "../components/AdSlot";
 import { Seo } from "../components/Seo";
 import { ToolIcon } from "../components/ToolIcon";
+import { imageConversionSearchHref } from "../lib/image-conversions";
 import { IMAGE_TOOLS, TOOL_CATEGORIES, TOOLS, toolsInCategory, VIDEO_TOOLS } from "../lib/tools";
 import { searchTools } from "../lib/tool-search";
 
@@ -36,8 +37,11 @@ export function ToolsIndexPage() {
   // A link such as /tools/?q=merge (the site search that search engines are told about) fills the box. It is read after
   // the first paint, so the prerendered page and the first browser render stay identical.
   useEffect(() => {
-    const fromUrl = new URLSearchParams(window.location.search).get("q");
-    if (fromUrl) setQuery(fromUrl.slice(0, 80));
+    const fromUrl = new URLSearchParams(window.location.search);
+    const query = fromUrl.get("q");
+    if (query) setQuery(query.slice(0, 80));
+    if (fromUrl.get("media") === "image") setFilter("image");
+    if (fromUrl.get("media") === "video") setFilter("video");
   }, []);
 
   const searching = query.trim().length > 0;
@@ -108,18 +112,21 @@ export function ToolsIndexPage() {
                 </span>
               </div>
               <div className="tool-grid tool-grid-wide">
-                {group.tools.map((tool) => (
-                  <Link key={tool.slug} className="tool-card" to={`/tools/${tool.slug}`}>
-                    <span className={`tool-card-icon icon-${tool.accent}`}>
-                      <ToolIcon icon={tool.icon} />
-                    </span>
-                    <strong>{tool.name}</strong>
-                    <p>{tool.short}</p>
-                    <span className="tool-card-link">
-                      Open tool <ArrowRight size={14} />
-                    </span>
-                  </Link>
-                ))}
+                {group.tools.map((tool) => {
+                  const conversionHref = tool.slug === "convert-image" ? imageConversionSearchHref(query) : null;
+                  return (
+                    <Link key={tool.slug} className="tool-card" to={conversionHref ?? `/tools/${tool.slug}`}>
+                      <span className={`tool-card-icon icon-${tool.accent}`}>
+                        <ToolIcon icon={tool.icon} />
+                      </span>
+                      <strong>{tool.name}</strong>
+                      <p>{tool.short}</p>
+                      <span className="tool-card-link">
+                        Open tool <ArrowRight size={14} />
+                      </span>
+                    </Link>
+                  );
+                })}
                 {index === 0 && (
                   <a className="tool-card tool-card-cta" href="#choose">
                     <span className="tool-card-icon">
@@ -162,16 +169,19 @@ export function ToolsIndexPage() {
             <details className="faq">
               <summary>Very large files can fail.</summary>
               <p>
-                Browser work is limited by tab memory. The largest video we have tested is 104 MB on a desktop; larger
-                files depend on your device's memory, and a phone is more likely to run out. Images above 16.7 megapixels are capped for canvas safety. If a job
-                fails, try a smaller file or a lower resolution.
+                Browser work is limited by tab memory and free storage. Our large-file checks include a sparse 2.9 GiB MP4 fixture for
+                storage and offset handling; that is not a real-world 2.9 GB encode or a size guarantee. Results depend
+                on codec, duration, browser, and device. Images above 16.7 megapixels are capped for canvas safety. Read
+                the <Link to="/benchmarks/#methodology">test methodology</Link> or try a smaller file/lower resolution if
+                a job fails.
               </p>
             </details>
             <details className="faq">
-              <summary>The first video run downloads a 32 MB encoder.</summary>
+              <summary>Some video routes download a 32 MB encoder.</summary>
               <p>
-                The WebAssembly video encoder is fetched once and cached by your browser. After that, jobs start quickly.
-                It is a one-time cost, not a per-video upload.
+                Compression prefers the browser's native WebCodecs encoder when it can handle the file. Routes that need
+                FFmpeg fetch the WebAssembly encoder once and cache it for later. It is a program download, not a
+                per-video upload.
               </p>
             </details>
             <details className="faq">

@@ -1,7 +1,7 @@
 /**
  * Makes the Auto captions card on the home page from the tool's REAL screen: it opens /tools/auto-captions/ on a
  * development server with the tool's own development stand-in engine (`?captions-test`, which writes made-up sample
- * words, in English for the global home page, because the speech model is not published yet), drops our own presenter clip on it, picks the "Bold" caption
+ * words, in English for the global home page, because the card demonstrates the UI rather than model quality), drops our own presenter clip on it, picks the "Bold" caption
  * style, and takes the tool's own live preview (the real caption overlay, the real word highlight) once before the first word
  * and once per word. The frames become one picture; the card steps through it. The card says "Sample captions", because the words
  * come from the stand-in and not from the clip's sound (the clip has no real speech).

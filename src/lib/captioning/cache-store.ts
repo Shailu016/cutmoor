@@ -26,7 +26,15 @@ export const MODEL_CACHE_NAME = "cutmoor-captioning-models-v1";
 
 export function createCacheStore(storage: CacheStorageLike, origin: string): ModelStore {
   let opened: Promise<CacheLike> | null = null;
-  const cache = () => (opened ??= storage.open(MODEL_CACHE_NAME));
+  const cache = () => {
+    if (!opened) {
+      opened = storage.open(MODEL_CACHE_NAME).catch((error: unknown) => {
+        opened = null;
+        throw error;
+      });
+    }
+    return opened;
+  };
   const urlFor = (key: string) => `${origin.replace(/\/+$/, "")}/__cutmoor-models/${encodeURIComponent(key)}`;
 
   return {

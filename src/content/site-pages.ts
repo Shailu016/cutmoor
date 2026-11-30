@@ -2,6 +2,8 @@ export interface SiteLink {
   label: string;
   href: string;
   description?: string;
+  /** Internal destinations use the router so they keep normal navigation and canonical behavior. */
+  internal?: boolean;
 }
 
 export interface SiteSection {
@@ -24,9 +26,9 @@ export interface SitePage {
 
 const UPDATED = "2026-11-11";
 /** The privacy policy was revised separately: analytics disclosure, the network check, and Cloudflare Web Analytics. */
-const PRIVACY_UPDATED = "2026-11-22";
-/** The About page was revised for the Add captions tool. */
-const CAPTIONS_UPDATED = "2026-11-13";
+const PRIVACY_UPDATED = "2026-11-30";
+/** The About page was revised for native video processing, Add captions, and the public methodology. */
+const CAPTIONS_UPDATED = "2026-11-30";
 /** The Licences page was revised when the second speech model shipped. */
 const LICENCES_UPDATED = "2026-11-17";
 
@@ -54,7 +56,7 @@ export const SITE_PAGES: SitePage[] = [
         heading: "Why local processing",
         paragraphs: [
           "Uploading a video or photo is slow, costs the operator bandwidth, and creates a copy of your file on a machine you do not control. Running the encoder in the browser avoids all three.",
-          "Video is handled by a WebAssembly build of FFmpeg. Images are decoded and re-encoded with the browser's canvas API, with a lazily loaded HEIC decoder where the operating system does not provide one. The tradeoff is honest: browser processing is limited by the memory of your device. Very large files, especially on phones, can fail. Cutmoor shows the limit before you start and never pretends a job succeeded when it did not.",
+          "Video compression tries the browser's native WebCodecs encoder first, which can use your device's video hardware. FFmpeg compiled to WebAssembly is the fallback for routes the browser cannot handle. Many editing and conversion tools use FFmpeg directly, while Add captions exports through browser codecs. Images are usually decoded and re-encoded with the browser's canvas API, with a lazily loaded HEIC decoder where the operating system does not provide one. Browser processing is still limited by device memory and free storage, so very large files can fail. Cutmoor never pretends a job succeeded when it did not.",
         ],
       },
       {
@@ -70,6 +72,11 @@ export const SITE_PAGES: SitePage[] = [
         paragraphs: [
           "The free tools are supported by advertising served by Google AdSense. There is no paywall on the tools and no plan to add one to the features described on this site.",
           "If you have a question, a bug, or a feature request, use the contact page. Real messages are read.",
+        ],
+        links: [
+          { label: "Benchmarks and methodology", href: "/benchmarks", internal: true, description: "The evidence behind format and limit claims." },
+          { label: "Changelog", href: "/changelog", internal: true, description: "Recent user-facing changes and fixes." },
+          { label: "Editorial policy", href: "/editorial", internal: true, description: "How guides and corrections are handled." },
         ],
       },
     ],
@@ -88,7 +95,7 @@ export const SITE_PAGES: SitePage[] = [
       {
         heading: "Your video and image files",
         paragraphs: [
-          "Video and audio files are read by your browser and processed in the page using WebAssembly. Images are decoded and re-encoded with the canvas API. They are not uploaded to a Cutmoor server. Cutmoor does not operate a media storage service and does not keep a copy of your file.",
+          "Video compression uses the browser's native WebCodecs encoder first when the source and output size are supported. FFmpeg compiled to WebAssembly handles fallback routes. Many editing and conversion tools use FFmpeg directly, while Add captions exports through browser codecs. Images are usually decoded and re-encoded with the canvas API, though some metadata-cleaning outputs preserve the compressed pixels. None of these files are uploaded to a Cutmoor server. Cutmoor does not operate a media storage service and does not keep a server copy of your file.",
           "HEIC photos are decoded locally. Safari uses the operating system decoder. Chrome, Edge, and Firefox download an open-source libheif decoder once, only when a HEIC file is selected; it runs in the page and does not send the photo anywhere.",
           "When you close or reload the tab, the working copy in memory is released by the browser. The exported file is saved wherever your browser saves downloads.",
         ],
@@ -96,9 +103,10 @@ export const SITE_PAGES: SitePage[] = [
       {
         heading: "Information stored in your browser",
         paragraphs: [
-          "Cutmoor itself sets no tracking cookies and keeps no account data. The one thing it stores about your choices is a caption look, if you save one in Add captions: a name and style settings (never your media), kept in your browser's local storage on this device until you delete it. It is never sent anywhere.",
+          "Cutmoor itself sets no tracking cookies and keeps no account data. If you save a caption look in Add captions, its name and style settings (never your media) stay in local storage until you delete them. Large native-route compressions can also use a temporary working file in the browser's origin-private storage; it is removed after success, failure, or cancellation when the tab can run cleanup. None of this is sent anywhere.",
         ],
         bullets: [
+          "A killed tab or worker cannot always clean up, so an abandoned temporary file can remain until you clear site data.",
           "Advertising cookies, where used, are set by Google and its partners, not by Cutmoor. They are described in the next section.",
           "No account, email, or payment information is required to use the tools.",
         ],
@@ -108,7 +116,8 @@ export const SITE_PAGES: SitePage[] = [
         paragraphs: [
           "The site shows ads served by Google AdSense. Third-party vendors, including Google, use cookies and device identifiers to serve and measure ads based on your prior visits to this website and other websites.",
           "Google's use of advertising cookies enables it and its partners to serve ads based on your visits to this site and other sites on the internet. You can opt out of personalised advertising at any time in Google's Ads Settings (adssettings.google.com), or opt out of many third-party vendors at aboutads.info/choices.",
-          "Google requires consent before personalised ads are shown to visitors in the EEA, the UK, and Switzerland. Where it applies, that consent is collected by Google's own certified consent message, and you can change your answer from the same message. Your files are never part of advertising: ad partners cannot see the videos or images you process.",
+          "Google requires consent before personalised ads are shown to visitors in the EEA, the UK, and Switzerland. Where it applies, that consent is collected by Google's own certified consent message, and you can change your answer from the same message. Cutmoor does not pass your media to advertising partners, and the recorded network checks observed no request carrying a selected file or file name.",
+          "Tool and guide pages load third-party advertising scripts; the Add captions page does not. That is an important distinction: local processing is an application behavior, while Add captions also has browser-enforced CSP and cross-origin-isolation headers. The network checks below describe what was observed, not a guarantee about future third-party code.",
         ],
       },
       {
@@ -124,7 +133,7 @@ export const SITE_PAGES: SitePage[] = [
         paragraphs: [
           "On 13 November 2026 we recorded every network request the live site made while it compressed a multi-megabyte test video in Chrome. During processing, the only requests were downloads: the encoder program from unpkg.com and the page's own worker script. No request carried the video, and no request in the whole session had a body larger than 1 KB.",
           "When the page first loaded, the browser also contacted Google (AdSense and its consent message). Those requests carry ordinary page and device information, not your files.",
-          "On 21 November 2026 we repeated the check on all 34 tools, adding a test file to each and running it. In the time we watched, no request carried a file or a file name, and no request body was larger than 850 characters. The requests to outside servers were Google (ads and its consent message), Cloudflare (visit counts) and, for the video tools that use the encoder, unpkg.com. The Add captions page makes no ad requests, and its browser security policy blocks the analytics script.",
+          "On 21 November 2026 we repeated the check on all 34 then-current tools, adding a test file to each and running it. In the time we watched, no request carried a file or a file name, and no request body was larger than 850 characters. The requests to outside servers were Google (ads and its consent message), Cloudflare (visit counts) and, for the video tools that use the encoder, unpkg.com. The Add captions page makes no ad requests, and its browser security policy blocks the analytics script.",
           "This is a point-in-time check of the live site, not a promise about future versions. You can repeat it yourself: open your browser's developer tools, go to the Network tab, process a file, and look for any request that sends data out.",
         ],
       },
@@ -143,14 +152,18 @@ export const SITE_PAGES: SitePage[] = [
       {
         heading: "Your rights",
         paragraphs: [
-          "Because Cutmoor does not create an account or store your files, there is usually no personal profile to export or delete. Cutmoor sets no cookies of its own. The only thing it writes to local storage is the caption looks you choose to save, which you can delete on the page or by clearing site data. Your browser may also cache the site's files, which you can clear at any time through your browser's site data settings.",
+          "Because Cutmoor does not create an account or keep server copies of your files, there is usually no personal profile to export or delete. Cutmoor sets no cookies of its own. Saved caption looks stay in local storage, and large native compressions may leave temporary origin-private files if a tab is killed before cleanup. You can delete saved looks on the page, and clearing site data removes them, abandoned working files, cached models, and cached program files.",
           "If you believe a deployed copy of Cutmoor is processing personal data unlawfully, contact the operator of that site. The contact address for this project is listed on the contact page.",
         ],
       },
       {
         heading: "Changes",
         paragraphs: [
-          "If this policy changes, the updated date at the top of the page changes with it. Material changes will be described on this page rather than hidden in a changelog.",
+          "If this policy changes, the updated date at the top of the page changes with it. Material changes are summarized here and recorded in the public changelog.",
+        ],
+        links: [
+          { label: "Changelog", href: "/changelog", internal: true },
+          { label: "Benchmarks and privacy checks", href: "/benchmarks#privacy-checks", internal: true },
         ],
       },
     ],
@@ -228,7 +241,7 @@ export const SITE_PAGES: SitePage[] = [
     description:
       "What Cutmoor stores in your browser, how Google advertising cookies work on this site, and how to control personalised ads or clear stored data.",
     eyebrow: "Cookies",
-    updated: "2026-11-22",
+    updated: "2026-11-30",
     intro: [
       "Cutmoor uses as little browser storage as it can. This page lists what is stored, who stores it, and how you control it.",
     ],
@@ -236,13 +249,13 @@ export const SITE_PAGES: SitePage[] = [
       {
         heading: "Essential storage",
         paragraphs: [
-          "The tools need no cookies of their own. Your browser caches the video encoder and, if you convert a HEIC photo, the HEIC decoder, so later jobs start faster. That cache holds program files only, never your media. Three small things are also kept on your device, listed below. None of them is ever sent anywhere.",
+          "The tools need no cookies of their own. Your browser caches the video encoder and, if you convert a HEIC photo, the HEIC decoder, so later jobs start faster. That cache holds program files only, never your media. Four kinds of browser storage are used on your device, listed below. None of them is sent to a Cutmoor server.",
         ],
         bullets: [
           "Browser cache — the encoder and decoder program files, stored by your browser and cleared with your site data.",
           "Speech model — if you agree to the Add captions download, the model files are saved in your browser so the next run starts straight away. You can delete them on the page.",
           "Caption looks — if you save a look in Add captions, its name and style settings are kept in your browser's local storage until you delete it.",
-          "Compress video working file — for a large result, the compressed video may be written to your browser's private storage while the job runs. It is removed when you clear the result, and any leftover from a closed tab is removed at your next compress job.",
+          "Compress video working file — a large native-route result may be written to a uniquely named file in origin-private storage while the job runs. It is removed after success, failure, or cancellation when cleanup can run. A killed tab or worker can leave an abandoned file; clearing this site's data removes it.",
         ],
       },
       {
@@ -318,7 +331,7 @@ export const SITE_PAGES: SitePage[] = [
     description:
       "How Cutmoor researches, writes, tests, and updates its video and image guides, and how corrections are handled.",
     eyebrow: "Editorial",
-    updated: UPDATED,
+    updated: "2026-11-30",
     intro: [
       "Cutmoor publishes guides because a tool without context is hard to trust. This page explains how the guides are produced and what they are based on.",
     ],
@@ -326,21 +339,40 @@ export const SITE_PAGES: SitePage[] = [
       {
         heading: "Who writes the guides",
         paragraphs: [
-          "Guides are written and edited by the Cutmoor team. Each guide is checked against the behavior of the tools on this site: the presets, the limits, the output formats, and the error messages a visitor will actually see.",
-          "The team has hands-on experience preparing short-form video and social images for publishing. Where a recommendation depends on a platform's current rules, the guide says so and links to the platform's own documentation when possible.",
+          "Guides are written and edited by the Cutmoor team. We use a team byline rather than inventing a named editor or credentials. Each guide is checked against the behavior of the tools on this site: the presets, the limits, the output formats, and the error messages a visitor will actually see.",
+          "Where a recommendation depends on a platform's current rules, the guide should link to the platform's own documentation and state when the recommendation was checked. General techniques that require a desktop editor are labelled separately from Cutmoor's actual controls.",
+        ],
+        links: [
+          { label: "Contact the Cutmoor team", href: "/contact", internal: true },
+          { label: "Changelog", href: "/changelog", internal: true },
         ],
       },
       {
         heading: "How we test",
         paragraphs: [
-          "A typical video test uses three files: a 1080p phone clip, a vertical 9:16 clip, and a longer screen recording. An image test uses a 12 MP phone photo, a transparent PNG screenshot, and an iPhone HEIC original. We run each preset, inspect the output size and dimensions, and note where the browser approach fails.",
-          "We do not publish invented benchmarks, fake studies, or precise speed claims that depend on a device we cannot see. When we give a number, it is a limit, a platform recommendation, or a setting you can reproduce.",
+          "A typical video test uses files with known dimensions, duration, codecs, and byte size. An image test includes photos, transparent graphics, and format-specific originals. We run the real tool path, inspect the output size and dimensions, decode the result, and record where the browser approach fails.",
+          "We do not publish invented benchmarks, fake studies, or precise speed claims that depend on a device we cannot see. A number is labelled with its setup and scope. Generated samples are identified as generated, and a stopped or partial run is never presented as a completed benchmark.",
+        ],
+        links: [
+          { label: "Benchmarks and methodology", href: "/benchmarks#methodology", internal: true },
+        ],
+      },
+      {
+        heading: "Review checklist",
+        paragraphs: ["Before a guide or tool claim is published or materially changed, we check:"],
+        bullets: [
+          "The instructions match controls that the current tool actually exposes.",
+          "The supported formats and limitations agree with the central format table.",
+          "Platform-specific numbers have an official source or are clearly marked as general guidance.",
+          "Any sample result says whether it is generated, which device/browser ran it, and what was measured.",
+          "The page adds distinct, useful information rather than repeating another tool or guide template.",
+          "Related tools, guides, benchmarks, and the changelog are linked where they help the reader.",
         ],
       },
       {
         heading: "Updates and corrections",
         paragraphs: [
-          "Platform size limits and recommended resolutions change. Guides show a published and updated date. A material change is reflected in both the guide and the date.",
+          "Platform size limits and recommended resolutions change. Guides show a published and updated date. A material change is reflected in both the guide and the date; user-facing tool and policy changes are also recorded in the changelog.",
           "If a guide is wrong, email the contact address with the URL and the correction. Confirmed errors are fixed and the updated date changes. We do not quietly edit a claim and leave the old date in place.",
         ],
       },
@@ -367,7 +399,7 @@ export const SITE_PAGES: SitePage[] = [
       {
         heading: "FFmpeg and ffmpeg.wasm",
         paragraphs: [
-          "Video decoding and encoding use FFmpeg, compiled to WebAssembly and delivered by the ffmpeg.wasm project. The @ffmpeg/core build used by Cutmoor is licensed under the GNU General Public License version 2 or later (GPL-2.0-or-later).",
+          "Cutmoor's fallback video routes use FFmpeg, compiled to WebAssembly and delivered by the ffmpeg.wasm project; preferred compression routes use the browser's native WebCodecs encoder. The @ffmpeg/core build used by Cutmoor is licensed under the GNU General Public License version 2 or later (GPL-2.0-or-later).",
           "The corresponding source code is available from the FFmpeg project and the ffmpeg.wasm repository, including the scripts used to build the WebAssembly core. If you deploy a modified version of the core, you are responsible for providing the corresponding source under the GPL.",
         ],
         links: [

@@ -48,8 +48,23 @@ function buttonWithText(container: HTMLElement, text: string): HTMLButtonElement
 let root: Root;
 let container: HTMLDivElement;
 
+const memoryStorage = (): Storage => {
+  const values = new Map<string, string>();
+  return {
+    get length() {
+      return values.size;
+    },
+    clear: () => values.clear(),
+    getItem: (key) => values.get(key) ?? null,
+    key: (index) => [...values.keys()][index] ?? null,
+    removeItem: (key) => values.delete(key),
+    setItem: (key, value) => values.set(key, String(value)),
+  };
+};
+
 beforeEach(() => {
   stubReducedMotion(true);
+  Object.defineProperty(globalThis, "localStorage", { configurable: true, value: memoryStorage() });
   localStorage.clear();
   container = document.createElement("div");
   document.body.appendChild(container);
@@ -172,10 +187,10 @@ describe("SavedLooks", () => {
   });
 
   it("reports blocked storage instead of throwing", async () => {
-    vi.spyOn(Storage.prototype, "getItem").mockImplementation(() => {
+    vi.spyOn(localStorage, "getItem").mockImplementation(() => {
       throw new Error("blocked");
     });
-    vi.spyOn(Storage.prototype, "setItem").mockImplementation(() => {
+    vi.spyOn(localStorage, "setItem").mockImplementation(() => {
       throw new Error("blocked");
     });
     await act(async () => root.render(createElement(SavedLooks, { current, onApply: () => undefined })));

@@ -1,6 +1,6 @@
 /**
- * Drives the REAL pages of the picture tools (crop, rotate, remove metadata, hide, watermark, the format pages) in
- * headless Chrome: picks a real file, presses the page's own buttons (and drags with the mouse where the page needs it),
+ * Drives the REAL pages of the picture tools (crop, rotate, remove metadata, hide, watermark, and Convert image presets)
+ * in headless Chrome: picks a real file, presses the page's own buttons (and drags with the mouse where the page needs it),
  * then checks the OUTPUT file's pixels and bytes. Needs the Vite dev server:
  *   npx vite --port 5174 --strictPort
  *   node scripts/verify/more-image-tools.mjs [http://localhost:5174] [--only=slug,slug]
@@ -19,6 +19,7 @@ const dir = mkdtempSync(join(tmpdir(), "cutmoor-img-"));
 const browser = await puppeteer.launch({
   executablePath: process.env.CHROME_PATH ?? "C:/Program Files/Google/Chrome/Application/chrome.exe",
   headless: true,
+  args: process.env.CI ? ["--no-sandbox"] : [],
   protocolTimeout: 900_000,
 });
 const page = await browser.newPage();
@@ -163,6 +164,13 @@ const clickButton = (text) =>
   }, text);
 const waitDone = () => page.waitForFunction(() => document.querySelector(".job-state-done") || document.querySelector(".job-state-error"), { timeout: 120_000, polling: 100 });
 const upload = async (...files) => (await page.$('input[type="file"]')).uploadFile(...files);
+const expectSelectedOutput = async (expected) => {
+  await page.waitForFunction(
+    (wanted) => [...document.querySelectorAll('[role="group"][aria-label="Output format"] button')].some((button) => button.getAttribute("aria-pressed") === "true" && button.textContent.trim() === wanted),
+    {},
+    expected,
+  );
+};
 
 /** The output file: name, size, first bytes, decoded size, and the pixels (as RGBA) when asked. */
 const output = (withPixels = false) =>
@@ -219,7 +227,32 @@ const sourcePixels = (b64) =>
     return { w: bmp.width, h: bmp.height, pixels: Array.from(g.getImageData(0, 0, bmp.width, bmp.height).data) };
   }, b64, "image/jpeg");
 
+const PRESET_QUERIES = {
+  "webp-to-jpg": "from=webp&to=jpg",
+  "png-to-jpg": "from=png&to=jpg",
+  "jpg-to-png": "from=jpg&to=png",
+  "svg-to-png": "from=svg&to=png",
+  "avif-to-jpg": "from=avif&to=jpg",
+};
+
 const flows = {
+  "convert-image": async () => {
+    await upload(F["photo.jpg"]);
+    await page.waitForSelector(".settings-card");
+    const formats = await page.evaluate(() =>
+      [...document.querySelectorAll('[role="group"][aria-label="Output format"] button')].map((button) => button.textContent.trim()),
+    );
+    const problems = [];
+    if (formats.join(",") !== "JPG,PNG,WebP") problems.push(`generic output formats were ${formats.join(", ")}`);
+    await clickButton("PNG");
+    await clickButton("Convert to PNG");
+    await waitDone();
+    const o = await output();
+    if (o.error) problems.push(o.error);
+    if (o.head !== "89504e47") problems.push(`not a PNG (${o.head})`);
+    if (o.w !== 400 || o.h !== 300) problems.push(`size ${o.w}x${o.h}`);
+    report("convert-image", "without a query, every output remains available and PNG can be chosen", problems);
+  },
   "crop-image": async () => {
     await upload(F["photo.jpg"]);
     await page.waitForSelector(".stage-box");
@@ -413,6 +446,7 @@ const flows = {
   "webp-to-jpg": async () => {
     await upload(F["pic.webp"]);
     await page.waitForSelector(".settings-card");
+    await expectSelectedOutput("JPG");
     await clickButton("Convert to JPG");
     await waitDone();
     const o = await output();
@@ -425,6 +459,7 @@ const flows = {
   "png-to-jpg": async () => {
     await upload(F["alpha.png"]);
     await page.waitForSelector(".settings-card");
+    await expectSelectedOutput("JPG");
     await clickButton("Convert to JPG");
     await waitDone();
     const o = await output(true);
@@ -440,6 +475,7 @@ const flows = {
   "jpg-to-png": async () => {
     await upload(F["photo.jpg"]);
     await page.waitForSelector(".settings-card");
+    await expectSelectedOutput("PNG");
     await clickButton("Convert to PNG");
     await waitDone();
     const o = await output();
@@ -452,6 +488,7 @@ const flows = {
   "svg-to-png": async () => {
     await upload(F["vec.svg"]);
     await page.waitForSelector(".settings-card");
+    await expectSelectedOutput("PNG");
     await clickButton("Convert to PNG");
     await waitDone();
     const o = await output(true);
@@ -473,6 +510,7 @@ const flows = {
     }
     await upload(F["test.avif"]);
     await page.waitForSelector(".settings-card", { timeout: 20_000 });
+    await expectSelectedOutput("JPG");
     await clickButton("Convert to JPG");
     await waitDone();
     const o = await output(true);
@@ -489,11 +527,28 @@ const flows = {
 };
 
 for (const slug of Object.keys(flows)) {
-  if (ONLY.length && !ONLY.includes(slug)) continue;
+  const query = PRESET_QUERIES[slug];
+  if (ONLY.length && !ONLY.includes(slug) && !(ONLY.includes("convert-image") && query)) continue;
   try {
-    await page.goto(`${BASE}/tools/${slug}/`, { waitUntil: "domcontentloaded", timeout: 120_000 });
+    const path = query ? `/tools/convert-image/?${query}` : `/tools/${slug}/`;
+    await page.goto(`${BASE}${path}`, { waitUntil: "domcontentloaded", timeout: 120_000 });
     await page.waitForSelector('input[type="file"]', { timeout: 60_000 });
     await sleep(500);
+    if (query) {
+      const params = new URLSearchParams(query);
+      const expectedSource = params.get("from");
+      const sourceNeedle = expectedSource === "jpg" ? "jpeg" : expectedSource;
+      if (!sourceNeedle) throw new Error("preset query has no source");
+      await page.waitForFunction(
+        (needle) => {
+          const input = document.querySelector('input[type="file"]');
+          return input instanceof HTMLInputElement && input.accept.toLowerCase().includes(needle);
+        },
+        {},
+        sourceNeedle,
+      );
+      const accept = await page.$eval('input[type="file"]', (input) => (input instanceof HTMLInputElement ? input.accept : ""));
+    }
     await flows[slug]();
   } catch (error) {
     results.push(false);

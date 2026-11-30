@@ -34,8 +34,8 @@ const POPULAR_TASKS = [
   { label: "Add captions without uploading", to: "/guides/how-to-add-captions-to-a-video-without-uploading" },
   { label: "Merge videos", to: "/tools/merge-videos" },
   { label: "GIF to MP4", to: "/tools/gif-to-mp4" },
-  { label: "WebP to JPG", to: "/tools/webp-to-jpg" },
-  { label: "PNG to JPG", to: "/tools/png-to-jpg" },
+  { label: "WebP to JPG", to: "/tools/convert-image/?from=webp&to=jpg" },
+  { label: "PNG to JPG", to: "/tools/convert-image/?from=png&to=jpg" },
   { label: "Remove location from a photo", to: "/tools/remove-photo-metadata" },
   { label: "Blur a face in a photo", to: "/tools/blur-image" },
   { label: "Mute a video", to: "/tools/mute-video" },
@@ -77,7 +77,7 @@ export function HomePage() {
           </div>
           <ul className="hero-points">
             <li>
-              <Check size={15} /> Free forever
+              <Check size={15} /> Free to use
             </li>
             <li>
               <Check size={15} /> No account
@@ -126,7 +126,7 @@ export function HomePage() {
         <div className="tool-group" id="image-tools">
           <div className="tool-group-head">
             <h3>Resize, crop, convert, and protect pictures</h3>
-            <Link className="text-link" to="/tools#image-tools">
+            <Link className="text-link" to="/tools?media=image">
               All {IMAGE_TOOLS.length} image tools <ArrowRight size={15} />
             </Link>
           </div>
@@ -192,6 +192,10 @@ export function HomePage() {
             <Link className="text-link" to="/about">
               How Cutmoor works <ArrowRight size={15} />
             </Link>
+            <div className="changelog-links">
+              <Link className="text-link" to="/benchmarks">Benchmarks & methodology</Link>
+              <Link className="text-link" to="/changelog">Changelog</Link>
+            </div>
           </div>
           <div className="feature-stack">
             <div className="feature-card">

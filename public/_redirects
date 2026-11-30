@@ -1,0 +1,16 @@
+# Common image conversions now share the Convert image hub. Keep both URL forms
+# because older links may or may not include the canonical trailing slash.
+/tools/webp-to-jpg /tools/convert-image/?from=webp&to=jpg 301
+/tools/webp-to-jpg/ /tools/convert-image/?from=webp&to=jpg 301
+/tools/png-to-jpg /tools/convert-image/?from=png&to=jpg 301
+/tools/png-to-jpg/ /tools/convert-image/?from=png&to=jpg 301
+/tools/jpg-to-png /tools/convert-image/?from=jpg&to=png 301
+/tools/jpg-to-png/ /tools/convert-image/?from=jpg&to=png 301
+/tools/svg-to-png /tools/convert-image/?from=svg&to=png 301
+/tools/svg-to-png/ /tools/convert-image/?from=svg&to=png 301
+/tools/avif-to-jpg /tools/convert-image/?from=avif&to=jpg 301
+/tools/avif-to-jpg/ /tools/convert-image/?from=avif&to=jpg 301
+
+# The focused WebP conversion guide was merged into the stronger format guide.
+/guides/webp-to-jpg-or-png /guides/png-vs-jpg-vs-webp/ 301
+/guides/webp-to-jpg-or-png/ /guides/png-vs-jpg-vs-webp/ 301

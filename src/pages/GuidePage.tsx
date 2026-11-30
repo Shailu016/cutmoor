@@ -3,6 +3,8 @@ import { useParams } from "react-router-dom";
 import { Link } from "../components/Link";
 import { ArrowRight, Calendar, ChevronRight, Clock } from "lucide-react";
 import { AdSlot } from "../components/AdSlot";
+import { ContentFaqs, ContentSection } from "../components/ContentSection";
+import { GuideSources } from "../components/GuideSources";
 import { Seo } from "../components/Seo";
 import { useGuideBody } from "../content/guide-content";
 import { relatedGuides, toolsForGuide } from "../content/guide-helpers";
@@ -97,51 +99,17 @@ export function GuidePage() {
                 <span>
                   <Clock size={14} /> {guide.readingMinutes} min read
                 </span>
-                <span>By the Cutmoor Team</span>
+                <span>By the <Link to="/editorial">Cutmoor Team</Link></span>
               </div>
             </header>
 
             {!body && <div className="article-loading" aria-busy="true" aria-label="Loading the article" />}
 
             {sections.map((section) => (
-              <section key={section.heading} className="article-section" id={slugify(section.heading)}>
-                <h2>{section.heading}</h2>
-                {section.paragraphs.map((paragraph) => (
-                  <p key={paragraph}>{paragraph}</p>
-                ))}
-                {section.bullets && (
-                  <ul className="article-list">
-                    {section.bullets.map((bullet) => (
-                      <li key={bullet}>{bullet}</li>
-                    ))}
-                  </ul>
-                )}
-                {section.table && (
-                  <div className="table-wrap">
-                    <table>
-                      <thead>
-                        <tr>
-                          {section.table.headers.map((header) => (
-                            <th key={header}>{header}</th>
-                          ))}
-                        </tr>
-                      </thead>
-                      <tbody>
-                        {section.table.rows.map((row) => (
-                          <tr key={row.join("|")}>
-                            {row.map((cell) => (
-                              <td key={cell}>{cell}</td>
-                            ))}
-                          </tr>
-                        ))}
-                      </tbody>
-                    </table>
-                    {section.table.caption && <p className="table-caption">{section.table.caption}</p>}
-                  </div>
-                )}
-                {section.callout && <div className="callout">{section.callout}</div>}
-              </section>
+              <ContentSection key={section.heading} section={section} />
             ))}
+
+            <GuideSources slug={guide.slug} />
 
             <div className="article-cta">
               <div>
@@ -157,19 +125,7 @@ export function GuidePage() {
               </div>
             </div>
 
-            {faqs.length > 0 && (
-              <section className="faq-section">
-                <h2>Frequently asked</h2>
-                <div className="faq-list">
-                  {faqs.map((faq) => (
-                    <details key={faq.question} className="faq">
-                      <summary>{faq.question}</summary>
-                      <p>{faq.answer}</p>
-                    </details>
-                  ))}
-                </div>
-              </section>
-            )}
+            <ContentFaqs faqs={faqs} />
 
             <div className="author-box">
               <span className="author-mark">CK</span>
@@ -224,7 +180,7 @@ export function GuidePage() {
                   <strong>{item.title}</strong>
                   <p>{item.excerpt}</p>
                   <span className="guide-meta">
-                    {item.readingMinutes} min read <ArrowRight size={14} />
+                    Updated {item.modified} · {item.readingMinutes} min read <ArrowRight size={14} />
                   </span>
                 </Link>
               ))}

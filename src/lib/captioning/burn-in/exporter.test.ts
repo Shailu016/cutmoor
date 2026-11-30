@@ -18,6 +18,10 @@ const h = vi.hoisted(() => ({
   fontsGate: null as Promise<unknown> | null,
   fontOptions: [] as unknown[],
   planGate: null as Promise<unknown> | null,
+  initGate: null as Promise<unknown> | null,
+  initCalls: 0,
+  cancelCalls: 0,
+  sourceSamples: [] as Array<{ timestamp: number; draw: () => void }>,
   executeCalled: false,
   draws: [] as number[],
 }));
@@ -44,18 +48,27 @@ vi.mock("mediabunny", () => {
   }
   class ConversionCanceledError extends Error {}
   const Conversion = {
-    init: async (opts: { video: { process: (s: unknown) => unknown } }) => {
+    init: (opts: { video: { process: (s: unknown) => unknown } }) => {
+      h.initCalls += 1;
       h.hook = opts.video.process;
-      return {
+      const create = () => ({
         isValid: true,
         discardedTracks: h.discarded,
         utilizedTracks: h.utilized,
         onProgress: null,
         execute: async () => {
           h.executeCalled = true;
+          // Model Conversion's output timeline: it clamps the source start at zero before shifting frames.
+          const shift = Math.max(h.firstTimestamp, 0);
+          for (const source of h.sourceSamples) {
+            opts.video.process({ ...source, timestamp: Math.max(0, source.timestamp - shift) });
+          }
         },
-        cancel: async () => {},
-      };
+        cancel: async () => {
+          h.cancelCalls += 1;
+        },
+      });
+      return h.initGate ? h.initGate.then(create) : Promise.resolve(create());
     },
   };
   class Passthrough {
@@ -124,6 +137,10 @@ beforeEach(() => {
   h.fontsGate = null;
   h.fontOptions = [];
   h.planGate = null;
+  h.initGate = null;
+  h.initCalls = 0;
+  h.cancelCalls = 0;
+  h.sourceSamples = [];
   h.executeCalled = false;
   h.draws = [];
 });
@@ -151,19 +168,18 @@ describe("burn-in exporter", () => {
 
   it("finding 1: a source whose first timestamp is 1 s draws the event that starts at 1000 ms on its first frame", async () => {
     h.firstTimestamp = 1;
+    h.sourceSamples = [sample(1), sample(1.5)];
     await createBurnInExporter().export(baseOptions());
-    // Conversion has already shifted the first frame to 0; the event is on the source timeline.
-    h.hook!(sample(0));
-    h.hook!(sample(0.5));
+    // The fake shifts source timestamps like Conversion does; the event remains on the source timeline.
     expect(h.draws).toEqual([1000, 1500]);
   });
 
-  it("finding 1: a source starting at 0 is unchanged, and a negative first timestamp is treated as 0", async () => {
+  it("finding 1: a source starting at 0 is unchanged, and a negative conversion start is clamped to zero", async () => {
+    h.sourceSamples = [sample(0.25)];
     await createBurnInExporter().export(baseOptions());
-    h.hook!(sample(0.25));
     h.firstTimestamp = -0.02;
+    h.sourceSamples = [sample(0.25)];
     await createBurnInExporter().export(baseOptions());
-    h.hook!(sample(0.25));
     expect(h.draws).toEqual([250, 250]);
   });
 
@@ -189,6 +205,27 @@ describe("burn-in exporter", () => {
     controller.abort();
     const result = await Promise.race([outcome, new Promise((r) => setTimeout(() => r("still-pending"), 150))]);
     expect((result as CaptionError).code).toBe("aborted");
+  });
+
+  it("finding 2: aborting during deferred Conversion.init cancels the conversion when it resolves late", async () => {
+    let resolveInit!: () => void;
+    h.initGate = new Promise<void>((resolve) => {
+      resolveInit = resolve;
+    });
+    const controller = new AbortController();
+    const outcome = createBurnInExporter()
+      .export({ ...baseOptions(), signal: controller.signal })
+      .then(() => "resolved", (error: unknown) => error);
+    await vi.waitFor(() => expect(h.initCalls).toBe(1));
+
+    controller.abort();
+    const result = await Promise.race([outcome, new Promise((resolve) => setTimeout(() => resolve("still-pending"), 150))]);
+    expect(result).toBeInstanceOf(CaptionError);
+    expect((result as CaptionError).code).toBe("aborted");
+
+    resolveInit();
+    await vi.waitFor(() => expect(h.cancelCalls).toBe(1));
+    expect(h.executeCalled).toBe(false);
   });
 
   it("finding 4: a usable main audio track plus one unusable extra track still exports", async () => {

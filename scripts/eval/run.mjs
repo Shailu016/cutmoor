@@ -13,34 +13,13 @@
  *        [--thresholds thresholds.json] [--out eval-results.json] [--json]
  */
 
-import { register } from "node:module";
-import { spawnSync } from "node:child_process";
-import { fileURLToPath } from "node:url";
+import { registerHooks } from "node:module";
 import { existsSync } from "node:fs";
 import { readFile, writeFile } from "node:fs/promises";
 import process from "node:process";
+import { resolve } from "./ts-hooks.mjs";
 
-/*
- * Node 24 strips TypeScript types by default, but the frozen `contracts.ts` uses a TypeScript
- * parameter property (`constructor(readonly code: ...)`), which strip-only mode refuses to run.
- * Re-exec once with the full transform so `node scripts/eval/run.mjs` needs no loader package and
- * no build step. The env marker prevents a re-exec loop even when NODE_OPTIONS also sets the flag.
- */
-if (process.env.CUTMOOR_EVAL_TRANSFORM !== "1" && !process.execArgv.includes("--experimental-transform-types")) {
-  const child = spawnSync(
-    process.execPath,
-    [
-      "--experimental-transform-types",
-      "--disable-warning=ExperimentalWarning",
-      fileURLToPath(import.meta.url),
-      ...process.argv.slice(2),
-    ],
-    { stdio: "inherit", env: { ...process.env, CUTMOOR_EVAL_TRANSFORM: "1" } },
-  );
-  process.exit(child.status ?? 1);
-}
-
-register(new URL("./ts-hooks.mjs", import.meta.url));
+registerHooks({ resolve });
 
 const USAGE = `Cutmoor caption eval - score a hypothesis transcript against a clips manifest.
 

@@ -5,10 +5,13 @@ audio, save a frame, and convert subtitles — plus compress, resize, and conver
 images, and turn iPhone HEIC photos into JPG. Everything runs locally in the
 browser. Files are never uploaded. No account, no watermark.
 
-Built with React 19, Vite 6, TypeScript, and `@ffmpeg/ffmpeg` with a self-hosted
-single-thread WebAssembly core for video. Images use the native canvas API, with
-`heic-to` loaded lazily only when a HEIC file cannot be decoded natively. The
-site is prerendered to static HTML and can be hosted on any static host.
+Built with React 19, Vite 6, and TypeScript. Video compression prefers the
+browser's native WebCodecs encoder, with `@ffmpeg/ffmpeg` and a self-hosted
+single-thread WebAssembly core as the fallback. Many editing and conversion tools
+use FFmpeg directly, while Add captions exports through browser codecs. Images
+usually use the native canvas API, with `heic-to` loaded lazily
+only when a HEIC file cannot be decoded natively. The site is prerendered to
+static HTML and can be hosted on any static host.
 
 ## Quick start
 
@@ -18,6 +21,8 @@ npm run dev      # http://localhost:5173
 npm test         # unit tests for formatting, subtitles, and image geometry
 npm run typecheck
 npm run build    # client + SSR + prerender + sitemap/robots/ads.txt
+npm run budget   # first-load and lazy-chunk size gates
+npm run verify:seo # canonical, robots, sitemap, redirect, and internal-link checks
 npm run preview  # serve the built dist/ with pretty URLs
 ```
 
@@ -38,7 +43,9 @@ npm run preview  # serve the built dist/ with pretty URLs
 | `/tools/resize-image` | Social presets, crop or pad, transparency |
 | `/tools/convert-image` | JPG, PNG, WebP conversion with quality control |
 | `/tools/heic-to-jpg` | iPhone HEIC/HEIF to JPG, decoded locally |
-| `/guides` | 17 practical video and image guides |
+| `/guides` | 21 practical video and image guides |
+| `/benchmarks` | Recorded sample outputs, verification methodology, and privacy checks |
+| `/changelog` | User-facing changes, fixes, and editorial updates |
 | `/about`, `/privacy`, `/terms`, `/cookies`, `/contact`, `/editorial`, `/licences` | Trust and licence pages |
 
 ## Real results, the sample demo, and formats
@@ -47,7 +54,7 @@ npm run preview  # serve the built dist/ with pretty URLs
   from the real byte counts of the original and processed files
   (`src/lib/results.ts`). A larger or identical result is never shown as a
   saving, and an empty output is flagged. Processing time is measured with
-  `performance.now()`, and the one-time encoder download is reported separately.
+  `performance.now()`, and any one-time encoder download is reported separately.
 - The homepage demo (`src/components/DemoStage.tsx`) has a tab per tool
   (Compress, Crop, Trim, Convert, Audio, Frame, Image). **Try it live** runs the
   tool on `public/samples/sample-clip.mp4` (or `sample-photo.jpg` for Image)
@@ -71,8 +78,8 @@ npm run preview  # serve the built dist/ with pretty URLs
   as `public/cards/*.webp` plus every number a card shows in `src/lib/card-art.generated.ts` (never edit that by hand).
   The **Auto captions** card is made by `node scripts/make-captions-card.mjs` on a development server: it drives the
   tool's real screen with the tool's own development stand-in engine (`?captions-test`, made-up sample words, because
-  the speech model is not published yet), takes eight frames of the real live preview (real caption overlay, real word
-  highlight) and the card says "Sample captions". Replace it with a real run once the model is published.
+  the card is a UI demonstration rather than a model-quality benchmark), takes eight frames of the real live preview
+  (real caption overlay, real word highlight), and the card says "Sample captions".
   Re-run both and raise `MEDIA_VERSION` when a tool's behaviour or the scenes change; `src/lib/card-art.test.ts` checks
   that the data and the picture files agree. The pictures are built only when a card is near the screen
   (`useNearScreen`), and the animations run only while it is on screen, so they stay out of the first load.
@@ -95,7 +102,7 @@ This creates `src/content/guides/<slug>/meta.ts` (title, description, dates,
 tool links, and an `order`) and `body.ts` (sections and FAQs). Fill in every
 `TODO`; the tests fail while any remain, and they also check the structure
 (three or more sections, unique headings, questions that end in `?`, descriptions
-under 300 characters). Nothing else needs editing: the guide list, home page,
+under 160 characters). Nothing else needs editing: the guide list, home page,
 sitemap, RSS feed, `llms.txt` and structured data are all built from the index.
 
 The split is deliberate. `meta.ts` files form a small index shipped with every
@@ -118,11 +125,14 @@ Copy `.env.example` to `.env` and set:
 - `VITE_ADSENSE_CLIENT` — AdSense client ID. Empty disables ads completely.
 - `VITE_ADSENSE_SLOT_HOME`, `VITE_ADSENSE_SLOT_ARTICLE`, `VITE_ADSENSE_SLOT_FOOTER` — ad unit IDs.
 
-The ad script loads whenever `VITE_ADSENSE_CLIENT` is set. Consent for the EEA,
-the UK, and Switzerland is handled by Google's own certified consent message:
-turn it on in AdSense under **Privacy & messaging** before serving ads in those
-regions. The privacy and cookie pages describe that setup, so keep them in sync
-if it changes.
+The ad script is enabled when `VITE_ADSENSE_CLIENT` is set, but only on ad-serving
+routes: the home page, tools directory and tool pages, and guides index and
+articles. Legal, contact, editorial, benchmark, changelog, utility, and
+security-isolated Add captions routes omit the ad script, ad meta tag, and ad
+slots. Consent for the EEA, the UK, and Switzerland is handled by Google's own
+certified consent message: turn it on in AdSense under **Privacy & messaging**
+before serving ads in those regions. The privacy and cookie pages describe that
+setup, so keep them in sync if it changes.
 
 `ads.txt` is generated at build time from `VITE_ADSENSE_CLIENT`. If the variable
 is empty the file contains a comment explaining what to set, which is valid but
@@ -137,7 +147,7 @@ Before going live:
    is used automatically.
 2. Confirm `hello@cutmoor.com` in `src/lib/seo.ts` and `src/content/site-pages.ts`
    once mail for the domain is set up, or replace it with the real address.
-3. Replace `public/og-image.png` and `public/icon-512.png` if the branding changes.
+3. Replace `public/og-image-2.png` and `public/icon-512.png` if the branding changes.
 4. Configure `VITE_ADSENSE_CLIENT` and the slot IDs, or leave ads off.
 5. Review `privacy`, `terms`, and `cookies` for your jurisdiction.
 
@@ -145,8 +155,8 @@ Before going live:
 
 `npm run build` writes a fully static `dist/`:
 
-- Every indexable route is a real HTML file with unique title, description,
-  canonical, Open Graph, Twitter, and JSON-LD.
+- Every real route is a real HTML file; indexable pages include unique title,
+  description, canonical, Open Graph, Twitter, and JSON-LD.
 - `dist/404.html` is the not-found shell.
 - `dist/sitemap.xml`, `dist/robots.txt`, and `dist/ads.txt` are generated.
 - `dist/ffmpeg/` contains the ~32 MB encoder core, served from your origin,
@@ -157,9 +167,11 @@ Before going live:
 - `dist/assets/` includes a lazy ~3.2 MB HEIC decoder chunk, fetched only when a
   HEIC file cannot be decoded by the browser.
 
-Netlify, Vercel, or any static server works. Pretty URLs need folder-index
-resolution, which all of those provide. For Netlify add nothing; for a bare
-nginx use `try_files $uri $uri/ $uri.html =404`.
+Cloudflare Pages and Netlify are supported directly. Pretty URLs need folder-index
+resolution. The consolidated legacy URLs also depend on the 301 rules in
+`public/_redirects`: Netlify honors that file automatically, while Vercel, nginx,
+or another static host must port the same rules. A bare nginx
+`try_files $uri $uri/ $uri.html =404` is not sufficient for the retired URLs.
 
 ### Production deploys (cutmoor.com)
 
@@ -173,10 +185,11 @@ failing check never ships. It needs:
 - Repository variable `CLOUDFLARE_ACCOUNT_ID`.
 - Optional repository variables for ads: `ADSENSE_CLIENT` (`ca-pub-…`), and
   `ADSENSE_SLOT_HOME`, `ADSENSE_SLOT_ARTICLE`, `ADSENSE_SLOT_FOOTER`. Setting
-  only `ADSENSE_CLIENT` is the right state for AdSense review: every page gets
-  the verification meta tag and the AdSense loader (which also enables Auto
-  ads), `ads.txt` gets the authorization line, and no empty ad boxes render.
-  Add the slot IDs after approval for manual placements.
+  only `ADSENSE_CLIENT` is the right state for AdSense review: every ad-serving
+  page gets the verification meta tag and the AdSense loader (which also enables
+  Auto ads), `ads.txt` gets the authorization line, and no empty ad boxes render.
+  Ad-suppressed routes omit that code. Add the slot IDs after approval for manual
+  placements.
 
 The ffmpeg core is served from unpkg (`VITE_FFMPEG_BASE_URL` in the
 workflow). When `@ffmpeg/core` is upgraded, update the version in that URL;
@@ -209,9 +222,10 @@ refuses to run a downloaded core whose hash does not match. Re-run the upload
 whenever `@ffmpeg/core` is upgraded. Only the encoder is fetched from R2;
 visitors' files still never leave the browser.
 
-The encoder is large but cached by the browser after the first job. Serve
-`/ffmpeg/*` with long cache headers and Brotli/gzip where possible. The transfer
-is compressed even though the uncompressed file is 32 MB.
+When a route needs FFmpeg, the encoder is large but cached by the browser after
+the first FFmpeg job. Serve `/ffmpeg/*` with long cache headers and Brotli/gzip
+where possible. The transfer is compressed even though the uncompressed file is
+32 MB.
 
 If you add a Content-Security-Policy, allow WebAssembly in `script-src`
 (`'wasm-unsafe-eval'` in Chromium) for ffmpeg.wasm and the HEIC decoder. The
@@ -222,9 +236,13 @@ be allowed too. With `VITE_FFMPEG_BASE_URL` set, add the asset origin to
 
 ## Notes on limits
 
-- ffmpeg runs in a Web Worker. Video files are limited by tab memory, not by an
-  upload quota. The largest video tested so far is 104 MB (20 s of 1080p), which
-  compressed in 96 s on a desktop; larger files are untested.
+- Compression has no upload quota. The native WebCodecs route reads supported
+  files in pieces and can use origin-private storage for large outputs; the
+  FFmpeg fallback runs in a Web Worker and is more memory-dependent. The
+  large-file harness builds a sparse 2.9 GiB MP4 for large-offset and storage
+  testing, not a completed 2.9 GB MKV benchmark. A 1.3 GB 4K AV1 planner case is
+  unverified without a retained raw run report. None of these is a size or speed
+  guarantee for another codec, browser, or device.
 - Image output is capped at 16,777,216 pixels and 16,384 px per edge, matching
   the largest canvas Safari will paint reliably. Larger sources are downscaled.
 - Safari cannot encode WebP from a canvas and silently returns a PNG. The UI
@@ -236,8 +254,10 @@ be allowed too. With `VITE_FFMPEG_BASE_URL` set, add the asset origin to
   only fetched when needed. Live Photos and some 10-bit HDR variants may fail.
 - GIF export is intentionally capped in quality (640 px, 12 fps) because GIF is
   a poor format for long clips.
-- All video exports re-encode for compatibility. Image exports also re-encode,
-  which strips most metadata. Keeping the original file is always recommended.
+- Video conversion and editing exports re-encode. Image resize, conversion, and
+  compression usually re-encode through a canvas, but an already-suitable image
+  can pass through unchanged and Remove metadata can strip metadata from JPG,
+  PNG, and WebP without re-encoding the pixels. Keep the original file.
 
 ## License
 

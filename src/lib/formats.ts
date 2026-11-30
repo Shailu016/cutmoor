@@ -50,7 +50,7 @@ export const STATUS_LABEL: Record<FormatStatus, string> = {
 };
 
 
-const VIDEO_BROWSER_NOTE = "A current desktop or mobile browser with WebAssembly and Web Workers. Verified in Chrome only.";
+const VIDEO_BROWSER_NOTE = "A current desktop or mobile browser. Compression prefers WebCodecs, with WebAssembly and Web Workers for the FFmpeg fallback. Verified in Chrome only.";
 const IMAGE_BROWSER_NOTE =
   "A current browser with the Canvas API. Verified in Chrome only; WebP export and HEIC decoding differ by browser.";
 const IMAGE_TOOL_SLUGS = new Set(["compress-image", "resize-image", "convert-image", "heic-to-jpg"]);
@@ -84,7 +84,7 @@ const COMPRESS_INPUTS: FormatEntry[] = VIDEO_INPUTS.map((entry) =>
 
 const VIDEO_LIMITATIONS = [
   "Video is re-encoded, so the output is never bit-for-bit identical to the original.",
-  "The video encoder is single-threaded, so long or high-resolution videos take longer.",
+  "The FFmpeg fallback encoder is single-threaded, so long or high-resolution videos take longer on that route.",
   "Browser memory is the real size limit. Very large files can fail with an out-of-memory error; keep the original.",
   "Video metadata such as the title tag is copied to the output. We did not test every tag type, so assume other tags, including location, may be copied too.",
 ];
@@ -94,15 +94,16 @@ export const TOOL_COMPAT: Record<string, ToolCompat> = {
     inputs: COMPRESS_INPUTS,
     outputs: [{ label: "MP4 (H.264 + AAC)", status: "supported" }],
     maxTested:
-      "a 2.9 GB MKV, which opened and compressed in Chrome on a Windows PC. A 1.3 GB, 4 h 40 min 4K AV1 video ran at about 4 times real time there (a full run takes about 70 minutes; that test was stopped after 4 minutes).",
+      "No completed large-file benchmark is claimed from retained evidence. The verification harness builds a sparse 2.9 GiB MP4 for large-offset and OPFS storage testing, not a 2.9 GB MKV compression benchmark. A 1.3 GB 4K AV1 planner case remains unverified without a raw run report.",
     resolutions: "You choose how much smaller the file should be; Cutmoor picks the resolution and quality. Tested from 320×180 to 4K.",
-    codecs: "Output is H.264 video with AAC sound. The browser's own encoder is used first and uses the device's video hardware when it has some.",
-    audio: "Small stereo AAC sound is copied as it is. Other sound is converted to AAC at 128 kbps (96 kbps for videos an hour or longer). A video with no sound compresses normally.",
+    codecs: "Output is H.264 video with AAC sound. Browser-native WebCodecs is preferred and can use device video hardware; FFmpeg WebAssembly is the fallback. The native route caps output to 30 fps when the video is at least 20 minutes long or planned video bitrate is below 1,500 kbps; otherwise it caps output at 60 fps. The FFmpeg fallback applies no frame-rate conversion filter.",
+    audio: "Compatible stereo AAC may be copied. The native video route converts other sound to AAC at 128 kbps, or 96 kbps for videos at least one hour long. The full FFmpeg video fallback uses 128 kbps. A video with no sound compresses normally.",
     metadata: VIDEO_LIMITATIONS[3],
     limitations: [
       "Video is re-encoded, so the output is never bit-for-bit identical to the original.",
+      "There is no manual frame-rate selector. No manual control does not guarantee that a 60 fps source stays at 60 fps on the native route.",
       "Reading 4K and AV1 video is the slowest step, so long videos can take an hour or more. Keep the tab open: a phone may pause or close a background tab.",
-      "Large results are written to the browser's private storage, so free disk space is the limit rather than memory. Very large files can still fail on a device with little free space; keep the original.",
+      "Large native-route results can be written to the browser's private storage, so free disk space matters alongside memory. Very large files can still fail on a device with little free space; keep the original.",
     ],
   },
   resize: {
@@ -202,7 +203,7 @@ const IMAGE_INPUTS: FormatEntry[] = [
   { label: "JPG", status: "supported" },
   { label: "PNG", status: "supported", note: "Transparency is read." },
   { label: "WebP", status: "supported" },
-  { label: "SVG", status: "supported", note: "Rasterised at its own size." },
+  { label: "SVG", status: "supported", note: "Rasterised at its own size. External fonts and linked images are not fetched, so they may not appear." },
   { label: "GIF", status: "supported", note: "First frame only; the animation is not kept." },
   { label: "BMP", status: "supported" },
   { label: "AVIF", status: "limited", note: "Depends on your browser's decoder. Not verified in this release." },
@@ -242,7 +243,19 @@ const IMAGE_COMPAT_BASE = {
 
 TOOL_COMPAT["compress-image"] = { ...IMAGE_COMPAT_BASE, resolutions: `${IMAGE_COMPAT_BASE.resolutions} Large photos can be scaled down to reach a target size.` };
 TOOL_COMPAT["resize-image"] = { ...IMAGE_COMPAT_BASE };
-TOOL_COMPAT["convert-image"] = { ...IMAGE_COMPAT_BASE };
+TOOL_COMPAT["convert-image"] = {
+  ...IMAGE_COMPAT_BASE,
+  outputs: IMAGE_OUTPUTS.map((entry) =>
+    entry.label === "PNG"
+      ? { ...entry, note: "Lossless. Converting JPG to PNG cannot restore detail already lost to JPG compression." }
+      : entry,
+  ),
+  limitations: [
+    ...IMAGE_LIMITATIONS,
+    "External fonts and linked images inside an SVG are not fetched, so they may not appear.",
+    "Converting JPG to PNG preserves the existing pixels but cannot restore detail already lost to JPG compression.",
+  ],
+};
 // Auto captions: the speech model has been run with real files (scripts/verify/captions-real.mjs),
 // but only in desktop Chrome on Windows, so every row still says what it depends on instead of promising it works.
 TOOL_COMPAT["auto-captions"] = {

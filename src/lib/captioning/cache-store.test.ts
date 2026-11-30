@@ -74,6 +74,23 @@ describe("createCacheStore", () => {
     expect(await store.get("k")).toEqual(new Uint8Array([1, 2, 3]));
   });
 
+  it("retries opening the cache after a transient failure", async () => {
+    const base = memoryStorage();
+    let attempts = 0;
+    const storage: CacheStorageLike = {
+      async open() {
+        attempts += 1;
+        if (attempts === 1) throw new Error("temporary");
+        return base.storage.open(MODEL_CACHE_NAME);
+      },
+    };
+    const store = createCacheStore(storage, ORIGIN);
+    expect(await store.get("k")).toBeNull();
+    await store.put("k", new Uint8Array([1, 2]));
+    expect(await store.get("k")).toEqual(new Uint8Array([1, 2]));
+    expect(attempts).toBe(2);
+  });
+
   it("treats a storage failure as 'not stored' instead of throwing", async () => {
     const quota = createCacheStore(memoryStorage({ failPut: true }).storage, ORIGIN);
     await expect(quota.put("k", new Uint8Array([1]))).resolves.toBeUndefined();

@@ -3,6 +3,8 @@ import { useParams } from "react-router-dom";
 import { Link } from "../components/Link";
 import { ArrowRight, ChevronRight, Lock, ShieldCheck, Zap } from "lucide-react";
 import { AdSlot } from "../components/AdSlot";
+import { ContentFaqs, ContentSection } from "../components/ContentSection";
+import { hasToolBody, toolFaqs, useToolArticle } from "../content/tool-content";
 import { isAdFreePath } from "../lib/ad-free";
 import { hasMoreTool, MoreTool } from "../tools/more/registry";
 import { FormatCompat } from "../components/FormatCompat";
@@ -75,9 +77,12 @@ function ToolRenderer({ slug }: { slug: string }) {
 export function ToolPage() {
   const { slug = "" } = useParams();
   const tool = toolBySlug(slug);
+  const { body, status: articleStatus } = useToolArticle(slug);
 
   if (!tool) return <NotFoundPage />;
 
+  const hasLongForm = hasToolBody(slug);
+  const faqs = toolFaqs(slug, tool.faqs);
   const related = tool.related.map((item) => TOOLS.find((entry) => entry.slug === item)).filter(Boolean);
   const toolGuides = guidesForTool(tool.slug, GUIDES);
   // Plain links to the rest of this tool's group, so every tool is reachable from its neighbours and not only from three picks.
@@ -86,7 +91,7 @@ export function ToolPage() {
 
   return (
     <>
-      <Seo path={`/tools/${tool.slug}`} />
+      <Seo path={`/tools/${tool.slug}`} refresh={hasLongForm ? Boolean(body) : undefined} />
       <div className="shell page">
         <nav className="breadcrumb" aria-label="Breadcrumb">
           <Link to="/">Home</Link>
@@ -155,21 +160,39 @@ export function ToolPage() {
           </aside>
         </div>
 
+        {hasLongForm && articleStatus === "loading" && (
+          <section className="tool-content-loading" role="status" aria-live="polite" aria-busy="true">
+            <span className="loading-mark" aria-hidden="true" />
+            <h2>Loading the detailed guide…</h2>
+            <p>The tool above is ready to use. Extra settings advice and troubleshooting will appear here.</p>
+          </section>
+        )}
+
+        {hasLongForm && articleStatus === "error" && (
+          <section className="tool-content-loading" role="status" aria-live="polite">
+            <h2>The detailed guide could not be loaded.</h2>
+            <p>The tool and common questions still work. Reload the page to try loading the extra guide again.</p>
+          </section>
+        )}
+
+        {body && (
+          <section className="tool-content" aria-labelledby="tool-guide-title">
+            <header className="tool-content-head">
+              <span className="eyebrow eyebrow-sky">Practical guide</span>
+              <h2 id="tool-guide-title">{body.title}</h2>
+              <p>{body.intro}</p>
+            </header>
+            {body.sections.map((section) => (
+              <ContentSection key={section.heading} section={section} />
+            ))}
+          </section>
+        )}
+
         <FormatCompat slug={tool.slug} toolName={tool.name} />
 
         {!isAdFreePath(`/tools/${tool.slug}`) && <AdSlot slot={import.meta.env.VITE_ADSENSE_SLOT_ARTICLE} className="ad-inline" />}
 
-        <section className="faq-section">
-          <h2>{tool.name}: common questions</h2>
-          <div className="faq-list">
-            {tool.faqs.map((faq) => (
-              <details key={faq.question} className="faq">
-                <summary>{faq.question}</summary>
-                <p>{faq.answer}</p>
-              </details>
-            ))}
-          </div>
-        </section>
+        <ContentFaqs faqs={faqs} heading={`${tool.name}: common questions`} />
 
         {toolGuides.length > 0 && (
           <section className="related-section">

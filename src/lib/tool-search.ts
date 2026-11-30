@@ -1,3 +1,4 @@
+import { getImageConversionPreset } from "./image-conversions";
 import type { ToolDef } from "./tools";
 
 /**
@@ -89,7 +90,7 @@ const SAME_WORD: Record<string, string> = {
 };
 
 function canonical(word: string): string {
-  return word in SAME_WORD ? SAME_WORD[word] : word;
+  return Object.hasOwn(SAME_WORD, word) ? SAME_WORD[word] : word;
 }
 
 /** Promises every tool makes. People add them to a search, and they say nothing about which tool is wanted. */
@@ -144,9 +145,9 @@ const PHRASES: Array<[RegExp, string]> = [
 ];
 
 /**
- * The tools for a search, best first. A phrase that names one job ("remove sound") or a conversion whose page exists
- * ("jpeg to png" when there is a jpg-to-png page) gives that one tool; anything else gives every tool whose text has every
- * word, with tools whose name or address has the words ahead of tools that only mention them in passing.
+ * The tools for a search, best first. A phrase that names one job ("remove sound") or an image conversion ("jpeg to
+ * png") gives that one tool; anything else gives every tool whose text has every word, with tools whose name or address
+ * has the words ahead of tools that only mention them in passing.
  */
 export function searchTools(tools: readonly ToolDef[], query: string): ToolDef[] {
   const lower = query.toLowerCase().trim();
@@ -156,8 +157,16 @@ export function searchTools(tools: readonly ToolDef[], query: string): ToolDef[]
     if (hit) return [hit];
   }
   // Every "x to y" in the search counts: in "how to turn heic to jpg" the conversion is the second one.
-  for (const conversion of lower.matchAll(/\b([a-z0-9]+)\s*(?:to|2|->|into)\s*([a-z0-9]+)\b/g)) {
-    const exact = tools.find((tool) => tool.slug === `${canonical(conversion[1])}-to-${canonical(conversion[2])}`);
+  for (const conversion of lower.matchAll(/\b([a-z0-9]+)\s*(?:(?:to|2|->)\s*|into\s+)(?:(?:a|an|the)\s+)?([a-z0-9]+)\b/g)) {
+    const from = canonical(conversion[1]);
+    const to = canonical(conversion[2]);
+    const preset = getImageConversionPreset(conversion[1], conversion[2]);
+    // Image conversions share one hub. HEIC keeps its dedicated page; video conversions keep their own pages.
+    if (preset && preset.source !== "heic") {
+      const hub = tools.find((tool) => tool.slug === "convert-image");
+      if (hub) return [hub];
+    }
+    const exact = tools.find((tool) => tool.slug === `${from}-to-${to}`);
     if (exact) return [exact];
   }
   const words = searchWords(query);

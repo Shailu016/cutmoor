@@ -1182,6 +1182,22 @@ code {
 }
 
 /* ---------- Workbench ---------- */
+.popular-conversions {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-3);
+}
+
+.popular-conversions .popular-list {
+  gap: var(--space-2);
+  margin: 0;
+}
+
+.popular-conversions .popular-list a {
+  padding: 8px 12px;
+  font-size: 12px;
+}
+
 .tool-workbench {
   display: grid;
   grid-template-columns: minmax(0, 1.45fr) minmax(320px, 0.8fr);
@@ -2057,6 +2073,63 @@ code {
 .related-section h2 {
   font-size: clamp(22px, 2.4vw, 30px);
   margin-bottom: var(--space-5);
+}
+
+/* ---------- Long-form tool help ---------- */
+.tool-content {
+  max-width: 880px;
+  margin: var(--space-11) auto 0;
+}
+
+.tool-content-head {
+  padding-bottom: var(--space-6);
+  border-bottom: 1px solid var(--line);
+  margin-bottom: var(--space-7);
+}
+
+.tool-content-head h2 {
+  margin: var(--space-4) 0;
+  letter-spacing: -0.035em;
+}
+
+.tool-content-head p {
+  max-width: 760px;
+  color: var(--muted);
+  font-size: var(--text-md);
+  line-height: 1.7;
+}
+
+.tool-content-loading {
+  display: grid;
+  justify-items: center;
+  gap: var(--space-3);
+  max-width: 880px;
+  min-height: 280px;
+  margin: var(--space-11) auto 0;
+  padding: var(--space-9) var(--space-5);
+  border: 1px solid var(--line);
+  border-radius: var(--radius-lg);
+  background: var(--card);
+  text-align: center;
+  align-content: center;
+}
+
+.tool-content-loading h2 {
+  font-size: 20px;
+}
+
+.tool-content-loading p {
+  max-width: 520px;
+  color: var(--muted);
+}
+
+.loading-mark {
+  width: 28px;
+  height: 28px;
+  border: 2px solid var(--line);
+  border-top-color: var(--accent);
+  border-radius: 50%;
+  animation: spin 1s linear infinite;
 }
 
 /* ---------- Article / guides ---------- */

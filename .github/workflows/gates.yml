@@ -56,6 +56,9 @@ jobs:
       - name: Performance budget
         run: npm run budget
 
+      - name: Static SEO and redirect checks
+        run: npm run verify:seo
+
       - name: Install browser tooling
         run: npm install --no-save puppeteer-core@23.11.1 axe-core@4.10.2
 
@@ -64,6 +67,9 @@ jobs:
           npx vite preview --port 4173 --strictPort > preview.log 2>&1 &
           for i in $(seq 1 30); do curl -sf http://localhost:4173/ > /dev/null && exit 0; sleep 1; done
           cat preview.log; exit 1
+
+      - name: Legacy redirects (GET and HEAD)
+        run: npm run verify:redirects -- http://localhost:4173
 
       - name: Accessibility (axe, WCAG 2.2 AA)
         run: node scripts/verify/a11y.mjs http://localhost:4173
@@ -91,6 +97,9 @@ jobs:
       - name: Tool pages layout stability (phone)
         run: node scripts/verify/tool-layout.mjs http://localhost:4173 mobile
 
+      - name: Image conversion presets and real outputs
+        run: node scripts/verify/more-image-tools.mjs http://localhost:4173 --only=convert-image,webp-to-jpg,png-to-jpg,jpg-to-png,svg-to-png,avif-to-jpg
+
       - name: Auto captions privacy (network policy, headers, offline reload)
         # Runs the real model downloader in Chrome against a pretend model host and fails on any
         # request outside the policy, any ad script on the page, or any request while offline.
@@ -109,3 +118,25 @@ jobs:
           path: dist
           include-hidden-files: true
           retention-days: 3
+
+  native-eval:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    strategy:
+      matrix:
+        node: ["24", "26"]
+    permissions:
+      contents: read
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-node@v7
+        with:
+          node-version: ${{ matrix.node }}
+          cache: npm
+      - name: Install
+        run: npm ci --ignore-scripts
+      - name: Native TypeScript eval CLIs
+        run: |
+          node scripts/eval/run.mjs --clips scripts/eval/example/clips.json --hypothesis scripts/eval/example/hypothesis.json --thresholds scripts/eval/example/thresholds.json --out "$RUNNER_TEMP/eval.json"
+          node scripts/eval/gold-score.mjs --gold scripts/eval/gold/example-gold.json --hypotheses scripts/eval/gold/example-hypotheses.json --out "$RUNNER_TEMP/gold.json" --md "$RUNNER_TEMP/gold.md"
+          node scripts/eval/score2.mjs --gold scripts/eval/gold/example-gold.json --hypotheses scripts/eval/gold/example-hypotheses.json --duration example-silence=10000 --out "$RUNNER_TEMP/score2.json" --md "$RUNNER_TEMP/score2.md"

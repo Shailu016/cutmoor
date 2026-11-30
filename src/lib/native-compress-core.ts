@@ -15,6 +15,8 @@ export interface CompressJob {
   audioChannels: number;
   durationSeconds: number;
   expectedBytes: number;
+  /** Unique OPFS name allocated on the main thread before the worker starts, so cancellation can remove it. */
+  outputName: string;
 }
 
 export interface CompressEvents {
@@ -33,6 +35,7 @@ interface OutputSink {
   stream: WritableStream<StreamTargetChunk>;
   storageName: string | null;
   finish: () => Promise<Blob>;
+  discard: () => Promise<void>;
 }
 
 const MP4 = "video/mp4";
@@ -51,9 +54,36 @@ const FULL_FRAME_RATE_FROM_KBPS = 1500;
 const AUDIO_SHARE = 0.08;
 const COPY_AUDIO_MARGIN = 1.1;
 
-type PrivateFolder = FileSystemDirectoryHandle & { keys: () => AsyncIterable<string> };
+/** Keep native output at the source rate up to 60 fps, capping long or low-bitrate jobs at 30 fps. */
+export function selectOutputFrameRate(sourceFrameRate: number, durationSeconds: number, videoKbps: number): number {
+  const limitRate = durationSeconds >= LONG_VIDEO_SECONDS || videoKbps < FULL_FRAME_RATE_FROM_KBPS;
+  return Math.min(sourceFrameRate, limitRate ? 30 : 60);
+}
+
+function randomUuid(): string {
+  try {
+    if (typeof globalThis.crypto?.randomUUID === "function") return globalThis.crypto.randomUUID();
+  } catch {
+    // Some implementations expose the method but reject its use; getRandomValues below is equally strong.
+  }
+  const bytes = globalThis.crypto.getRandomValues(new Uint8Array(16));
+  bytes[6] = (bytes[6] & 0x0f) | 0x40;
+  bytes[8] = (bytes[8] & 0x3f) | 0x80;
+  const hex = Array.from(bytes, (byte) => byte.toString(16).padStart(2, "0")).join("");
+  return `${hex.slice(0, 8)}-${hex.slice(8, 12)}-${hex.slice(12, 16)}-${hex.slice(16, 20)}-${hex.slice(20)}`;
+}
+
+/** OPFS is shared by every tab in the origin, so each job must own an unguessable, unique result name. */
+export function createOutputFileName(): string {
+  return `${OUTPUT_FILE_PREFIX}${randomUuid()}.mp4`;
+}
+
+function hasOpfs(): boolean {
+  return typeof navigator !== "undefined" && typeof navigator.storage?.getDirectory === "function";
+}
 
 async function checkFreeSpace(neededBytes: number): Promise<void> {
+  if (typeof navigator.storage?.estimate !== "function") return;
   const { quota, usage } = await navigator.storage.estimate().catch(() => ({ quota: undefined, usage: undefined }));
   if (quota === undefined || usage === undefined) return;
   if (quota - usage < neededBytes * 1.1) {
@@ -61,25 +91,33 @@ async function checkFreeSpace(neededBytes: number): Promise<void> {
   }
 }
 
-/** A closed or crashed tab cannot clean up after itself, so each job clears what earlier ones left behind. */
-async function removeLeftovers(folder: PrivateFolder): Promise<void> {
-  for await (const name of folder.keys()) {
-    if (name.startsWith(OUTPUT_FILE_PREFIX)) await folder.removeEntry(name).catch(() => undefined);
-  }
+/**
+ * Only ever remove the exact file created by this job, never another tab's matching prefix. A killed worker cannot
+ * perform stale-file cleanup, and enumerating shared OPFS could delete another tab's active result, so abandoned
+ * uniquely named files are left alone rather than risking a global prefix sweep.
+ */
+async function removeOwnOutput(folder: FileSystemDirectoryHandle, name: string): Promise<void> {
+  if (!name.startsWith(OUTPUT_FILE_PREFIX)) return;
+  await folder.removeEntry(name).catch(() => undefined);
 }
 
-async function diskSink(expectedBytes: number, onBytes: (bytes: number) => void, events: CompressEvents): Promise<OutputSink | null> {
-  const folder = (await navigator.storage.getDirectory().catch(() => null)) as PrivateFolder | null;
+async function diskSink(outputName: string, expectedBytes: number, onBytes: (bytes: number) => void, events: CompressEvents): Promise<OutputSink | null> {
+  if (!hasOpfs()) return null;
+  // Announce the already-allocated name before the first await, including while createWritable is deferred.
+  events.storageFile(outputName);
+  const folder = await navigator.storage.getDirectory().catch(() => null);
   if (!folder) return null;
   await checkFreeSpace(expectedBytes);
-  const name = `${OUTPUT_FILE_PREFIX}${Date.now()}.mp4`;
+  const name = outputName;
   const handle = await folder.getFileHandle(name, { create: true });
   if (typeof handle.createWritable !== "function") {
-    await folder.removeEntry(name).catch(() => undefined);
+    await removeOwnOutput(folder, name);
     return null;
   }
-  events.storageFile(name);
-  const writable = await handle.createWritable();
+  const writable = await handle.createWritable().catch(async (error: unknown) => {
+    await removeOwnOutput(folder, name);
+    throw error;
+  });
   let closed = false;
   let written = 0;
   const close = async () => {
@@ -100,7 +138,17 @@ async function diskSink(expectedBytes: number, onBytes: (bytes: number) => void,
     finish: async () => {
       await close();
       const file = await handle.getFile();
-      return file.slice(0, file.size, MP4);
+      // The slice is an immutable snapshot and is the only retained result; the temporary OPFS copy can go now.
+      const blob = file.slice(0, file.size, MP4);
+      await removeOwnOutput(folder, name);
+      return blob;
+    },
+    discard: async () => {
+      if (!closed) {
+        closed = true;
+        await writable.abort().catch(() => undefined);
+      }
+      await removeOwnOutput(folder, name);
     },
   };
 }
@@ -116,6 +164,7 @@ function memorySink(onBytes: (bytes: number) => void): OutputSink {
       },
     }),
     finish: async () => pieces.toBlob(MP4),
+    discard: async () => undefined,
   };
 }
 
@@ -202,10 +251,11 @@ async function encodeVideo(job: CompressJob, audioBlob: Blob | null, sink: Outpu
     const audioTrack: InputAudioTrack | null = audioInput ? await audioInput.getPrimaryAudioTrack() : null;
     if (audioInput && !audioTrack) throw new Error(NO_AUDIO_ROUTE_MESSAGE);
 
-    const [displayWidth, displayHeight, rotation, stats, videoStart, audioStart] = await Promise.all([
+    const [displayWidth, displayHeight, rotation, flip, stats, videoStart, audioStart] = await Promise.all([
       video.getDisplayWidth(),
       video.getDisplayHeight(),
       video.getRotation(),
+      video.getFlip(),
       video.computePacketStats(120),
       video.getFirstTimestamp(),
       audioTrack ? audioTrack.getFirstTimestamp() : Promise.resolve(Number.POSITIVE_INFINITY),
@@ -214,13 +264,12 @@ async function encodeVideo(job: CompressJob, audioBlob: Blob | null, sink: Outpu
     const outputWidth = even((displayWidth * outputHeight) / displayHeight);
     const sideways = rotation === 90 || rotation === 270;
     const sourceRate = stats.averagePacketRate > 0 ? stats.averagePacketRate : 30;
-    const limitRate = job.durationSeconds >= LONG_VIDEO_SECONDS || job.videoKbps < FULL_FRAME_RATE_FROM_KBPS;
-    const frameRate = Math.min(sourceRate, limitRate ? 30 : 60);
+    const frameRate = selectOutputFrameRate(sourceRate, job.durationSeconds, job.videoKbps);
     const frameGap = frameRate < sourceRate - 0.5 ? 1 / frameRate : 0;
     const config = await pickH264Config(sideways ? outputHeight : outputWidth, sideways ? outputWidth : outputHeight, job.videoKbps, frameRate);
 
     const videoSource = new EncodedVideoPacketSource("avc");
-    output.addVideoTrack(videoSource, { rotation, frameRate });
+    output.addVideoTrack(videoSource, { rotation, flip, frameRate });
     const audioSource = audioTrack ? new EncodedAudioPacketSource("aac") : null;
     if (audioSource) output.addAudioTrack(audioSource);
     await output.start();
@@ -317,9 +366,6 @@ export async function runCompression(job: CompressJob, events: CompressEvents): 
     events.outputBytes(bytes);
   };
 
-  const folder = (await navigator.storage.getDirectory().catch(() => null)) as PrivateFolder | null;
-  if (folder) await removeLeftovers(folder).catch(() => undefined);
-
   let audioBlob = job.convertedAudio;
   let firstProgress = job.audio === "ffmpeg" ? 0.1 : 0;
   // The sound is copied from the source file as it is.
@@ -334,10 +380,15 @@ export async function runCompression(job: CompressJob, events: CompressEvents): 
     }
   }
 
-  const sink = (job.expectedBytes >= USE_DISK_FROM_BYTES ? await diskSink(job.expectedBytes, reportBytes, events) : null) ?? memorySink(reportBytes);
-  events.status("Compressing…");
-  await encodeVideo(job, job.audio === "none" ? null : audioBlob, sink, firstProgress, events);
-  const blob = await sink.finish();
-  events.outputBytes(blob.size);
-  return { blob, storageName: sink.storageName };
+  const sink = (job.expectedBytes >= USE_DISK_FROM_BYTES ? await diskSink(job.outputName, job.expectedBytes, reportBytes, events) : null) ?? memorySink(reportBytes);
+  try {
+    events.status("Compressing…");
+    await encodeVideo(job, job.audio === "none" ? null : audioBlob, sink, firstProgress, events);
+    const blob = await sink.finish();
+    events.outputBytes(blob.size);
+    return { blob, storageName: sink.storageName };
+  } catch (error) {
+    await sink.discard();
+    throw error;
+  }
 }

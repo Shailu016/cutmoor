@@ -47,7 +47,7 @@ Cutmoor at `https://models.cutmoor.com`, downloaded once after the visitor
 agrees, checked against SHA-256 fingerprints bundled with the site, and kept in
 the browser.
 
-- **Draft:** `Oriserve/Whisper-Hindi2Hinglish-Swift`, a fine-tune of OpenAI
+- **Standard:** `Oriserve/Whisper-Hindi2Hinglish-Swift`, a fine-tune of OpenAI
   Whisper base. About 160 MB. Converted to ONNX by the Hugging Face user
   `di12355`.
   - Model page: https://huggingface.co/Oriserve/Whisper-Hindi2Hinglish-Swift

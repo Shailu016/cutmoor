@@ -18,6 +18,11 @@ export function primeGuideBodies(bodies: Record<string, GuideBody>): void {
   for (const [slug, body] of Object.entries(bodies)) cache.set(slug, body);
 }
 
+/** Whether this route has a separate article chunk. */
+export function hasGuideBody(slug: string): boolean {
+  return Boolean(loaders[keyFor(slug)]);
+}
+
 /** The body if it is already loaded. Never starts a download. */
 export function getGuideBody(slug: string): GuideBody | undefined {
   return cache.get(slug);
