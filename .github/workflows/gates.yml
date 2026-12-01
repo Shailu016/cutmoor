@@ -112,7 +112,7 @@ jobs:
           node scripts/verify/captions-settings-a11y.mjs http://localhost:4173 "$PWD/silent.wav"
 
       - name: Keep the audited build
-        uses: actions/upload-artifact@v4
+        uses: actions/upload-artifact@v7
         with:
           name: dist
           path: dist
