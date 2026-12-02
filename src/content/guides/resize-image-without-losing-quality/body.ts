@@ -12,6 +12,32 @@ export const body: GuideBody = {
         "Always resize from the original file, not from a copy that was already shrunk or sent through a messaging app.",
     },
     {
+      heading: "Resize or compress: which one do you need?",
+      paragraphs: [
+        "People often use the two words for the same thing, but they solve different problems. Resizing changes the pixel dimensions, for example from 4000 × 3000 to 1200 × 900. Compressing keeps the dimensions and lowers the file size by storing the pixels more tightly.",
+        "To shrink or reduce an image, start by resizing to the size you will actually show it at. That alone usually removes most of the weight. Only if the file is still too large, compress it as a second step.",
+      ],
+      table: {
+        headers: ["You want", "Do this", "Tool"],
+        rows: [
+          ["A smaller picture that fits a frame or a platform", "Resize", "Resize image"],
+          ["The same picture in fewer megabytes", "Compress", "Compress image"],
+          ["A cut-down version of a part of the picture", "Crop", "Crop image"],
+        ],
+      },
+    },
+    {
+      heading: "Why a resized image looks blurry or pixelated",
+      paragraphs: [
+        "Blurry or blocky results nearly always have one of three causes.",
+      ],
+      bullets: [
+        "The image was enlarged. Going from a small size to a big one makes the software invent pixels, which looks soft. Use a larger original.",
+        "It was resized, saved as a JPG, then resized again. Every JPG save loses a little detail. Go from the original to the final size in one step.",
+        "The quality setting was too low. Blocky patches around edges are JPG compression, not resizing. Raise the quality to 80 or higher.",
+      ],
+    },
+    {
       heading: "Changing the shape: crop or pad",
       paragraphs: [
         "Most quality problems come from changing an image's shape, not its size. Squeezing a landscape photo into a square frame without care either stretches faces or cuts off the subject. Cutmoor never stretches. You choose one of two honest options.",
@@ -63,6 +89,11 @@ export const body: GuideBody = {
     },
   ],
   faqs: [
+    {
+      question: "How do I make an image smaller without losing quality?",
+      answer:
+        "Resize it down from the original to the size you need, export as JPG at a quality around 80 to 85 (or PNG for screenshots and logos), and only then compress if the file is still too big. Making an image smaller is safe; making it bigger is what loses quality.",
+    },
     {
       question: "Does resizing reduce file size?",
       answer:
