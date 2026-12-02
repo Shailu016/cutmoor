@@ -127,6 +127,10 @@ export const VIDEO_EDIT_TOOLS: ToolDef[] = [
     ],
     faqs: [
       {
+        question: "Which video formats can I reverse?",
+        answer: "MP4, MOV, WebM, MKV, and AVI files. The reversed video is saved as an MP4. It runs in your browser, so the clip is not uploaded and the result has no watermark.",
+      },
+      {
         question: "Why is there a length limit?",
         answer:
           "To play frames backwards the encoder must hold all of them in memory first. A minute of full HD video can need several gigabytes, more than a browser tab can use. Trim the clip or lower its resolution if the tool refuses.",

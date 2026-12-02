@@ -3,7 +3,7 @@ import type { GuideBody } from "../../types";
 export const body: GuideBody = {
   sections: [
     {
-      heading: "The short version",
+      heading: "SRT vs VTT: the short version",
       paragraphs: [
         "SRT is the oldest subtitle format still in daily use. It is plain text: a cue number, a start and end time, the caption, then a blank line. WebVTT is the web standard. It keeps the same basic shape, adds a required header, and supports positioning, styling, and regions.",
         "If the captions are going into an HTML5 video element, use VTT. If they are going to YouTube, a desktop editor, or a legacy player, SRT is usually accepted. Many tools read both, but they do not read them the same way.",
@@ -87,6 +87,11 @@ export const body: GuideBody = {
     },
   ],
   faqs: [
+    {
+      question: "What is the difference between SRT and VTT?",
+      answer:
+        "Both are plain-text subtitle files. VTT starts with a WEBVTT header, writes timestamps with a period instead of a comma, and can carry position and style settings. SRT has no header and no positioning. VTT is the web standard; SRT is the older, more widely accepted format.",
+    },
     {
       question: "Can I rename an SRT file to VTT?",
       answer:
