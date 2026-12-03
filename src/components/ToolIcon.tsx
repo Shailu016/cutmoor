@@ -1,15 +1,20 @@
 import {
+  Activity,
   AudioLines,
+  AudioWaveform,
   Blend,
   Captions,
   Crop,
   EyeOff,
   FastForward,
+  FileAudio,
   Film,
   FlipHorizontal2,
   Gauge,
   Image,
   Images,
+  KeyboardMusic,
+  ListMusic,
   Merge,
   Minimize2,
   Music,
@@ -19,9 +24,10 @@ import {
   RotateCw,
   Scaling,
   Scissors,
-
   Smartphone,
   Stamp,
+  TimerReset,
+  Volume2,
   VolumeX,
 } from "lucide-react";
 import type { ToolDef } from "../lib/tools";
@@ -53,8 +59,16 @@ const ICONS = {
   privacy: EyeOff,
   blur: Blend,
   "image-watermark": Stamp,
+  "audio-cut": AudioWaveform,
+  "audio-convert": FileAudio,
+  "audio-compress": Minimize2,
+  volume: Volume2,
+  "audio-speed": TimerReset,
+  pitch: KeyboardMusic,
+  "audio-reverse": Rewind,
+  "audio-join": ListMusic,
+  silence: Activity,
 };
-
 
 export function ToolIcon({ icon, size = 20 }: { icon: ToolDef["icon"]; size?: number }) {
   const Icon = ICONS[icon];

@@ -22,6 +22,15 @@ const loaders: Record<string, () => Promise<{ default: ComponentType }>> = {
   "remove-photo-metadata": () => import("./RemoveMetadataTool").then((m) => ({ default: m.RemoveMetadataTool })),
   "blur-image": () => import("./BlurImageTool").then((m) => ({ default: m.BlurImageTool })),
   "watermark-image": () => import("./WatermarkImageTool").then((m) => ({ default: m.WatermarkImageTool })),
+  "audio-cutter": () => import("../audio/AudioTools").then((m) => ({ default: m.AudioCutterTool })),
+  "audio-converter": () => import("../audio/AudioTools").then((m) => ({ default: m.AudioConverterTool })),
+  "compress-audio": () => import("../audio/AudioTools").then((m) => ({ default: m.CompressAudioTool })),
+  "change-volume": () => import("../audio/AudioTools").then((m) => ({ default: m.VolumeTool })),
+  "audio-speed": () => import("../audio/AudioTools").then((m) => ({ default: m.AudioSpeedTool })),
+  "change-pitch": () => import("../audio/AudioTools").then((m) => ({ default: m.PitchTool })),
+  "reverse-audio": () => import("../audio/AudioTools").then((m) => ({ default: m.ReverseAudioTool })),
+  "join-audio": () => import("../audio/AudioTools").then((m) => ({ default: m.JoinAudioTool })),
+  "remove-silence": () => import("../audio/AudioTools").then((m) => ({ default: m.RemoveSilenceTool })),
 };
 
 const components = new Map<string, ComponentType>();

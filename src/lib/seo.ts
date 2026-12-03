@@ -305,7 +305,7 @@ export function jsonLdForPath(pathname: string): Record<string, unknown> {
         description: tool.description,
         alternateName: tool.name,
         applicationCategory: "MultimediaApplication",
-        applicationSubCategory: tool.kind === "video" ? "Video editing tool" : "Image editing tool",
+        applicationSubCategory: tool.kind === "video" ? "Video editing tool" : tool.kind === "audio" ? "Audio editing tool" : "Image editing tool",
         operatingSystem: "Any modern browser",
         browserRequirements: "Requires JavaScript, WebCodecs for native routes, and WebAssembly for FFmpeg fallback routes.",
         isAccessibleForFree: true,

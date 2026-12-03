@@ -5,7 +5,7 @@ import { AdSlot } from "../components/AdSlot";
 import { Seo } from "../components/Seo";
 import { ToolIcon } from "../components/ToolIcon";
 import { imageConversionSearchHref } from "../lib/image-conversions";
-import { IMAGE_TOOLS, TOOL_CATEGORIES, TOOLS, toolsInCategory, VIDEO_TOOLS } from "../lib/tools";
+import { AUDIO_TOOLS, IMAGE_TOOLS, kindLabel, TOOL_CATEGORIES, TOOLS, toolsInCategory, VIDEO_TOOLS, type ToolKind } from "../lib/tools";
 import { searchTools } from "../lib/tool-search";
 
 const CHOICES = [
@@ -14,6 +14,9 @@ const CHOICES = [
   { need: "The good part starts 20 seconds in", tool: "trim", answer: "Cut the start and end." },
   { need: "The platform will not accept the video format", tool: "convert", answer: "Export MP4, WebM, or GIF." },
   { need: "You only want the sound", tool: "audio", answer: "Extract MP3, M4A, or WAV." },
+  { need: "You want one part of a song as a ringtone", tool: "audio-cutter", answer: "Cut it on a waveform, with a fade." },
+  { need: "A recording is too quiet", tool: "change-volume", answer: "Boost it safely, or normalize it." },
+  { need: "A lecture or podcast has long pauses", tool: "remove-silence", answer: "Shorten the silences automatically." },
   { need: "You need a cover image", tool: "frame", answer: "Save a still at any timestamp." },
   { need: "The captions are in the wrong format", tool: "captions", answer: "Convert SRT to VTT or back." },
   { need: "A photo is too large to upload", tool: "compress-image", answer: "Hit a target size like 200 KB." },
@@ -28,7 +31,7 @@ const CHOICES = [
   { need: "You want your name on your work", tool: "watermark-image", answer: "Stamp text or a logo." },
 ];
 
-type Filter = "all" | "video" | "image";
+type Filter = "all" | ToolKind;
 
 export function ToolsIndexPage() {
   const [filter, setFilter] = useState<Filter>("all");
@@ -42,6 +45,7 @@ export function ToolsIndexPage() {
     if (query) setQuery(query.slice(0, 80));
     if (fromUrl.get("media") === "image") setFilter("image");
     if (fromUrl.get("media") === "video") setFilter("video");
+    if (fromUrl.get("media") === "audio") setFilter("audio");
   }, []);
 
   const searching = query.trim().length > 0;
@@ -69,14 +73,14 @@ export function ToolsIndexPage() {
           <span className="eyebrow eyebrow-lime">The toolkit</span>
           <h1>{TOOLS.length} small tools. One stubborn rule: no upload.</h1>
           <p>
-            {VIDEO_TOOLS.length} video tools and {IMAGE_TOOLS.length} image tools, each doing one job on your device.
+            {VIDEO_TOOLS.length} video tools, {AUDIO_TOOLS.length} audio tools and {IMAGE_TOOLS.length} image tools, each doing one job on your device.
             Choose by the problem you have, not by the format list.
           </p>
         </header>
 
         <div className="toolbar">
           <div className="segmented" role="group" aria-label="Filter tools">
-            {(["all", "video", "image"] as const).map((value) => (
+            {(["all", "video", "audio", "image"] as const).map((value) => (
               <button
                 key={value}
                 type="button"
@@ -84,7 +88,7 @@ export function ToolsIndexPage() {
                 aria-pressed={filter === value}
                 onClick={() => setFilter(value)}
               >
-                {value === "all" ? "All" : value === "video" ? "Video" : "Images"}
+                {value === "all" ? "All" : kindLabel(value)}
               </button>
             ))}
           </div>
@@ -104,11 +108,11 @@ export function ToolsIndexPage() {
           <p className="empty-state">No tools match “{query}”. Try a broader search.</p>
         ) : (
           groups.map((group, index) => (
-            <div className="tool-group" key={group.category.id} id={group.category.id === "image-size" ? "image-tools" : undefined}>
+            <div className="tool-group" key={group.category.id} id={group.category.id === "image-size" ? "image-tools" : group.category.id === "audio-edit" ? "audio-tools" : undefined}>
               <div className="tool-group-head">
                 <h2>{group.category.title}</h2>
                 <span className="tool-group-count">
-                  {group.category.kind === "results" ? "Best match first" : group.category.kind === "video" ? "Video" : "Images"} · {group.tools.length} {group.tools.length === 1 ? "tool" : "tools"}
+                  {group.category.kind === "results" ? "Best match first" : kindLabel(group.category.kind)} · {group.tools.length} {group.tools.length === 1 ? "tool" : "tools"}
                 </span>
               </div>
               <div className="tool-grid tool-grid-wide">

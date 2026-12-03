@@ -13,7 +13,7 @@ import {
   robotsDirective,
   type PageMeta,
 } from "./lib/seo";
-import { TOOL_CATEGORIES, TOOLS, toolsInCategory } from "./lib/tools";
+import { kindLabel, TOOL_CATEGORIES, TOOLS, toolsInCategory } from "./lib/tools";
 import { primeGuideBodies } from "./content/guide-content";
 import { getToolBody, primeToolBodies, toolFaqs } from "./content/tool-content";
 import { GUIDES } from "./content/guides";
@@ -35,7 +35,7 @@ export const SITE_INFO = { name: SITE.name, tagline: SITE.tagline, description: 
 export const LLM_TOOLS = TOOLS.map((t) => ({ slug: t.slug, name: t.name, description: t.description }));
 /** The tools grouped by job, with the facts an assistant needs to answer "how do I ...". */
 export const LLM_CATEGORIES = TOOL_CATEGORIES.map((category) => ({
-  title: `${category.kind === "video" ? "Video" : "Images"}: ${category.title}`,
+  title: `${kindLabel(category.kind)}: ${category.title}`,
   tools: toolsInCategory(category).map((t) => {
     const body = getToolBody(t.slug);
     return {

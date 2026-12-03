@@ -6,7 +6,7 @@ import { canServeAds } from "../lib/ad-free";
 import { takeTransitionFlag } from "../lib/motion";
 import { AdSlot } from "./AdSlot";
 import { ToolIcon } from "./ToolIcon";
-import { TOOL_CATEGORIES, toolsInCategory, VIDEO_TOOLS } from "../lib/tools";
+import { kindLabel, TOOL_CATEGORIES, toolsInCategory, VIDEO_TOOLS } from "../lib/tools";
 
 const FOOTER = [
   {
@@ -226,7 +226,7 @@ export function SiteLayout() {
                   {TOOL_CATEGORIES.map((category, index) => (
                     <div key={category.id} data-tone={index}>
                       <div className="nav-dropdown-title">
-                        {category.kind === "video" ? "Video" : "Images"} · {category.label}
+                        {kindLabel(category.kind)} · {category.label}
                       </div>
                       {toolsInCategory(category).map((tool) => (
                         <ToolLink key={tool.slug} tool={tool} />
@@ -276,7 +276,7 @@ export function SiteLayout() {
             {TOOL_CATEGORIES.map((category) => (
               <div className="mobile-nav-group" key={category.id}>
                 <div className="mobile-nav-title">
-                  {category.kind === "video" ? "Video" : "Images"} · {category.label}
+                  {kindLabel(category.kind)} · {category.label}
                 </div>
                 {toolsInCategory(category).map((tool) => (
                   <NavLink key={tool.slug} to={`/tools/${tool.slug}`} className="mobile-link">

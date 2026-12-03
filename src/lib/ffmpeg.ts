@@ -538,6 +538,30 @@ export interface RunJobOptions {
 }
 
 /**
+ * Asks the encoder what a file contains (length, streams) without converting it. For files the browser itself
+ * cannot read, such as WMA or AIFF in Chrome.
+ */
+export async function probeMedia(file: File, signal?: AbortSignal): Promise<MediaInfo> {
+  return withFFmpegLease(signal, {}, async (lease, scope) => {
+    const ffmpeg = await load(lease.signal, scope);
+    let release = async () => undefined as void;
+    const lines: string[] = [];
+    const stop = onFFmpegLog((message) => lines.push(message));
+    try {
+      const mounted = await mountInputs(ffmpeg, [file], [inputFileName("probe", file.name)], lease.signal);
+      release = mounted.release;
+      // With no output FFmpeg exits non-zero after printing what it found; that is the normal result here.
+      await abortable(ffmpeg.exec(["-hide_banner", "-i", mounted.paths[0]]), lease.signal);
+      return parseMediaInfo(lines);
+    } finally {
+      stop();
+      await release();
+      if (!lease.signal.aborted) countJobAndRecycle(ffmpeg);
+    }
+  });
+}
+
+/**
  * Like runFFmpeg, for tools with more than one input. All files are written to the encoder's in-memory
  * folder, optionally probed, then the command is built from the real stream information and run.
  */

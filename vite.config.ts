@@ -111,7 +111,7 @@ function dropOnnxRuntimeWasm(): Plugin {
 const CAPTIONS_CODE = /[\/](src[\/](lib[\/]captioning|components[\/]captions|tools[\/]AutoCaptionsTool|hooks[\/]useCaptionJob)|node_modules[\/](onnxruntime-web|mediabunny))[\/]?/;
 
 /** The editing tools added after the first set (src/tools/more and the pieces only they use). Named `tools-*` so the size budget can treat them as lazy. */
-const MORE_TOOLS_CODE = /[\/]src[\/](tools[\/]more|components[\/](Controls|MultiFileList|MarkSettings|PictureStage)|lib[\/](video-edit-args|media-info|watermark|crop|exif|redact|picture-edit))/;
+const MORE_TOOLS_CODE = /[\/]src[\/](tools[\/](more|audio)|components[\/](Controls|MultiFileList|MarkSettings|PictureStage|audio)|lib[\/](video-edit-args|media-info|watermark|crop|exif|redact|picture-edit|audio-args|waveform))/;
 
 export default defineConfig(async ({ command, mode }) => {
   const env = { ...loadEnv(mode, process.cwd(), ""), ...process.env };
@@ -149,6 +149,9 @@ export default defineConfig(async ({ command, mode }) => {
           // Guide articles are loaded one at a time, so each stays its own chunk. Only the small
           // index and the site pages share the "content" chunk.
           if (id.includes("/src/content/") && !id.endsWith("/body.ts")) return "content";
+          // The tool catalogue (names, page text, format tables) is data every page needs but that changes apart from
+          // the app code, so it is its own cached chunk.
+          if (/[\/]src[\/]lib[\/](tools|tools-[a-z-]+|formats|formats-[a-z-]+)\.ts$/.test(id)) return "catalog";
           return undefined;
         },
       },

@@ -1195,13 +1195,15 @@ main#main {
   display: grid;
   place-content: center;
   justify-items: center;
+  /* A fixed column: with content-sized columns the player's percentage width collapses to a dot. */
+  grid-template-columns: min(82%, 340px);
   gap: 12px;
   background: radial-gradient(closest-side, rgba(45, 75, 240, 0.28), transparent 80%), #05070c;
   color: #9aabff;
 }
 
 .demo-audio audio {
-  width: min(82%, 340px);
+  width: 100%;
 }
 
 .demo-info {
