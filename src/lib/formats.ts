@@ -13,6 +13,7 @@
  */
 
 import { MORE_IMAGE_COMPAT, MORE_IMAGE_SLUGS, MORE_VIDEO_COMPAT } from "./formats-more";
+import { AUDIO_BROWSER_NOTE, AUDIO_COMPAT, AUDIO_SLUGS } from "./formats-audio";
 
 export type FormatStatus = "supported" | "limited" | "unsupported";
 
@@ -293,11 +294,12 @@ TOOL_COMPAT["heic-to-jpg"] = {
   maxTested: "not tested with real HEIC files in this release",
 };
 
-Object.assign(TOOL_COMPAT, MORE_VIDEO_COMPAT, MORE_IMAGE_COMPAT);
+Object.assign(TOOL_COMPAT, MORE_VIDEO_COMPAT, MORE_IMAGE_COMPAT, AUDIO_COMPAT);
 
 /** The browser features a tool depends on. */
 export function browserRequirement(slug: string): string {
   if (slug === "captions") return "Any modern browser. Captions are converted as plain text.";
+  if (AUDIO_SLUGS.has(slug)) return AUDIO_BROWSER_NOTE;
   return IMAGE_TOOL_SLUGS.has(slug) || MORE_IMAGE_SLUGS.has(slug) ? IMAGE_BROWSER_NOTE : VIDEO_BROWSER_NOTE;
 }
 

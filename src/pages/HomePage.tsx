@@ -1,4 +1,5 @@
 import { Link } from "../components/Link";
+import { ToolIcon } from "../components/ToolIcon";
 import { ArrowRight, Check, MonitorPlay, ShieldCheck, Zap } from "lucide-react";
 import { AdSlot } from "../components/AdSlot";
 import { FormatSummary } from "../components/FormatSummary";
@@ -9,7 +10,7 @@ import { TrustRow } from "../components/home/TrustRow";
 import { Seo } from "../components/Seo";
 import { GUIDES } from "../content/guides";
 import { HOME_FAQS } from "../lib/seo";
-import { IMAGE_TOOLS, TOOL_CATEGORIES, TOOLS, toolsInCategory, VIDEO_TOOLS, type ToolDef } from "../lib/tools";
+import { AUDIO_TOOLS, IMAGE_TOOLS, kindLabel, TOOL_CATEGORIES, TOOLS, toolsInCategory, VIDEO_TOOLS, type ToolDef } from "../lib/tools";
 
 const homeTools = (slugs: string[]): ToolDef[] => slugs.map((slug) => TOOLS.find((tool) => tool.slug === slug)).filter((tool): tool is ToolDef => Boolean(tool));
 
@@ -101,7 +102,7 @@ export function HomePage() {
       <section className="section shell" id="tools">
         <div className="section-head">
           <div>
-            <h2>Two toolkits. One local-first rule.</h2>
+            <h2>Three toolkits. One local-first rule.</h2>
           </div>
           <p>
             No editor timeline. No sign-up wall. Choose the job you have, drop a file, and take the export. Every tool
@@ -119,6 +120,26 @@ export function HomePage() {
           <div className="tool-grid tool-grid-showcase">
             {homeTools(HOME_VIDEO).map((tool, index) => (
               <ShowcaseCard key={tool.slug} tool={tool} index={index} />
+            ))}
+          </div>
+        </div>
+
+        <div className="tool-group" id="audio-tools-home">
+          <div className="tool-group-head">
+            <h3>Cut, join, and fix sound</h3>
+            <Link className="text-link" to="/tools?media=audio">
+              All {AUDIO_TOOLS.length} audio tools <ArrowRight size={15} />
+            </Link>
+          </div>
+          <div className="tool-grid">
+            {AUDIO_TOOLS.slice(0, 6).map((tool) => (
+              <Link key={tool.slug} className="tool-card" to={`/tools/${tool.slug}`}>
+                <span className={`tool-card-icon icon-${tool.accent}`}>
+                  <ToolIcon icon={tool.icon} />
+                </span>
+                <strong>{tool.name}</strong>
+                <p>{tool.short}</p>
+              </Link>
             ))}
           </div>
         </div>
@@ -162,7 +183,7 @@ export function HomePage() {
           {TOOL_CATEGORIES.map((category) => (
             <div key={category.id}>
               <h3>
-                {category.kind === "video" ? "Video" : "Images"} · {category.label}
+                {kindLabel(category.kind)} · {category.label}
               </h3>
               <ul>
                 {toolsInCategory(category).map((tool) => (

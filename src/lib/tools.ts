@@ -1,5 +1,9 @@
 import { IMAGE_EDIT_TOOLS } from "./tools-image-edit";
 import { VIDEO_EDIT_TOOLS } from "./tools-video-edit";
+import { AUDIO_TOOLS as AUDIO_TOOL_DEFS } from "./tools-audio";
+
+/** What a tool works on. Menus, the tools page and structured data group by it. */
+export type ToolKind = "video" | "audio" | "image";
 
 export interface ToolFaq {
   question: string;
@@ -8,7 +12,7 @@ export interface ToolFaq {
 
 export interface ToolDef {
   slug: string;
-  kind: "video" | "image";
+  kind: ToolKind;
   name: string;
   short: string;
   title: string;
@@ -40,7 +44,16 @@ export interface ToolDef {
     | "image-rotate"
     | "privacy"
     | "blur"
-    | "image-watermark";
+    | "image-watermark"
+    | "audio-cut"
+    | "audio-convert"
+    | "audio-compress"
+    | "volume"
+    | "audio-speed"
+    | "pitch"
+    | "audio-reverse"
+    | "audio-join"
+    | "silence";
   accent: string;
   keywords: string[];
   steps: { name: string; text: string }[];
@@ -751,11 +764,12 @@ export const TOOLS: ToolDef[] = [
   },
   ...VIDEO_EDIT_TOOLS,
   ...IMAGE_EDIT_TOOLS,
+  ...AUDIO_TOOL_DEFS,
 ];
 
 export interface ToolCategory {
   id: string;
-  kind: "video" | "image";
+  kind: ToolKind;
   /** Short name used in menus. */
   label: string;
   /** Heading on the tools page. */
@@ -765,13 +779,15 @@ export interface ToolCategory {
 
 /**
  * Every tool belongs to exactly one category (a test checks this). Menus and the tools page group by category, so the
- * toolkit reads as seven short lists instead of one long one.
+ * toolkit reads as nine short lists instead of one long one.
  */
 export const TOOL_CATEGORIES: ToolCategory[] = [
   { id: "video-compress", kind: "video", label: "Compress and cut", title: "Shrink, crop, and cut footage", slugs: ["compress", "resize", "trim"] },
   { id: "video-edit", kind: "video", label: "Edit", title: "Edit a clip", slugs: ["rotate-video", "video-speed", "reverse-video", "loop-video", "mute-video", "merge-videos", "watermark-video", "add-audio-to-video", "slideshow-maker"] },
   { id: "video-convert", kind: "video", label: "Convert and extract", title: "Change the format or take a part out", slugs: ["convert", "gif-to-mp4", "compress-gif", "resize-gif", "audio", "frame"] },
   { id: "video-captions", kind: "video", label: "Captions", title: "Captions and subtitles", slugs: ["auto-captions", "captions"] },
+  { id: "audio-edit", kind: "audio", label: "Cut and edit", title: "Cut, join, and tidy sound", slugs: ["audio-cutter", "join-audio", "remove-silence", "reverse-audio"] },
+  { id: "audio-sound", kind: "audio", label: "Volume, speed, and format", title: "Change how it sounds, or its format", slugs: ["audio-converter", "compress-audio", "change-volume", "audio-speed", "change-pitch"] },
   { id: "image-size", kind: "image", label: "Resize and edit", title: "Resize, crop, and turn pictures", slugs: ["compress-image", "resize-image", "crop-image", "rotate-image"] },
   { id: "image-convert", kind: "image", label: "Convert", title: "Fix the file format", slugs: ["convert-image", "heic-to-jpg"] },
   { id: "image-privacy", kind: "image", label: "Privacy and marks", title: "Hide details and add your mark", slugs: ["remove-photo-metadata", "blur-image", "watermark-image"] },
@@ -784,6 +800,12 @@ export function toolsInCategory(category: ToolCategory): ToolDef[] {
 
 export const VIDEO_TOOLS = TOOLS.filter((tool) => tool.kind === "video");
 export const IMAGE_TOOLS = TOOLS.filter((tool) => tool.kind === "image");
+export const AUDIO_TOOLS = TOOLS.filter((tool) => tool.kind === "audio");
+
+/** "Video", "Audio" or "Images", for headings such as "Audio · Cut and edit". */
+export function kindLabel(kind: ToolKind): string {
+  return kind === "video" ? "Video" : kind === "audio" ? "Audio" : "Images";
+}
 
 export function toolBySlug(slug: string): ToolDef | undefined {
   return TOOLS.find((tool) => tool.slug === slug);

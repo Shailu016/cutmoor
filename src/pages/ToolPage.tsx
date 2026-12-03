@@ -145,6 +145,12 @@ export function ToolPage() {
                 JPG cannot store transparency, and the first HEIC conversion may download a one-time local decoder. Keep
                 the original file until you have checked the preview.
               </p>
+            ) : tool.kind === "audio" ? (
+              <p>
+                Sound is processed by FFmpeg running in this tab, so the file stays on your device. Most jobs take a few
+                seconds per minute of sound on a laptop and longer on a phone. Keep the original until you have listened to
+                the result.
+              </p>
             ) : (
               <p>
                 Browser encoding uses your device's memory. Close other heavy tabs, keep the original file, and prefer a
@@ -153,9 +159,10 @@ export function ToolPage() {
             )}
             <Link
               className="text-link"
-              to={IMAGE_GUIDES[tool.slug]?.to ?? "/guides/reduce-video-file-size-without-losing-quality"}
+              to={IMAGE_GUIDES[tool.slug]?.to ?? (tool.kind === "audio" ? "/tools/audio" : "/guides/reduce-video-file-size-without-losing-quality")}
             >
-              {IMAGE_GUIDES[tool.slug]?.label ?? "How to reduce size without losing quality"} <ArrowRight size={15} />
+              {IMAGE_GUIDES[tool.slug]?.label ?? (tool.kind === "audio" ? "Need the sound from a video? Extract it" : "How to reduce size without losing quality")}{" "}
+              <ArrowRight size={15} />
             </Link>
           </aside>
         </div>

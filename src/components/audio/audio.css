@@ -1,0 +1,13 @@
+.wave-range{display:grid;gap:12px}
+.wave-box{position:relative;height:96px;border:1px solid var(--line);border-radius:10px;background:var(--paper);overflow:hidden}
+.wave-empty{display:grid;place-items:center}
+.wave-message{font-size:13px;color:var(--muted);padding:0 12px;text-align:center}
+.wave-canvas{display:block;width:100%;height:100%;color:var(--accent);outline-color:var(--line-strong)}
+.wave-handle{position:absolute;inset:0;width:100%;height:100%;margin:0;background:none;pointer-events:none;-webkit-appearance:none;appearance:none}
+.wave-handle::-webkit-slider-runnable-track{background:none;height:100%}
+.wave-handle::-moz-range-track{background:none}
+.wave-handle::-webkit-slider-thumb{-webkit-appearance:none;pointer-events:auto;width:14px;height:96px;border-radius:4px;background:var(--ink);opacity:.85;cursor:ew-resize}
+.wave-handle::-moz-range-thumb{pointer-events:auto;width:14px;height:96px;border:0;border-radius:4px;background:var(--ink);opacity:.85;cursor:ew-resize}
+.wave-handle:focus-visible::-webkit-slider-thumb{outline:3px solid var(--accent);outline-offset:1px}
+.wave-handle:focus-visible::-moz-range-thumb{outline:3px solid var(--accent)}
+.wave-play{display:inline-flex;align-items:center;justify-content:center;gap:8px}
