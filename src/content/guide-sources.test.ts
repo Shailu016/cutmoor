@@ -9,11 +9,16 @@ const PLATFORM_GUIDES = [
   "best-video-size-for-reels-shorts-tiktok",
   "social-media-image-sizes",
   "crop-video-to-9-16",
+  "make-a-ringtone-from-a-song",
+  "compress-audio-for-email",
 ];
 
 const OFFICIAL_HOSTS: Record<string, readonly string[]> = {
   "WhatsApp Help Center": ["faq.whatsapp.com"],
   "Discord Support": ["support.discord.com"],
+  "Apple Support": ["support.apple.com"],
+  "Android Help": ["support.google.com"],
+  "Gmail Help": ["support.google.com"],
   "Instagram Help Center": ["help.instagram.com"],
   "TikTok Support": ["support.tiktok.com"],
   TikTok: ["www.tiktok.com", "tiktok.com"],
