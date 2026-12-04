@@ -23,6 +23,28 @@ export const GUIDE_SOURCES: Record<string, GuideSource[]> = {
       checked: CHECKED,
     },
   ],
+  "make-a-ringtone-from-a-song": [
+    {
+      publisher: "Apple Support",
+      title: "Create a custom ringtone on your iPhone",
+      url: "https://support.apple.com/en-us/120692",
+      checked: "2026-12-05",
+    },
+    {
+      publisher: "Android Help",
+      title: "Change volume, sound, and vibrate settings",
+      url: "https://support.google.com/android/answer/9082609",
+      checked: "2026-12-05",
+    },
+  ],
+  "compress-audio-for-email": [
+    {
+      publisher: "Gmail Help",
+      title: "Send attachments with your Gmail message",
+      url: "https://support.google.com/mail/answer/6584",
+      checked: "2026-12-05",
+    },
+  ],
   "compress-video-for-discord": [
     {
       publisher: "Discord Support",

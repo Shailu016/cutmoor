@@ -18,7 +18,7 @@ export function GuidesPage() {
           <span className="eyebrow eyebrow-sky">Guides</span>
           <h1>Sizes, limits, and settings that actually matter.</h1>
           <p>
-            {GUIDES.length} practical guides for video and images: file limits, aspect ratios, bitrates, formats, and
+            {GUIDES.length} practical guides for video, images and audio: file limits, aspect ratios, bitrates, formats, and
             the settings that make a clean export. No filler, no invented benchmarks.
           </p>
         </header>

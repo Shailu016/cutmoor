@@ -8,7 +8,7 @@ import { GUIDES_FULL, GUIDE_BODIES } from "./guides.server";
 
 describe("guide data", () => {
   it("has the consolidated guide count and no retired duplicate", () => {
-    expect(GUIDES).toHaveLength(21);
+    expect(GUIDES).toHaveLength(24);
     expect(GUIDES.map((guide) => guide.slug)).not.toContain("webp-to-jpg-or-png");
     expect(GUIDE_BODIES).not.toHaveProperty("webp-to-jpg-or-png");
     expect(GUIDES.map((guide) => guide.slug)).toContain("png-vs-jpg-vs-webp");
@@ -61,7 +61,13 @@ describe("guide data", () => {
       "how-to-add-captions-to-a-video-without-uploading",
       "best-video-size-for-reels-shorts-tiktok",
     ];
-    expect([...imageGuides, ...videoGuides].sort()).toEqual(GUIDES.map((guide) => guide.slug).sort());
+    const audioGuides = ["make-a-ringtone-from-a-song", "compress-audio-for-email", "mp3-vs-wav-vs-m4a"];
+    for (const slug of audioGuides) {
+      for (const tool of toolsForGuide(GUIDES.find((item) => item.slug === slug)!, TOOLS)) {
+        expect(tool.kind, `${slug} -> ${tool.slug}`).toBe("audio");
+      }
+    }
+    expect([...imageGuides, ...videoGuides, ...audioGuides].sort()).toEqual(GUIDES.map((guide) => guide.slug).sort());
 
     for (const slug of imageGuides) {
       const guide = GUIDES.find((item) => item.slug === slug);
