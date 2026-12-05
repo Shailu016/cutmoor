@@ -1,3 +1,4 @@
+import { makeZip } from "./zip";
 import { FFmpeg, type FFFSType } from "@ffmpeg/ffmpeg";
 import { explainFailure, isUnsupportedDecodeError, unsupportedVideoMessage } from "./ffmpeg-errors";
 import { extensionOf, mimeForName } from "./format";
@@ -528,6 +529,11 @@ export interface RunJobOptions {
   /** Read the streams of each input first (audio or not, length, frame rate) so the command can be built to match. */
   probe?: boolean;
   build: (inputs: JobInputs) => string[];
+  /**
+   * For commands that write many files (frames, tiles). Every file whose name matches is gathered into one ZIP,
+   * which becomes the result; `outputName` is then only the name of that ZIP.
+   */
+  collect?: RegExp;
   onTimings?: (timings: RunTimings) => void;
   /** Receives logs only while this run owns the FFmpeg lease. */
   onLog?: (message: string) => void;
@@ -565,7 +571,7 @@ export async function probeMedia(file: File, signal?: AbortSignal): Promise<Medi
  * Like runFFmpeg, for tools with more than one input. All files are written to the encoder's in-memory
  * folder, optionally probed, then the command is built from the real stream information and run.
  */
-export async function runFFmpegJob({ inputs, inputNames, outputName, probe = false, build, onTimings, onLog, onProgress, signal }: RunJobOptions): Promise<Blob> {
+export async function runFFmpegJob({ inputs, inputNames, outputName, probe = false, build, collect, onTimings, onLog, onProgress, signal }: RunJobOptions): Promise<Blob> {
   return withFFmpegLease(signal, { onLog, onProgress }, async (lease, scope) => {
     const loadStarted = performance.now();
     const ffmpeg = await load(lease.signal, scope);
@@ -579,6 +585,8 @@ export async function runFFmpegJob({ inputs, inputNames, outputName, probe = fal
     });
 
     let release = async () => undefined as void;
+    /** Files a `collect` job wrote, removed afterwards. */
+    const written: string[] = [];
     let failed = true;
     try {
       const mounted = await mountInputs(ffmpeg, inputs, fileNames, lease.signal);
@@ -611,17 +619,34 @@ export async function runFFmpegJob({ inputs, inputNames, outputName, probe = fal
         );
       }
       throwIfAborted(lease.signal);
-      const data = await abortable(ffmpeg.readFile(outputName), lease.signal);
-      if (typeof data === "string") throw new Error("The encoder returned text instead of a media file.");
+      let result: Blob;
+      if (collect) {
+        const found = (await abortable(ffmpeg.listDir("/"), lease.signal))
+          .filter((node) => !node.isDir && collect.test(node.name))
+          .map((node) => node.name)
+          .sort();
+        if (found.length === 0) throw new Error(explainFailure(recentLog) ?? "The encoder produced no files. Try a different input file.");
+        const entries = [];
+        for (const name of found) {
+          written.push(name);
+          const data = await abortable(ffmpeg.readFile(name), lease.signal);
+          entries.push({ name, data: data as Uint8Array });
+        }
+        result = makeZip(entries);
+      } else {
+        const data = await abortable(ffmpeg.readFile(outputName), lease.signal);
+        if (typeof data === "string") throw new Error("The encoder returned text instead of a media file.");
+        result = new Blob([data as unknown as BlobPart], { type: mimeForName(outputName) });
+      }
       throwIfAborted(lease.signal);
       onTimings?.({ engineLoadMs, processMs: performance.now() - processStarted });
       failed = false;
-      return new Blob([data as unknown as BlobPart], { type: mimeForName(outputName) });
+      return result;
     } finally {
       stopCapture();
       if (failed || lease.signal.aborted) discardFFmpeg(ffmpeg);
       await release();
-      await ffmpeg.deleteFile(outputName).catch(() => undefined);
+      for (const name of [outputName, ...written]) await ffmpeg.deleteFile(name).catch(() => undefined);
       if (!failed && !lease.signal.aborted) countJobAndRecycle(ffmpeg);
     }
   });

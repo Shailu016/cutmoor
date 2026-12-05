@@ -157,6 +157,7 @@
 }
 
 .field-row input[type="text"],
+.field-row input[type="number"],
 .field-row textarea {
   width: 100%;
   padding: 10px 12px;

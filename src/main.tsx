@@ -6,6 +6,7 @@ import { BrowserRouter } from "react-router-dom";
 import { App } from "./App";
 import { hasGuideBody, loadGuideBody } from "./content/guide-content";
 import { hasToolBody, loadToolBody } from "./content/tool-content";
+import { hasPageText, loadPageText } from "./content/tool-pages";
 import { installCaptionRuntime } from "./lib/captioning/runtime";
 import "./styles.css";
 import "./brand.css";
@@ -70,6 +71,7 @@ async function start(container: HTMLElement) {
       return;
     }
   }
+  if (prerendered && toolSlug && !hasPageText(toolSlug)) await preloadBody(() => loadPageText(toolSlug));
   if (prerendered && toolSlug && hasToolBody(toolSlug)) {
     const body = await preloadBody(() => loadToolBody(toolSlug));
     if (!body) {

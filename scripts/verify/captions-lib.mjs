@@ -13,7 +13,7 @@ export const MODEL_ORIGIN = "https://models.cutmoor.com";
 /**
  * Parses a Cloudflare Pages / Netlify style _headers file into [{ pattern, headers: [[name, value]] }].
  * A line that starts at column 0 (and is not a comment) opens a rule; indented "Name: value" lines
- * belong to it.
+ * belong to it. "! Name" drops a header that an earlier rule added.
  */
 export function parseHeadersFile(text) {
   const rules = [];
@@ -23,6 +23,10 @@ export function parseHeadersFile(text) {
     if (!/^\s/.test(raw)) {
       current = { pattern: raw.trim(), headers: [] };
       rules.push(current);
+      continue;
+    }
+    if (current && raw.trim().startsWith("! ")) {
+      (current.drop ??= []).push(raw.trim().slice(2).trim().toLowerCase());
       continue;
     }
     const colon = raw.indexOf(":");
@@ -54,6 +58,7 @@ export function headersFor(pathname, rules) {
   const out = {};
   for (const rule of rules) {
     if (!patternToRegExp(rule.pattern).test(pathname)) continue;
+    for (const name of rule.drop ?? []) delete out[name];
     for (const [name, value] of rule.headers) {
       const key = name.toLowerCase();
       out[key] = key in out ? `${out[key]}, ${value}` : value;

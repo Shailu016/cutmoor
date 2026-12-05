@@ -16,6 +16,7 @@ import {
 import { kindLabel, TOOL_CATEGORIES, TOOLS, toolsInCategory } from "./lib/tools";
 import { primeGuideBodies } from "./content/guide-content";
 import { getToolBody, primeToolBodies, toolFaqs } from "./content/tool-content";
+import "./content/tool-pages.server";
 import { GUIDES } from "./content/guides";
 import { GUIDE_BODIES } from "./content/guides.server";
 import { TOOL_BODIES } from "./content/tool-content.server";

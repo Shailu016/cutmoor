@@ -83,3 +83,35 @@
 #   together make the page "cross-origin isolated", which the browser requires for SharedArrayBuffer, i.e. multi-threaded
 #   WebAssembly (several times faster). "credentialless" (not "require-corp") means cross-origin requests are sent
 #   without cookies instead of being blocked, so the model host needs no special headers beyond CORS.
+
+# ---------------------------------------------------------------------------
+# Screen, webcam, and voice recorders - rules for these pages only.
+#
+# The browser itself refuses any host but our own, so no ads, analytics, or bug can send a recording out.
+# "! Permissions-Policy" drops the site-wide header, which turns the camera and microphone off everywhere else,
+# and the next line allows them for our own pages only. Keep these pages in RECORDER_PATHS (src/lib/ad-free.ts).
+# ---------------------------------------------------------------------------
+/tools/screen-recorder
+  Content-Security-Policy: default-src 'self'; script-src 'self'; connect-src 'self' blob: data:; img-src 'self' data: blob:; media-src 'self' blob:; font-src 'self' data:; style-src 'self' 'unsafe-inline'; manifest-src 'self'; object-src 'none'; base-uri 'self'; form-action 'self'; frame-ancestors 'self'
+  ! Permissions-Policy
+  Permissions-Policy: camera=(self), microphone=(self), geolocation=()
+/tools/screen-recorder/*
+  Content-Security-Policy: default-src 'self'; script-src 'self'; connect-src 'self' blob: data:; img-src 'self' data: blob:; media-src 'self' blob:; font-src 'self' data:; style-src 'self' 'unsafe-inline'; manifest-src 'self'; object-src 'none'; base-uri 'self'; form-action 'self'; frame-ancestors 'self'
+  ! Permissions-Policy
+  Permissions-Policy: camera=(self), microphone=(self), geolocation=()
+/tools/webcam-recorder
+  Content-Security-Policy: default-src 'self'; script-src 'self'; connect-src 'self' blob: data:; img-src 'self' data: blob:; media-src 'self' blob:; font-src 'self' data:; style-src 'self' 'unsafe-inline'; manifest-src 'self'; object-src 'none'; base-uri 'self'; form-action 'self'; frame-ancestors 'self'
+  ! Permissions-Policy
+  Permissions-Policy: camera=(self), microphone=(self), geolocation=()
+/tools/webcam-recorder/*
+  Content-Security-Policy: default-src 'self'; script-src 'self'; connect-src 'self' blob: data:; img-src 'self' data: blob:; media-src 'self' blob:; font-src 'self' data:; style-src 'self' 'unsafe-inline'; manifest-src 'self'; object-src 'none'; base-uri 'self'; form-action 'self'; frame-ancestors 'self'
+  ! Permissions-Policy
+  Permissions-Policy: camera=(self), microphone=(self), geolocation=()
+/tools/voice-recorder
+  Content-Security-Policy: default-src 'self'; script-src 'self'; connect-src 'self' blob: data:; img-src 'self' data: blob:; media-src 'self' blob:; font-src 'self' data:; style-src 'self' 'unsafe-inline'; manifest-src 'self'; object-src 'none'; base-uri 'self'; form-action 'self'; frame-ancestors 'self'
+  ! Permissions-Policy
+  Permissions-Policy: camera=(self), microphone=(self), geolocation=()
+/tools/voice-recorder/*
+  Content-Security-Policy: default-src 'self'; script-src 'self'; connect-src 'self' blob: data:; img-src 'self' data: blob:; media-src 'self' blob:; font-src 'self' data:; style-src 'self' 'unsafe-inline'; manifest-src 'self'; object-src 'none'; base-uri 'self'; form-action 'self'; frame-ancestors 'self'
+  ! Permissions-Policy
+  Permissions-Policy: camera=(self), microphone=(self), geolocation=()
