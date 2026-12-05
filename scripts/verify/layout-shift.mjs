@@ -63,7 +63,7 @@ const snap = async (label) => {
       demoHeight: Math.round(rect.height * 10) / 10,
       demoWidth: Math.round(rect.width * 10) / 10,
       screenHeight: Math.round(screen.getBoundingClientRect().height * 10) / 10,
-      headlineTop: Math.round((document.querySelector(".hero h1").getBoundingClientRect().top + window.scrollY) * 10) / 10,
+      headlineTop: Math.round((document.querySelector("main h1").getBoundingClientRect().top + window.scrollY) * 10) / 10,
       demoTop: Math.round((rect.top + window.scrollY) * 10) / 10,
       pageHeight: document.documentElement.scrollHeight,
       overflowing: rows.filter((row) => row.scrollWidth > row.clientWidth + 1 && getComputedStyle(row).overflowX === "visible").length + (controls.scrollHeight > controls.clientHeight + 1 ? 1 : 0),

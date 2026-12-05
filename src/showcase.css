@@ -1,126 +1,4 @@
-/* Home page: trust row, formats overview, section rhythm. Loaded after motion.css, which it switches off on this page. */
-
-.num {
-  font-variant-numeric: tabular-nums;
-}
-
-/* ---------- Trust row ---------- */
-.trust-row {
-  display: grid;
-  grid-template-columns: repeat(3, minmax(0, 1fr)) auto;
-  align-items: center;
-  gap: 0;
-  margin-top: var(--space-4);
-  border: 1px solid var(--line);
-  border-radius: var(--radius-xl);
-  background: var(--card);
-  box-shadow: var(--shadow);
-}
-
-.trust-fact {
-  display: flex;
-  align-items: center;
-  gap: 14px;
-  padding: 22px 24px;
-  border-left: 1px solid var(--line);
-  color: var(--accent-strong);
-}
-
-.trust-fact:first-child {
-  border-left: 0;
-}
-
-.trust-fact div {
-  display: grid;
-  gap: 2px;
-  color: var(--text);
-}
-
-.trust-fact strong {
-  font-size: 17px;
-  letter-spacing: -0.02em;
-}
-
-.trust-fact span {
-  color: var(--muted);
-  font-size: 13px;
-  font-weight: 600;
-}
-
-.trust-fact:first-child {
-  /* The tooltip is anchored to this box, not to the button, so it can never stick out past the page edge. */
-  position: relative;
-}
-
-.trust-tip {
-  padding: 0;
-  border: 0;
-  border-bottom: 1px dashed var(--muted-2);
-  background: none;
-  color: var(--accent-strong);
-  font: inherit;
-  font-weight: 700;
-  cursor: help;
-}
-
-.trust-tip span {
-  position: absolute;
-  left: 14px;
-  bottom: calc(100% - 6px);
-  width: min(280px, calc(100% - 28px));
-  padding: 10px 12px;
-  border-radius: 10px;
-  background: var(--ink);
-  color: #fff;
-  font-size: 12.5px;
-  font-weight: 500;
-  line-height: 1.5;
-  text-align: left;
-  box-shadow: 0 0 0 1px rgba(255, 255, 255, 0.18), var(--shadow-lg);
-  visibility: hidden;
-  pointer-events: none;
-  z-index: 5;
-}
-
-.trust-tip:hover span,
-.trust-tip:focus-visible span {
-  visibility: visible;
-}
-
-.trust-link {
-  display: inline-flex;
-  align-items: center;
-  gap: 6px;
-  padding: 0 26px;
-  align-self: stretch;
-  border-left: 1px solid var(--line);
-  color: var(--accent-strong);
-  font-size: 14px;
-  font-weight: 700;
-  white-space: nowrap;
-}
-
-@media (max-width: 960px) {
-  .trust-row {
-    grid-template-columns: minmax(0, 1fr);
-  }
-
-  .trust-fact {
-    border-left: 0;
-    border-top: 1px solid var(--line);
-  }
-
-  .trust-fact:first-child {
-    border-top: 0;
-  }
-
-  .trust-link {
-    justify-content: center;
-    padding: 16px;
-    border-left: 0;
-    border-top: 1px solid var(--line);
-  }
-}
+/* Home page. Loaded after motion.css, which it switches off on this page. */
 
 /* ---------- Formats overview: four small tables with ticks and crosses ---------- */
 .fm-legend {
@@ -235,6 +113,506 @@
   }
 }
 
+/* ---------- Home page layout ---------- */
+.home-page {
+  padding-bottom: var(--space-12);
+}
+
+.lp-section {
+  margin-top: var(--space-12);
+  scroll-margin-top: calc(var(--header-h) + var(--space-4));
+}
+
+.home-page h2 {
+  margin: 0;
+  font-size: clamp(26px, 2.6vw, 34px);
+  line-height: 1.15;
+  letter-spacing: -0.03em;
+  text-wrap: balance;
+}
+
+.home-page ul,
+.home-page ol {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.lp-head {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--space-3) var(--space-6);
+  margin-bottom: var(--space-5);
+}
+
+/* ---------- First screen: the promise, then the file box ---------- */
+.lp-hero {
+  display: grid;
+  grid-template-columns: minmax(0, 5fr) minmax(0, 7fr);
+  gap: clamp(24px, 4vw, 64px);
+  align-items: start;
+  padding-block: var(--space-9) 0;
+}
+
+.lp-intro {
+  padding-top: var(--space-4);
+}
+
+.lp-intro h1 {
+  margin: var(--space-4) 0 var(--space-5);
+  font-size: clamp(32px, 3.5vw, 46px);
+  line-height: 1.08;
+  letter-spacing: -0.045em;
+  text-wrap: balance;
+}
+
+.lp-intro h1 span {
+  display: block;
+  color: var(--accent);
+}
+
+.lp-intro p {
+  max-width: 440px;
+  margin: 0 0 var(--space-6);
+  color: var(--muted);
+  font-size: var(--text-md);
+}
+
+.home-page .lp-intro ul {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--space-2) var(--space-5);
+  font-size: 14px;
+  font-weight: 650;
+}
+
+.lp-intro li {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+}
+
+.lp-intro svg {
+  color: var(--success);
+}
+
+.lp-bench {
+  padding: var(--space-4);
+  border: 1px solid var(--line);
+  border-radius: var(--radius-xl);
+  background: var(--card);
+  box-shadow: var(--shadow-lg);
+}
+
+.lp-drop {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: var(--space-2);
+  width: 100%;
+  min-height: 220px;
+  padding: var(--space-5);
+  border: 2px dashed #9aa9f5;
+  border-radius: var(--radius-lg);
+  background: var(--accent-soft);
+  color: var(--accent-strong);
+  font: inherit;
+  cursor: pointer;
+}
+
+.lp-drop:hover,
+.lp-bench.is-over .lp-drop {
+  border-style: solid;
+  border-color: var(--accent);
+}
+
+.lp-drop strong {
+  color: var(--text);
+  font-size: var(--text-lg);
+  letter-spacing: -0.02em;
+}
+
+.lp-drop span {
+  color: var(--muted);
+  font-size: 14px;
+}
+
+.lp-bench-label,
+.lp-bench-note {
+  margin: var(--space-4) 0 var(--space-2);
+  color: var(--muted);
+  font-size: 13px;
+  font-weight: 650;
+}
+
+.lp-bench-note a {
+  color: var(--accent-strong);
+  text-decoration: underline;
+}
+
+.home-page .lp-jobs {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(150px, 1fr));
+  gap: var(--space-2);
+}
+
+.lp-job {
+  display: flex;
+  align-items: center;
+  gap: var(--space-2);
+  height: 100%;
+  padding: var(--space-2);
+  border: 1px solid var(--line);
+  border-radius: var(--radius);
+  font-size: 13.5px;
+  font-weight: 650;
+  line-height: 1.3;
+}
+
+.lp-job .tool-card-icon {
+  flex: none;
+  width: 32px;
+  height: 32px;
+  border-radius: var(--radius-sm);
+}
+
+.lp-job .tool-card-icon svg {
+  width: 16px;
+  height: 16px;
+}
+
+.lp-job:hover {
+  border-color: var(--accent);
+  background: var(--accent-soft);
+}
+
+.lp-file {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--space-3);
+  padding: var(--space-4);
+  border-radius: var(--radius-lg);
+  background: var(--accent-soft);
+}
+
+.lp-file p {
+  display: grid;
+  min-width: 0;
+  margin: 0;
+  overflow-wrap: anywhere;
+}
+
+.lp-file p:focus {
+  outline: none;
+}
+
+.lp-file span {
+  color: var(--muted);
+  font-size: 13px;
+}
+
+/* ---------- Every tool, once ---------- */
+.lp-head .search-field {
+  flex: 0 1 380px;
+}
+
+.lp-kinds {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--space-2) var(--space-6);
+  padding-bottom: var(--space-3);
+  border-bottom: 2px solid var(--ink);
+  font-size: 14px;
+  font-weight: 700;
+}
+
+.lp-kinds span {
+  color: var(--muted);
+  font-weight: 500;
+}
+
+.lp-kinds a:last-child {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  margin-left: auto;
+  color: var(--accent-strong);
+}
+
+.lp-found {
+  margin: var(--space-3) 0 0;
+  color: var(--muted);
+  font-size: 14px;
+}
+
+.lp-found:empty {
+  margin: 0;
+}
+
+.lp-group {
+  display: grid;
+  grid-template-columns: 170px minmax(0, 1fr);
+  gap: var(--space-5);
+  padding-block: var(--space-6);
+  border-bottom: 1px solid var(--line);
+  scroll-margin-top: calc(var(--header-h) + var(--space-4));
+}
+
+.lp-group[hidden] {
+  display: none;
+}
+
+.lp-group h3 {
+  margin: 0;
+  font-size: 18px;
+  letter-spacing: -0.02em;
+}
+
+.lp-categories {
+  columns: 4 190px;
+  column-gap: var(--space-6);
+}
+
+.lp-categories > div {
+  break-inside: avoid;
+  padding-bottom: var(--space-5);
+}
+
+.lp-categories h4 {
+  margin: 0 0 var(--space-1);
+  color: var(--muted);
+  font-size: 12.5px;
+  font-weight: 650;
+}
+
+.lp-categories a {
+  display: flex;
+  align-items: center;
+  gap: var(--space-2);
+  min-height: 32px;
+  font-size: 14.5px;
+  font-weight: 550;
+  line-height: 1.3;
+}
+
+.lp-categories svg {
+  flex: none;
+  color: var(--muted-2);
+}
+
+.lp-categories a:hover,
+.lp-categories a:hover svg,
+.lp-tasks a:hover,
+.lp-guides a:hover strong {
+  color: var(--accent);
+}
+
+/* ---------- Proof: how to check, and the live demo ---------- */
+.lp-proof {
+  overflow: hidden;
+  margin-top: var(--space-12);
+  padding-block: var(--space-11);
+  background: var(--panel);
+  color: var(--panel-muted);
+}
+
+.lp-proof-grid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: clamp(24px, 4vw, 64px);
+  align-items: center;
+}
+
+.lp-proof h2,
+.lp-proof h3 {
+  color: var(--panel-text);
+}
+
+.lp-proof h2 {
+  margin-bottom: var(--space-4);
+}
+
+.lp-proof h3 {
+  margin: var(--space-6) 0 var(--space-2);
+  font-size: 17px;
+}
+
+.home-page .lp-proof ol {
+  padding-left: 1.3em;
+  list-style: decimal;
+}
+
+.lp-proof li {
+  margin-bottom: var(--space-2);
+}
+
+.lp-proof-links {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--space-2) var(--space-5);
+  margin: var(--space-5) 0 0;
+  font-size: 14px;
+  font-weight: 650;
+}
+
+.lp-proof-links a {
+  color: var(--panel-text);
+  text-decoration: underline;
+  text-underline-offset: 3px;
+}
+
+/* ---------- Common jobs and guides ---------- */
+.lp-split {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: clamp(32px, 5vw, 72px);
+}
+
+.home-page .lp-tasks {
+  columns: 2 200px;
+  column-gap: var(--space-6);
+  margin-top: var(--space-5);
+}
+
+.lp-tasks a {
+  display: block;
+  padding: 6px 0;
+  font-size: 14.5px;
+  font-weight: 550;
+  break-inside: avoid;
+}
+
+.lp-guides a {
+  display: grid;
+  gap: 2px;
+  padding: var(--space-3) 0;
+  border-bottom: 1px solid var(--line);
+}
+
+.lp-guides strong {
+  font-size: 15px;
+  line-height: 1.4;
+}
+
+.lp-guides span {
+  color: var(--muted);
+  font-size: 12.5px;
+}
+
+/* ---------- Formats and questions ---------- */
+.format-summary {
+  display: block;
+}
+
+.fm-details summary {
+  padding: var(--space-4) var(--space-5);
+  border: 1px solid var(--line);
+  border-radius: var(--radius-lg);
+  background: var(--card);
+  font-weight: 700;
+  cursor: pointer;
+}
+
+.fm-details[open] > * + * {
+  margin-top: var(--space-5);
+}
+
+.lp-faq {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) minmax(0, 2fr);
+  gap: var(--space-6) clamp(24px, 4vw, 64px);
+  align-items: start;
+}
+
+@media (max-width: 900px) {
+  .lp-hero,
+  .lp-proof-grid,
+  .lp-split,
+  .lp-faq,
+  .lp-group {
+    grid-template-columns: minmax(0, 1fr);
+  }
+
+  .lp-group {
+    gap: var(--space-3);
+  }
+}
+
+@media (max-width: 640px) {
+  .lp-section,
+  .lp-proof {
+    margin-top: var(--space-10);
+  }
+
+  .lp-proof {
+    padding-block: var(--space-9);
+  }
+
+  /* The file box has to be on the first screen of a phone. */
+  .lp-hero {
+    gap: var(--space-4);
+    padding-top: var(--space-4);
+  }
+
+  .lp-intro h1 {
+    margin: 0 0 var(--space-2);
+    font-size: clamp(28px, 8.4vw, 36px);
+  }
+
+  .lp-intro {
+    padding-top: 0;
+  }
+
+  .lp-intro p {
+    margin: 0;
+    font-size: 14.5px;
+  }
+
+  .home-page .lp-intro ul {
+    display: none;
+  }
+
+  .lp-bench {
+    padding: var(--space-3);
+  }
+
+  .lp-drop {
+    min-height: 140px;
+  }
+
+  .lp-drop strong {
+    font-size: var(--text-base);
+  }
+
+  .home-page .lp-jobs {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+
+  .lp-head .search-field {
+    flex-basis: 100%;
+  }
+
+  .lp-categories {
+    columns: 2 140px;
+    column-gap: var(--space-4);
+  }
+
+  .lp-categories a {
+    min-height: 40px;
+    padding-block: 4px;
+    font-size: 13.5px;
+  }
+
+  .lp-categories svg {
+    display: none;
+  }
+}
+
 /* ---------- The home page is still ----------
    Nothing on it animates, glides or lifts, the shared header included. Other pages keep the motion in motion.css. */
 :root:has(.home-page) {
@@ -251,7 +629,7 @@
   transition: none !important;
 }
 
-:root:has(.home-page) :is(.button, .header-cta, .tool-card, .guide-card, .popular-list a, .menu-button, .chip, .nav-dropdown-link):is(:hover, :active),
+:root:has(.home-page) :is(.button, .header-cta, .tool-card, .guide-card, .lp-job, .menu-button, .chip, .nav-dropdown-link):is(:hover, :active),
 :root:has(.home-page) :is(.button, .header-cta, .tool-card, .guide-card, .popular-list a, .nav-dropdown-all):hover :is(svg, .tool-card-icon) {
   transform: none !important;
 }
@@ -259,148 +637,6 @@
 :root:has(.home-page) :is(.button-primary, .header-cta)::after,
 :root:has(.home-page) :is(.tool-card, .guide-card)::before {
   display: none;
-}
-
-/* ---------- One rhythm for every section ---------- */
-.home-page {
-  --home-gap: var(--space-12);
-  padding-bottom: var(--home-gap);
-}
-
-.home-page > :is(.section, .cta-band) {
-  margin-block: var(--home-gap) 0;
-  padding-block: 0;
-}
-
-.home-page > .cta-band {
-  padding-block: var(--space-9);
-}
-
-.home-page > .trust-row {
-  margin-top: var(--space-6);
-}
-
-/* Heading, then its text underneath; a "see all" link sits to the right of the heading. */
-.home-page .section-head {
-  display: grid;
-  grid-template-columns: minmax(0, 1fr) auto;
-  align-items: center;
-  gap: var(--space-3) var(--space-6);
-  margin: 0 0 var(--space-7);
-}
-
-.home-page .section-head > * {
-  grid-column: 1;
-}
-
-.home-page .section-head > .text-link {
-  grid-area: 1 / 2;
-}
-
-.home-page .section-head p {
-  max-width: 680px;
-  margin: 0;
-}
-
-.home-page :is(.section-head, .cta-band) h2 {
-  margin: 0;
-  font-size: clamp(28px, 3.2vw, 40px);
-  line-height: 1.15;
-  letter-spacing: -0.035em;
-}
-
-.home-page .cta-band p {
-  margin-top: var(--space-3);
-}
-
-.home-page .tool-group + .tool-group {
-  margin-top: var(--space-9);
-}
-
-.home-page .tool-card {
-  min-height: 0;
-}
-
-/* The formats block is a grid with its own gap, so its heading needs less room below. */
-.home-page .format-summary .section-head {
-  margin-bottom: var(--space-1);
-}
-
-.home-page .tool-group-head h3 {
-  margin: 0;
-  font-size: 20px;
-  letter-spacing: -0.02em;
-}
-
-/* One card: same border, corner, padding and type for tools, features and guides. */
-.home-page :is(.tool-grid, .feature-grid) {
-  display: grid;
-  grid-template-columns: repeat(3, minmax(0, 1fr));
-  gap: var(--space-4);
-}
-
-.home-page :is(.feature-card, .guide-card) {
-  padding: var(--space-5);
-  border: 1px solid var(--line);
-  border-radius: var(--radius-lg);
-  background: var(--card);
-}
-
-.home-page :is(.tool-card, .feature-card, .guide-card) strong {
-  font-size: 17px;
-  line-height: 1.3;
-  letter-spacing: -0.02em;
-}
-
-.home-page :is(.tool-card, .feature-card, .guide-card) p {
-  margin: 0;
-  color: var(--muted);
-  font-size: 14px;
-  line-height: 1.6;
-}
-
-.feature-card {
-  display: flex;
-  flex-direction: column;
-  align-items: flex-start;
-  gap: var(--space-3);
-}
-
-.feature-icon {
-  display: grid;
-  place-items: center;
-  width: 42px;
-  height: 42px;
-  border-radius: var(--radius);
-  background: var(--accent-soft);
-  color: var(--accent-strong);
-}
-
-@media (max-width: 960px) {
-  .home-page :is(.tool-grid, .feature-grid) {
-    grid-template-columns: repeat(2, minmax(0, 1fr));
-  }
-}
-
-@media (max-width: 640px) {
-  .home-page {
-    --home-gap: var(--space-9);
-  }
-
-  .home-page :is(.tool-grid, .feature-grid) {
-    grid-template-columns: minmax(0, 1fr);
-    gap: var(--space-3);
-  }
-
-  .home-page .section-head {
-    grid-template-columns: minmax(0, 1fr);
-    margin-bottom: var(--space-6);
-  }
-
-  .home-page .section-head > .text-link {
-    grid-area: auto;
-    justify-self: start;
-  }
 }
 
 /* Printing and PDF export: no scroll-driven or looping animation, so nothing below the fold comes out blank. */
