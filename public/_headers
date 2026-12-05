@@ -20,16 +20,11 @@
 /*.png
   Cache-Control: public, max-age=604800
 
-# Demo recordings and samples change only when the demo does.
-/walkthroughs/*
-  Cache-Control: public, max-age=604800
+# Demo samples change only when the demo does.
 /samples/*
   Cache-Control: public, max-age=604800
-# Home page card pictures (versioned with ?v=, see src/lib/card-art.ts).
+# Tool result pictures (Benchmarks page) (versioned with ?v=, see src/lib/card-art.ts).
 /cards/*
-  Cache-Control: public, max-age=604800
-# Home page scene code (versioned with ?v=, see src/lib/stick-scenes.ts).
-/stick/*
   Cache-Control: public, max-age=604800
 /favicon.svg
   Cache-Control: public, max-age=604800

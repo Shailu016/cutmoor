@@ -1,184 +1,8 @@
-/* Home page showcase: before/after tool cards, "how it works", the live demo, the trust row. Loaded after motion.css. */
+/* Home page: trust row, formats overview, section rhythm. Loaded after motion.css, which it switches off on this page. */
 
 .num {
   font-variant-numeric: tabular-nums;
 }
-
-/* ---------- Before / after cards: each one plays its tool's change ---------- */
-@property --split {
-  syntax: "<percentage>";
-  inherits: true;
-  initial-value: 50%;
-}
-
-.showcase-card,
-.tool-grid-showcase > .showcase-card {
-  display: flex;
-  flex-direction: column;
-  grid-template-areas: none;
-  align-items: stretch;
-  text-align: left;
-  min-height: 0;
-  padding: 0;
-  gap: 0;
-  overflow: hidden;
-}
-
-.showcase-card .sc-body {
-  display: flex;
-  flex-direction: column;
-  gap: 6px;
-  flex: 1;
-  padding: 16px 18px 18px;
-}
-
-.showcase-card .sc-body p {
-  margin: 0;
-  flex: 1;
-}
-
-.showcase-card .sc-caption {
-  color: var(--text);
-  font-size: 14px;
-  font-weight: 600;
-  line-height: 1.5;
-}
-
-.sc-art {
-  position: relative;
-  width: 100%;
-  aspect-ratio: 16 / 10;
-  overflow: hidden;
-  border-bottom: 1px solid var(--line);
-  background: #fff radial-gradient(#e6e6e6 1px, transparent 1.2px) 0 0 / 14px 14px;
-}
-
-.sc-art stick-scene {
-  position: absolute;
-  inset: 0;
-  height: 100%;
-}
-
-.ld-after {
-  clip-path: inset(0 0 0 var(--split));
-}
-
-.sc-divider {
-  position: absolute;
-  top: 0;
-  bottom: 0;
-  left: var(--split);
-  width: 0;
-  pointer-events: none;
-}
-
-.sc-divider::before {
-  content: "";
-  position: absolute;
-  inset: 0 -1px;
-  background: rgba(255, 255, 255, 0.9);
-  box-shadow: 0 0 14px rgba(0, 0, 0, 0.45);
-}
-
-.sc-divider i {
-  position: absolute;
-  top: 50%;
-  left: 0;
-  width: 28px;
-  height: 28px;
-  margin: -14px 0 0 -14px;
-  border-radius: 50%;
-  background: rgba(11, 15, 23, 0.55);
-  -webkit-backdrop-filter: blur(8px);
-  backdrop-filter: blur(8px);
-  border: 1px solid rgba(255, 255, 255, 0.45);
-  box-shadow: 0 4px 14px rgba(0, 0, 0, 0.35);
-}
-
-.sc-divider i::before,
-.sc-divider i::after {
-  content: "";
-  position: absolute;
-  top: 50%;
-  width: 5px;
-  height: 5px;
-  margin-top: -3px;
-  border-top: 1.5px solid #fff;
-  border-left: 1.5px solid #fff;
-}
-
-.sc-divider i::before {
-  left: 7px;
-  transform: rotate(-45deg);
-}
-
-.sc-divider i::after {
-  right: 7px;
-  transform: rotate(135deg);
-}
-
-.sc-pill {
-  position: absolute;
-  top: 10px;
-  z-index: 2;
-  display: inline-flex;
-  align-items: baseline;
-  gap: 6px;
-  max-width: 62%;
-  padding: 5px 11px;
-  border-radius: 999px;
-  background: rgba(11, 15, 23, 0.78);
-  color: #fff;
-  pointer-events: none;
-}
-
-.sc-pill-before {
-  left: 10px;
-}
-
-.sc-pill-after {
-  right: 10px;
-  background: var(--accent);
-}
-
-.sc-pill b {
-  font: 600 12px var(--font-ui);
-  color: #c9d2ff;
-}
-
-.sc-pill-after b {
-  color: #e3e8ff;
-}
-
-.sc-pill i {
-  font: 600 12px var(--font-ui);
-  font-style: normal;
-  font-variant-numeric: tabular-nums;
-  white-space: nowrap;
-}
-
-/* Home grids: three across on a laptop. */
-.tool-grid-showcase {
-  grid-template-columns: repeat(3, minmax(0, 1fr));
-}
-
-@media (max-width: 960px) {
-  .tool-grid-showcase {
-    grid-template-columns: repeat(2, minmax(0, 1fr));
-  }
-}
-
-@media (max-width: 600px) {
-  .tool-grid-showcase {
-    grid-template-columns: minmax(0, 1fr);
-  }
-
-  /* On a phone, three proofs per toolkit are enough; the link above the grid opens the rest. */
-  .tool-grid-showcase > .showcase-card:nth-child(n + 4) {
-    display: none;
-  }
-}
-
 
 /* ---------- Trust row ---------- */
 .trust-row {
@@ -253,18 +77,14 @@
   line-height: 1.5;
   text-align: left;
   box-shadow: 0 0 0 1px rgba(255, 255, 255, 0.18), var(--shadow-lg);
-  transform: translateY(4px);
   visibility: hidden;
   pointer-events: none;
-  transition: transform var(--dur-fast) var(--ease-out), visibility 0s linear var(--dur-fast);
   z-index: 5;
 }
 
 .trust-tip:hover span,
 .trust-tip:focus-visible span {
-  transform: none;
   visibility: visible;
-  transition-delay: 0s;
 }
 
 .trust-link {
@@ -278,14 +98,6 @@
   font-size: 14px;
   font-weight: 700;
   white-space: nowrap;
-}
-
-.trust-link svg {
-  transition: transform var(--dur-base) var(--ease-out);
-}
-
-.trust-link:hover svg {
-  transform: translateX(3px);
 }
 
 @media (max-width: 960px) {
@@ -307,744 +119,6 @@
     padding: 16px;
     border-left: 0;
     border-top: 1px solid var(--line);
-  }
-
-}
-
-/* ---------- Live demo ---------- */
-.ld {
-  --t: 14s;
-  --k: 0.581; /* demo height as a share of its width: the cursor moves by transform, in container widths */
-  container-type: inline-size;
-  position: relative;
-  max-width: 920px;
-  margin: 0 auto;
-  contain: layout paint;
-}
-
-/* Until the demo is built (it is built when the visitor scrolls close) its box already has the final height. */
-.ld:not(.is-built) {
-  aspect-ratio: 16 / 9.3;
-}
-
-@media (max-width: 700px) {
-  .ld {
-    --k: 1.365;
-  }
-
-  .ld:not(.is-built) {
-    aspect-ratio: 4 / 5.46;
-  }
-}
-
-.ld-window {
-  border: 1px solid var(--line-strong);
-  border-radius: var(--radius-xl);
-  background: #0b0f17;
-  box-shadow: var(--shadow-lg);
-  overflow: hidden;
-}
-
-.ld-bar {
-  display: flex;
-  align-items: center;
-  gap: 7px;
-  padding: 12px 16px;
-  border-bottom: 1px solid rgba(255, 255, 255, 0.08);
-  background: #121826;
-}
-
-.ld-bar i {
-  width: 10px;
-  height: 10px;
-  border-radius: 50%;
-  background: rgba(255, 255, 255, 0.18);
-}
-
-.ld-bar span {
-  margin-left: 10px;
-  font: 500 11.5px var(--font-mono);
-  color: #98a2b3;
-}
-
-.ld-stage {
-  position: relative;
-  aspect-ratio: 16 / 8.6;
-  background: radial-gradient(120% 100% at 50% 0%, #161e33 0%, #0b0f17 70%);
-}
-
-.ld-scene {
-  position: absolute;
-  inset: 0;
-  display: grid;
-  padding: 7%;
-  visibility: hidden;
-}
-
-.ld-done {
-  visibility: visible;
-}
-
-.ld-zone {
-  display: grid;
-  place-content: center;
-  gap: 6px;
-  text-align: center;
-  border: 2px dashed rgba(154, 171, 255, 0.45);
-  border-radius: 16px;
-  color: #fff;
-}
-
-.ld-zone b {
-  font-size: clamp(14px, 2.2vw, 19px);
-}
-
-.ld-zone small,
-.ld-file small {
-  color: #98a2b3;
-  font: 500 clamp(10px, 1.4vw, 12px) var(--font-mono);
-}
-
-.ld-work {
-  grid-template-columns: 1.1fr 1fr;
-  gap: 5%;
-  align-items: center;
-}
-
-.ld-file {
-  display: grid;
-  gap: 10px;
-  color: #fff;
-}
-
-.ld-file img,
-.ld-compare img {
-  display: block;
-  width: 100%;
-  height: auto;
-  border-radius: 10px;
-}
-
-.ld-file div {
-  display: grid;
-  gap: 2px;
-}
-
-.ld-file b {
-  font-size: clamp(12px, 1.7vw, 15px);
-}
-
-.ld-panel {
-  display: grid;
-  gap: 18px;
-  justify-items: start;
-  position: relative;
-  min-height: 90px;
-}
-
-.ld-btn {
-  display: inline-grid;
-  place-items: center;
-  padding: clamp(8px, 1.4vw, 13px) clamp(14px, 2.4vw, 24px);
-  border-radius: 10px;
-  background: var(--accent);
-  color: #fff;
-  font: 700 clamp(12px, 1.7vw, 15px) var(--font-ui);
-  box-shadow: var(--shadow-accent);
-}
-
-.ld-progress {
-  position: absolute;
-  inset: 0 auto auto 0;
-  width: 100%;
-  display: grid;
-  gap: 10px;
-  visibility: hidden;
-}
-
-.ld-bar-label {
-  color: #98a2b3;
-  font: 600 clamp(10px, 1.4vw, 12px) var(--font-mono);
-}
-
-.ld-track {
-  display: block;
-  height: 8px;
-  border-radius: 999px;
-  background: rgba(255, 255, 255, 0.12);
-  overflow: hidden;
-}
-
-.ld-track span {
-  display: block;
-  height: 100%;
-  width: 100%;
-  border-radius: inherit;
-  background: linear-gradient(90deg, var(--accent), #6b83ff);
-  transform-origin: left;
-  transform: scaleX(1);
-}
-
-.ld-done {
-  grid-template-rows: 1fr auto;
-  gap: 4%;
-  justify-items: center;
-}
-
-.ld-compare {
-  --split: 50%;
-  position: relative;
-  height: 100%;
-  aspect-ratio: 16 / 9;
-  max-width: 100%;
-  overflow: hidden;
-  border-radius: 12px;
-}
-
-.ld-compare img {
-  position: absolute;
-  inset: 0;
-  height: 100%;
-}
-
-.ld-after {
-  clip-path: inset(0 0 0 var(--split));
-}
-
-.ld-download {
-  gap: 8px;
-}
-
-/* The labelled cursor and the chips */
-.ld-cursor {
-  position: absolute;
-  left: 0;
-  top: 0;
-  z-index: 3;
-  display: flex;
-  align-items: flex-start;
-  gap: 2px;
-  pointer-events: none;
-  filter: drop-shadow(0 6px 10px rgba(0, 0, 0, 0.4));
-}
-
-.ld-tag {
-  display: grid;
-  margin-top: 16px;
-  padding: 5px 10px;
-  min-width: 96px;
-  border-radius: 999px 999px 999px 4px;
-  background: var(--accent);
-  border: 1px solid rgba(255, 255, 255, 0.25);
-  color: #fff;
-  font: 700 clamp(10px, 1.4vw, 12px) var(--font-ui);
-  white-space: nowrap;
-}
-
-.ld-tag em {
-  grid-area: 1 / 1;
-  font-style: normal;
-  visibility: hidden;
-}
-
-.ld-tag .t3 {
-  visibility: visible;
-}
-
-.ld-chip {
-  position: absolute;
-  z-index: 2;
-  padding: 7px 12px;
-  border-radius: 999px;
-  background: rgba(18, 24, 38, 0.72);
-  -webkit-backdrop-filter: blur(12px) saturate(1.4);
-  backdrop-filter: blur(12px) saturate(1.4);
-  border: 1px solid rgba(255, 255, 255, 0.12);
-  box-shadow: 0 10px 28px rgba(0, 0, 0, 0.35);
-  color: #fff;
-  font: 600 clamp(10.5px, 1.5vw, 13px) var(--font-ui);
-  white-space: nowrap;
-  visibility: hidden;
-}
-
-.c1 {
-  left: 6%;
-  top: 26%;
-}
-
-.c2 {
-  right: 5%;
-  top: 36%;
-}
-
-.c3 {
-  left: 50%;
-  top: 14%;
-  margin-left: -9em;
-  visibility: visible;
-  border-color: rgba(154, 171, 255, 0.55);
-}
-
-@media (prefers-reduced-motion: no-preference) {
-  .ld-drop {
-    animation: ld-drop var(--t) linear infinite;
-  }
-
-  .ld-work {
-    animation: ld-work var(--t) linear infinite;
-  }
-
-  .ld-done {
-    animation: ld-done var(--t) linear infinite;
-  }
-
-  .ld-btn:not(.ld-download) {
-    animation: ld-btn var(--t) linear infinite;
-  }
-
-  .ld-progress {
-    animation: ld-progress var(--t) linear infinite;
-  }
-
-  .ld-track span {
-    animation: ld-fill var(--t) linear infinite;
-  }
-
-  .ld-after {
-    animation: ld-wipe var(--t) var(--ease-in-out) infinite;
-  }
-
-  .ld-cursor {
-    animation: ld-move var(--t) infinite;
-  }
-
-  .ld-tag .t1 {
-    animation: ld-t1 var(--t) linear infinite;
-  }
-
-  .ld-tag .t2 {
-    animation: ld-t2 var(--t) linear infinite;
-  }
-
-  .ld-tag .t3 {
-    animation: ld-t3 var(--t) linear infinite;
-  }
-
-  .ld-tag .t4 {
-    animation: ld-t4 var(--t) linear infinite;
-  }
-
-  .c1 {
-    animation: ld-c1 var(--t) infinite;
-  }
-
-  .c2 {
-    animation: ld-c2 var(--t) infinite;
-  }
-
-  .c3 {
-    animation: ld-c3 var(--t) infinite;
-  }
-
-  .ld-download {
-    animation: ld-press var(--t) infinite;
-  }
-}
-
-/* Off screen, the demo's loop is paused (!important: the shorthand rules above would otherwise reset the play state). */
-.ld:not(.is-live),
-.ld:not(.is-live) * {
-  animation-play-state: paused !important;
-}
-
-/* Reduced motion: the finished picture, still. */
-@media (prefers-reduced-motion: reduce) {
-  .ld-cursor,
-  .c1,
-  .c2 {
-    display: none;
-  }
-
-  .c3 {
-    top: 8%;
-  }
-}
-
-@keyframes ld-drop {
-  0%,
-  17.9% {
-    visibility: visible;
-  }
-  18%,
-  100% {
-    visibility: hidden;
-  }
-}
-
-@keyframes ld-work {
-  0%,
-  17.9% {
-    visibility: hidden;
-  }
-  18%,
-  59.9% {
-    visibility: visible;
-  }
-  60%,
-  100% {
-    visibility: hidden;
-  }
-}
-
-@keyframes ld-done {
-  0%,
-  59.9% {
-    visibility: hidden;
-  }
-  60%,
-  96% {
-    visibility: visible;
-  }
-  97%,
-  100% {
-    visibility: hidden;
-  }
-}
-
-@keyframes ld-btn {
-  0%,
-  29.9% {
-    visibility: inherit;
-    transform: none;
-  }
-  26% {
-    transform: scale(0.94);
-  }
-  27% {
-    transform: none;
-  }
-  30%,
-  100% {
-    visibility: hidden;
-  }
-}
-
-@keyframes ld-progress {
-  0%,
-  29.9% {
-    visibility: hidden;
-  }
-  30%,
-  59.9% {
-    visibility: visible;
-  }
-  60%,
-  100% {
-    visibility: hidden;
-  }
-}
-
-@keyframes ld-fill {
-  0%,
-  30% {
-    transform: scaleX(0.02);
-  }
-  58%,
-  100% {
-    transform: scaleX(1);
-  }
-}
-
-@keyframes ld-wipe {
-  0%,
-  60% {
-    --split: 100%;
-  }
-  72% {
-    --split: 8%;
-  }
-  84%,
-  100% {
-    --split: 50%;
-  }
-}
-
-/* Cursor path: left/top are percentages of the whole demo, so it lands on the same spot at any width. */
-@keyframes ld-move {
-  0% {
-    translate: 96cqw calc(96 * var(--k) * 1cqw);
-    animation-timing-function: cubic-bezier(0.65, 0, 0.35, 1);
-  }
-  9% {
-    translate: 42cqw calc(52 * var(--k) * 1cqw);
-  }
-  16% {
-    translate: 46cqw calc(55 * var(--k) * 1cqw);
-    animation-timing-function: cubic-bezier(0.65, 0, 0.35, 1);
-  }
-  25% {
-    translate: 62cqw calc(54 * var(--k) * 1cqw);
-  }
-  28% {
-    translate: 62cqw calc(54 * var(--k) * 1cqw);
-    animation-timing-function: cubic-bezier(0.65, 0, 0.35, 1);
-  }
-  44% {
-    translate: 66cqw calc(72 * var(--k) * 1cqw);
-  }
-  63% {
-    translate: 66cqw calc(72 * var(--k) * 1cqw);
-    animation-timing-function: cubic-bezier(0.65, 0, 0.35, 1);
-  }
-  76% {
-    translate: 49cqw calc(82 * var(--k) * 1cqw);
-  }
-  80% {
-    translate: 49cqw calc(82 * var(--k) * 1cqw);
-  }
-  93% {
-    translate: 49cqw calc(82 * var(--k) * 1cqw);
-    animation-timing-function: cubic-bezier(0.65, 0, 0.35, 1);
-  }
-  100% {
-    translate: 98cqw calc(108 * var(--k) * 1cqw);
-  }
-}
-
-@keyframes ld-t1 {
-  0%,
-  17% {
-    visibility: visible;
-  }
-  18%,
-  100% {
-    visibility: hidden;
-  }
-}
-
-@keyframes ld-t2 {
-  0%,
-  17.9% {
-    visibility: hidden;
-  }
-  18%,
-  29.9% {
-    visibility: visible;
-  }
-  30%,
-  100% {
-    visibility: hidden;
-  }
-}
-
-@keyframes ld-t4 {
-  0%,
-  29.9% {
-    visibility: hidden;
-  }
-  30%,
-  59.9% {
-    visibility: visible;
-  }
-  60%,
-  100% {
-    visibility: hidden;
-  }
-}
-
-@keyframes ld-t3 {
-  0%,
-  59.9% {
-    visibility: hidden;
-  }
-  60%,
-  97% {
-    visibility: visible;
-  }
-  97.1%,
-  100% {
-    visibility: hidden;
-  }
-}
-
-/* Chips pop in with a small spring and leave quickly. */
-@keyframes ld-c1 {
-  0%,
-  17.9% {
-    visibility: hidden;
-    transform: scale(0.6);
-  }
-  19% {
-    visibility: visible;
-    transform: scale(1.08);
-    animation-timing-function: var(--ease-out);
-  }
-  21%,
-  44% {
-    visibility: visible;
-    transform: scale(1);
-  }
-  46%,
-  100% {
-    visibility: hidden;
-    transform: scale(0.6);
-  }
-}
-
-@keyframes ld-c2 {
-  0%,
-  31.9% {
-    visibility: hidden;
-    transform: scale(0.6);
-  }
-  33% {
-    visibility: visible;
-    transform: scale(1.08);
-  }
-  35%,
-  57% {
-    visibility: visible;
-    transform: scale(1);
-  }
-  59%,
-  100% {
-    visibility: hidden;
-    transform: scale(0.6);
-  }
-}
-
-@keyframes ld-c3 {
-  0%,
-  60.9% {
-    visibility: hidden;
-    transform: scale(0.6);
-  }
-  62% {
-    visibility: visible;
-    transform: scale(1.08);
-  }
-  64%,
-  95% {
-    visibility: visible;
-    transform: scale(1);
-  }
-  97%,
-  100% {
-    visibility: hidden;
-    transform: scale(0.6);
-  }
-}
-
-@keyframes ld-press {
-  0%,
-  77% {
-    transform: none;
-    box-shadow: var(--shadow-accent);
-  }
-  79% {
-    transform: scale(0.94);
-  }
-  81%,
-  100% {
-    transform: none;
-    box-shadow: 0 0 0 14px rgba(107, 131, 255, 0);
-  }
-}
-
-@media (max-width: 700px) {
-  .ld-stage {
-    aspect-ratio: 4 / 5;
-  }
-
-  .ld-scene {
-    padding: 6%;
-  }
-
-  .ld-work {
-    grid-template-columns: minmax(0, 1fr);
-    align-content: center;
-    gap: 6%;
-  }
-
-  .ld-panel {
-    min-height: 64px;
-    justify-items: stretch;
-  }
-
-  .ld-btn {
-    justify-self: start;
-  }
-
-  .ld-compare {
-    width: 100%;
-    height: auto;
-    align-self: center;
-  }
-
-  /* The floating chips and the long cursor tag do not fit on a phone: the status moves to one pill on top. */
-  .c1,
-  .c2,
-  .ld-tag {
-    display: none;
-  }
-
-  .c3 {
-    top: 10px;
-    margin-left: 0;
-    left: 10px;
-    right: 10px;
-    text-align: center;
-    white-space: normal;
-  }
-}
-
-/* Phones: the plain tool cards elsewhere become one-line rows; the showcase cards keep their picture on top. */
-@media (max-width: 560px) {
-  .showcase-card strong {
-    align-self: auto;
-    font-size: 17px;
-  }
-
-  .showcase-card p {
-    font-size: 13.5px;
-  }
-
-  .showcase-card .tool-card-link {
-    gap: 6px;
-    font-size: 12.5px;
-  }
-
-  .showcase-card .tool-card-link svg {
-    width: 14px;
-    height: 14px;
-  }
-
-  .sc-pill {
-    top: 8px;
-    padding: 4px 8px 5px;
-  }
-
-  .sc-pill-before {
-    left: 8px;
-  }
-
-  .sc-pill-after {
-    right: 8px;
-  }
-}
-
-/* Printing and PDF export: no scroll-driven or looping animation, so nothing below the fold comes out blank. */
-@media print {
-  *,
-  *::before,
-  *::after {
-    animation: none !important;
-    transition: none !important;
-  }
-
-  .ld-cursor,
-  .ld-chip:not(.c3) {
-    display: none;
   }
 }
 
@@ -1158,5 +232,183 @@
 @media (max-width: 600px) {
   .fm-grid {
     grid-template-columns: minmax(0, 1fr);
+  }
+}
+
+/* ---------- The home page is still ----------
+   Nothing on it animates, glides or lifts, the shared header included. Other pages keep the motion in motion.css. */
+:root:has(.home-page) {
+  scroll-behavior: auto;
+}
+
+:root:has(.home-page) *,
+:root:has(.home-page) *::before,
+:root:has(.home-page) *::after,
+:root:has(.home-page)::view-transition-group(*),
+:root:has(.home-page)::view-transition-old(*),
+:root:has(.home-page)::view-transition-new(*) {
+  animation: none !important;
+  transition: none !important;
+}
+
+:root:has(.home-page) :is(.button, .header-cta, .tool-card, .guide-card, .popular-list a, .menu-button, .chip, .nav-dropdown-link):is(:hover, :active),
+:root:has(.home-page) :is(.button, .header-cta, .tool-card, .guide-card, .popular-list a, .nav-dropdown-all):hover :is(svg, .tool-card-icon) {
+  transform: none !important;
+}
+
+:root:has(.home-page) :is(.button-primary, .header-cta)::after,
+:root:has(.home-page) :is(.tool-card, .guide-card)::before {
+  display: none;
+}
+
+/* ---------- One rhythm for every section ---------- */
+.home-page {
+  --home-gap: var(--space-12);
+  padding-bottom: var(--home-gap);
+}
+
+.home-page > :is(.section, .cta-band) {
+  margin-block: var(--home-gap) 0;
+  padding-block: 0;
+}
+
+.home-page > .cta-band {
+  padding-block: var(--space-9);
+}
+
+.home-page > .trust-row {
+  margin-top: var(--space-6);
+}
+
+/* Heading, then its text underneath; a "see all" link sits to the right of the heading. */
+.home-page .section-head {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto;
+  align-items: center;
+  gap: var(--space-3) var(--space-6);
+  margin: 0 0 var(--space-7);
+}
+
+.home-page .section-head > * {
+  grid-column: 1;
+}
+
+.home-page .section-head > .text-link {
+  grid-area: 1 / 2;
+}
+
+.home-page .section-head p {
+  max-width: 680px;
+  margin: 0;
+}
+
+.home-page :is(.section-head, .cta-band) h2 {
+  margin: 0;
+  font-size: clamp(28px, 3.2vw, 40px);
+  line-height: 1.15;
+  letter-spacing: -0.035em;
+}
+
+.home-page .cta-band p {
+  margin-top: var(--space-3);
+}
+
+.home-page .tool-group + .tool-group {
+  margin-top: var(--space-9);
+}
+
+.home-page .tool-card {
+  min-height: 0;
+}
+
+/* The formats block is a grid with its own gap, so its heading needs less room below. */
+.home-page .format-summary .section-head {
+  margin-bottom: var(--space-1);
+}
+
+.home-page .tool-group-head h3 {
+  margin: 0;
+  font-size: 20px;
+  letter-spacing: -0.02em;
+}
+
+/* One card: same border, corner, padding and type for tools, features and guides. */
+.home-page :is(.tool-grid, .feature-grid) {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: var(--space-4);
+}
+
+.home-page :is(.feature-card, .guide-card) {
+  padding: var(--space-5);
+  border: 1px solid var(--line);
+  border-radius: var(--radius-lg);
+  background: var(--card);
+}
+
+.home-page :is(.tool-card, .feature-card, .guide-card) strong {
+  font-size: 17px;
+  line-height: 1.3;
+  letter-spacing: -0.02em;
+}
+
+.home-page :is(.tool-card, .feature-card, .guide-card) p {
+  margin: 0;
+  color: var(--muted);
+  font-size: 14px;
+  line-height: 1.6;
+}
+
+.feature-card {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: var(--space-3);
+}
+
+.feature-icon {
+  display: grid;
+  place-items: center;
+  width: 42px;
+  height: 42px;
+  border-radius: var(--radius);
+  background: var(--accent-soft);
+  color: var(--accent-strong);
+}
+
+@media (max-width: 960px) {
+  .home-page :is(.tool-grid, .feature-grid) {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+}
+
+@media (max-width: 640px) {
+  .home-page {
+    --home-gap: var(--space-9);
+  }
+
+  .home-page :is(.tool-grid, .feature-grid) {
+    grid-template-columns: minmax(0, 1fr);
+    gap: var(--space-3);
+  }
+
+  .home-page .section-head {
+    grid-template-columns: minmax(0, 1fr);
+    margin-bottom: var(--space-6);
+  }
+
+  .home-page .section-head > .text-link {
+    grid-area: auto;
+    justify-self: start;
+  }
+}
+
+/* Printing and PDF export: no scroll-driven or looping animation, so nothing below the fold comes out blank. */
+@media print {
+  *,
+  *::before,
+  *::after {
+    animation: none !important;
+    transition: none !important;
   }
 }

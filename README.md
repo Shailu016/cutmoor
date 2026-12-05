@@ -63,26 +63,20 @@ npm run preview  # serve the built dist/ with pretty URLs
   The samples are drawn in code, not filmed (a sunset over a mountain lake
   with a synthesized soundtrack; `node scripts/make-sample.mjs` re-makes them),
   and the page says so. A unit test checks their sizes
-  against the files on disk.
-- Until a visitor presses Try it live, the screen plays a **recording** of that
-  exact run (`public/walkthroughs/*.mp4`), labelled as a recording. Re-make the
-  clips with `node scripts/capture-walkthroughs.mjs` (see the script header)
-  whenever the demo screen, the samples, or a tool's settings change, and raise
-  `MEDIA_VERSION` in `src/lib/samples.ts`: these files are cached for a week under
-  fixed names, so the version in the URL is what makes visitors fetch the new ones.
-- The **home-page tool cards and the "See it work" loop** (`src/components/home/`) show real output, not mock-ups.
-  Each card plays its tool's change: a crop frame closes in, a sideways clip turns upright, trim brackets close, a
-  file-size bar shrinks. The sources are our own scenes, drawn in code (`scripts/card-scenes.js`, rendered by
+  against the files on disk. Before a run the screen shows
+  `sample-poster.webp`, the sample photo scaled to 960×540.
+- **The home page is still:** no animation, recordings or hover movement. The
+  rules are at the end of `src/showcase.css` and apply only while the home page
+  is on screen.
+- **Card pictures** (`public/cards/*.webp`, shown on the Benchmarks page) are real tool output, not mock-ups.
+  The sources are our own scenes, drawn in code (`scripts/card-scenes.js`, rendered by
   `node scripts/make-card-sources.mjs` into the git-ignored `.team/card-sources/`). `node scripts/make-card-art.mjs`
   then drives the REAL tool pages on a production build, presses their own buttons, and saves each tool's actual output
-  as `public/cards/*.webp` plus every number a card shows in `src/lib/card-art.generated.ts` (never edit that by hand).
-  The **Auto captions** card is made by `node scripts/make-captions-card.mjs` on a development server: it drives the
-  tool's real screen with the tool's own development stand-in engine (`?captions-test`, made-up sample words, because
-  the card is a UI demonstration rather than a model-quality benchmark), takes eight frames of the real live preview
-  (real caption overlay, real word highlight), and the card says "Sample captions".
+  as `public/cards/*.webp` plus every number in `src/lib/card-art.generated.ts` (never edit that by hand).
+  The **Auto captions** frames are made by `node scripts/make-captions-card.mjs` on a development server, with the
+  tool's own development stand-in engine (`?captions-test`, made-up sample words).
   Re-run both and raise `MEDIA_VERSION` when a tool's behaviour or the scenes change; `src/lib/card-art.test.ts` checks
-  that the data and the picture files agree. The pictures are built only when a card is near the screen
-  (`useNearScreen`), and the animations run only while it is on screen, so they stay out of the first load.
+  that the data and the picture files agree.
 - **Layout rule:** the demo may never move the page. The screen is always 16:9,
   its overlays are sized from its own width, and the control area has a fixed
   height. `scripts/verify/layout-shift.mjs` steps through every tab and state and

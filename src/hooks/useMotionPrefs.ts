@@ -14,13 +14,3 @@ export function usePrefersReducedMotion(): boolean {
   }, []);
   return reduced;
 }
-
-/** True when the browser reports a data-saver mode, so we should not start video by ourselves. */
-export function useSaveData(): boolean {
-  const [saveData, setSaveData] = useState(false);
-  useEffect(() => {
-    const connection = (navigator as Navigator & { connection?: { saveData?: boolean } }).connection;
-    setSaveData(Boolean(connection?.saveData));
-  }, []);
-  return saveData;
-}

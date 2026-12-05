@@ -26,8 +26,6 @@ const BUDGET = {
   captionsTotalGz: 500 * KB, // all captions-* chunks together
   toolsChunkGz: 30 * KB, // any one tools-* chunk (an editing tool, loaded only on its own page)
   toolsTotalGz: 120 * KB, // all tools-* chunks together
-  walkthroughVideo: 450 * KB, // each demo recording
-  walkthroughPoster: 60 * KB,
   samplesTotal: 5 * 1024 * KB,
 };
 
@@ -73,7 +71,7 @@ if (firstLoadJs > BUDGET.firstLoadJsGz) failures.push(`First-load JS is ${(first
 if (captionsGz > BUDGET.captionsTotalGz) failures.push(`Captions tool JS is ${(captionsGz / KB).toFixed(1)} KB gzip, over the ${BUDGET.captionsTotalGz / KB} KB budget`);
 if (css > BUDGET.cssGz) failures.push(`CSS is ${(css / KB).toFixed(1)} KB gzip, over the ${BUDGET.cssGz / KB} KB budget`);
 
-// Demo recordings and samples are lazy, but they are still bytes someone downloads.
+// Samples are lazy, but they are still bytes someone downloads.
 async function sizesIn(folder, pattern) {
   try {
     const names = (await readdir(join(dist, folder))).filter((name) => pattern.test(name));
@@ -81,13 +79,6 @@ async function sizesIn(folder, pattern) {
   } catch {
     return [];
   }
-}
-for (const clip of await sizesIn("walkthroughs", /\.mp4$/)) {
-  rows.push({ file: `walkthroughs/${clip.name}`, kind: "video", kb: (clip.size / KB).toFixed(1), gz: "-" });
-  if (clip.size > BUDGET.walkthroughVideo) failures.push(`walkthroughs/${clip.name}: ${(clip.size / KB).toFixed(0)} KB is over the ${BUDGET.walkthroughVideo / KB} KB clip limit`);
-}
-for (const poster of await sizesIn("walkthroughs", /\.(jpg|webp)$/)) {
-  if (poster.size > BUDGET.walkthroughPoster) failures.push(`walkthroughs/${poster.name}: ${(poster.size / KB).toFixed(0)} KB is over the ${BUDGET.walkthroughPoster / KB} KB poster limit`);
 }
 const samples = await sizesIn("samples", /./);
 const samplesTotal = samples.reduce((sum, item) => sum + item.size, 0);
