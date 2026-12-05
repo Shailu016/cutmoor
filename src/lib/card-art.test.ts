@@ -1,20 +1,19 @@
 import { existsSync, readFileSync, statSync } from "node:fs";
 import { resolve } from "node:path";
 import { describe, expect, it } from "vitest";
-import { caption } from "../components/home/ShowcaseCard";
 import { cardPicture } from "./card-art";
 import { CARD_ART } from "./card-art.generated";
 import { MEDIA_VERSION } from "./samples";
 import { TOOLS } from "./tools";
 
-/** The pictures on the home-page cards are real tool output (scripts/make-card-art.mjs). These tests keep the data and the files in step. */
+/** The card pictures (shown on the Benchmarks page) are real tool output (scripts/make-card-art.mjs). These tests keep the data and the files in step. */
 
 const picturePath = (slug: string, name: string) => resolve(process.cwd(), "public", "cards", `${slug}-${name}.webp`);
 
-describe("home-page card art", () => {
+describe("card art", () => {
   const entries = Object.entries(CARD_ART);
 
-  it("has art for at least the twelve cards on the home page", () => {
+  it("has art for at least twelve tools", () => {
     expect(entries.length).toBeGreaterThanOrEqual(12);
   });
 
@@ -60,19 +59,7 @@ describe("home-page card art", () => {
     }
   });
 
-  it.each(entries)("%s has a caption that says something true and contains no placeholder text", (slug, art) => {
-    const text = caption(slug, art);
-    expect(text.length).toBeGreaterThan(8);
-    expect(text).not.toMatch(/NaN|undefined|null|Infinity/);
-  });
-
-  it("states the saving on the size cards exactly as the files measure it", () => {
-    const art = CARD_ART["compress-image"];
-    const saved = Math.round((1 - art.afterBytes / art.beforeBytes) * 100);
-    expect(caption("compress-image", art)).toContain(`${saved}%`);
-  });
-
-  it("has an Auto captions card and no GIF to MP4 card on the home page", () => {
+  it("has Auto captions frames and no GIF to MP4 entry", () => {
     expect(CARD_ART["auto-captions"]?.mode).toBe("frames");
     expect(CARD_ART["gif-to-mp4"]).toBeUndefined();
   });

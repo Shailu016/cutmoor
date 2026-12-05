@@ -741,80 +741,6 @@ code {
   color: var(--accent);
 }
 
-/* ---------- Why / features ---------- */
-.why-section {
-  display: grid;
-  grid-template-columns: minmax(0, 1fr) minmax(0, 0.9fr);
-  gap: clamp(28px, 5vw, 72px);
-  align-items: start;
-  padding: clamp(28px, 5vw, 64px);
-  border-radius: var(--radius-xl);
-}
-
-.why-section .section-head h2,
-.why-section h2,
-.why-section h3 {
-  color: var(--panel-text);
-}
-
-.why-section .section-head p,
-.why-copy p {
-  color: var(--panel-muted);
-}
-
-.why-section .mono-label {
-  color: var(--panel-muted);
-}
-
-.why-copy h2 {
-  font-size: clamp(30px, 3.8vw, 48px);
-  margin: var(--space-3) 0 var(--space-5);
-  max-width: 620px;
-}
-
-.why-copy p {
-  max-width: 520px;
-  margin-bottom: var(--space-4);
-  font-size: 15px;
-}
-
-.feature-stack {
-  display: grid;
-  gap: 2px;
-  border: 1px solid var(--panel-line);
-  border-radius: var(--radius-lg);
-  background: var(--panel-2);
-  overflow: hidden;
-}
-
-.feature-card {
-  display: flex;
-  gap: var(--space-4);
-  padding: var(--space-5);
-  background: var(--panel);
-}
-
-.feature-icon {
-  display: grid;
-  place-items: center;
-  width: 42px;
-  height: 42px;
-  border-radius: 12px;
-  flex: none;
-}
-
-.feature-card strong {
-  display: block;
-  font-size: 15px;
-  margin-bottom: 5px;
-}
-
-.feature-card p {
-  color: var(--panel-muted);
-  font-size: 14px;
-  line-height: 1.6;
-}
-
 /* ---------- Guides ---------- */
 .guide-grid {
   display: grid;
@@ -2873,9 +2799,6 @@ html.page-anim main {
     display: block;
   }
 
-  .why-section .section-head {
-    align-items: flex-start;
-  }
 }
 
 @media (max-width: 720px) {
@@ -3316,27 +3239,6 @@ h4 {
   border-color: var(--accent);
 }
 
-/* ---------- Why / features ---------- */
-.why-section {
-  background: var(--panel);
-  color: var(--panel-text);
-}
-
-.why-section .text-link {
-  color: var(--brass);
-  border-color: rgba(255, 255, 255, 0.24);
-}
-
-.why-section .text-link:hover {
-  color: var(--brass);
-  border-color: var(--brass);
-}
-
-.feature-icon {
-  background: var(--accent-soft);
-  color: var(--brass);
-}
-
 /* ---------- Guides ---------- */
 .guide-card {
   border-color: var(--line);
@@ -3636,7 +3538,6 @@ h4 {
   }
 
   .guide-grid,
-  .why-section,
   .tool-workbench,
   .article-layout,
   .legal-layout {
@@ -3723,7 +3624,6 @@ h4 {
   }
 
   .guide-grid,
-  .why-section,
   .legal-layout,
   .tool-workbench,
   .article-layout {
@@ -3943,34 +3843,7 @@ h4 {
   box-shadow: var(--shadow);
 }
 
-@keyframes cutmoor-rise {
-  from {
-    opacity: 0;
-    transform: translateY(14px);
-  }
-  to {
-    opacity: 1;
-    transform: none;
-  }
-}
-
-.hero-copy > *,
-.hero-visual {
-  animation: cutmoor-rise 0.6s cubic-bezier(0.2, 0.7, 0.2, 1) both;
-}
-
-.hero-copy > *:nth-child(2) { animation-delay: 0.06s; }
-.hero-copy > *:nth-child(3) { animation-delay: 0.12s; }
-.hero-copy > *:nth-child(4) { animation-delay: 0.18s; }
-.hero-copy > *:nth-child(5) { animation-delay: 0.24s; }
-.hero-visual { animation-delay: 0.2s; }
-
 @media (prefers-reduced-motion: reduce) {
-  .hero-copy > *,
-  .hero-visual {
-    animation: none;
-  }
-
   .tool-card,
   .guide-card,
   .popular-list a {

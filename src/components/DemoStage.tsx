@@ -3,9 +3,7 @@ import { flushSync } from "react-dom";
 import { Link } from "./Link";
 import { ArrowRight, Check, Download, Info, Loader2, Play, RotateCcw, TriangleAlert, X } from "lucide-react";
 import { ScreenMedia } from "./ScreenMedia";
-import { WalkthroughVideo } from "./WalkthroughVideo";
 import { useElapsed } from "../hooks/useElapsed";
-import { usePrefersReducedMotion } from "../hooks/useMotionPrefs";
 import { useImageJob } from "../hooks/useImageJob";
 import { useMediaJob } from "../hooks/useMediaJob";
 import {
@@ -22,9 +20,9 @@ import {
 import { baseName, extensionOf, formatBytes, formatDuration } from "../lib/format";
 import { compressToTarget, sourceLabel } from "../lib/image";
 import { compareSizes, formatElapsed, formatPercent } from "../lib/results";
-import { SAMPLE_CLIP, SAMPLE_PHOTO, sampleClipUrl, samplePhotoUrl } from "../lib/samples";
+import { SAMPLE_CLIP, SAMPLE_PHOTO, sampleClipUrl, samplePhotoUrl, samplePosterUrl } from "../lib/samples";
 
-type Mode = "walkthrough" | "live";
+type Mode = "preview" | "live";
 type Phase = "idle" | "loading" | "ready" | "working" | "done" | "error";
 type View = "before" | "after";
 
@@ -53,18 +51,17 @@ const LOAD_NOTEWORTHY_MS = 500;
  * The homepage demo. Layout rule: the screen is always 16:9 and the control
  * area has a fixed height, so no state, tab or result can move the page.
  * Every tab runs one real tool on a real sample, with the same settings as the
- * tool page. Until you press "Try it live", the screen plays a recording of
- * exactly that run, and says so.
+ * tool page. Nothing moves by itself: until you press "Try it live" the screen
+ * shows a still of the sample, and results are never autoplayed.
  */
 export function DemoStage() {
   const base = import.meta.env.BASE_URL;
-  const reducedMotion = usePrefersReducedMotion();
   const media = useMediaJob();
   const image = useImageJob();
 
   const [activeId, setActiveId] = useState<DemoId>("compress");
   const [optionId, setOptionId] = useState<string>(scenarioById("compress").defaultOption);
-  const [mode, setMode] = useState<Mode>("walkthrough");
+  const [mode, setMode] = useState<Mode>("preview");
   const [view, setView] = useState<View>("after");
   const [loading, setLoading] = useState(false);
   const [loadError, setLoadError] = useState<string | null>(null);
@@ -207,10 +204,10 @@ export function DemoStage() {
     void loadSample(scenario);
   };
 
-  const backToRecording = () => {
+  const backToPreview = () => {
     releaseThen(() => {
       resetAll();
-      setMode("walkthrough");
+      setMode("preview");
     });
   };
 
@@ -261,8 +258,8 @@ export function DemoStage() {
   return (
     <div className="demo" data-mode={mode} data-phase={phase}>
       <div className="demo-head">
-        <span className="mono-label">{live ? "Live demo" : "Walkthrough"}</span>
-        <span className="demo-note">{live ? "Running in this tab, on a real file." : "A recording of the live demo."}</span>
+        <span className="mono-label">{live ? "Live demo" : "Demo"}</span>
+        <span className="demo-note">{live ? "Running in this tab, on a real file." : "A still from the sample file."}</span>
       </div>
 
       <div className="demo-tabs" role="tablist" aria-label="Choose a tool to see">
@@ -286,14 +283,12 @@ export function DemoStage() {
 
       <div id="demo-panel" role="tabpanel" aria-labelledby={`demo-tab-${activeId}`} className="demo-panel">
         <div className="demo-screen">
-          {!live && <WalkthroughVideo id={scenario.id} label={scenario.toolName} />}
+          {!live && <img className="demo-media" src={samplePosterUrl(base)} alt="The sample used by this demo: a drawn sunset over a mountain lake" width={960} height={540} />}
 
           {live && !hold && source && phase !== "loading" && (
             <ScreenMedia
               kind={view === "after" && result ? result.kind : source.kind}
               url={view === "after" && result ? result.url : source.url}
-              playing={phase === "ready" || phase === "done"}
-              reducedMotion={reducedMotion}
               label={view === "after" && result ? `Result: ${result.name}` : `Sample: ${source.name}`}
             />
           )}
@@ -417,7 +412,7 @@ export function DemoStage() {
                   </button>
                 )}
                 {(phase === "ready" || phase === "done" || phase === "error") && (
-                  <button type="button" className="button button-ghost demo-button" onClick={backToRecording}>
+                  <button type="button" className="button button-ghost demo-button" onClick={backToPreview}>
                     <RotateCcw size={14} aria-hidden="true" /> Reset
                   </button>
                 )}

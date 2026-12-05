@@ -34,13 +34,18 @@ export const SAMPLE_PHOTO = {
 
 /**
  * The demo media is cached for a week under a fixed name, and a host's edge cache can hold an old
- * copy even after a deploy. Change this whenever the files in public/samples or
- * public/walkthroughs are re-made, so visitors fetch the new ones straight away.
+ * copy even after a deploy. Change this whenever the files in public/samples
+ * (or the card pictures) are re-made, so visitors fetch the new ones straight away.
  */
 export const MEDIA_VERSION = "2";
 
 export function sampleClipUrl(base: string): string {
   return `${base}${SAMPLE_CLIP.path}?v=${MEDIA_VERSION}`;
+}
+
+/** The still shown on the home demo before it runs: sample-photo.jpg, scaled down. */
+export function samplePosterUrl(base: string): string {
+  return `${base}samples/sample-poster.webp?v=${MEDIA_VERSION}`;
 }
 
 export function samplePhotoUrl(base: string): string {

@@ -4,8 +4,6 @@ import { ArrowRight, Check, MonitorPlay, ShieldCheck, Zap } from "lucide-react";
 import { AdSlot } from "../components/AdSlot";
 import { FormatSummary } from "../components/FormatSummary";
 import { DemoStage } from "../components/DemoStage";
-import { LiveDemo } from "../components/home/LiveDemo";
-import { ShowcaseCard } from "../components/home/ShowcaseCard";
 import { TrustRow } from "../components/home/TrustRow";
 import { Seo } from "../components/Seo";
 import { GUIDES } from "../content/guides";
@@ -47,16 +45,37 @@ const POPULAR_TASKS = [
 const HOME_VIDEO = ["compress", "auto-captions", "trim", "video-speed", "rotate-video", "resize"];
 const HOME_IMAGE = ["compress-image", "resize-image", "crop-image", "convert-image", "blur-image", "watermark-image"];
 
+const FEATURES = [
+  { Icon: ShieldCheck, title: "Private by architecture", text: "There is no upload endpoint. The encoder runs in the page, and the file is released when you close it." },
+  { Icon: Zap, title: "No queue, no account", text: "Open the page and start. The first video job loads the encoder once; the browser caches it for the next one." },
+  { Icon: MonitorPlay, title: "Built for feeds", text: "Presets for Reels, Shorts, TikTok, WhatsApp, Instagram posts, YouTube thumbnails, and link previews." },
+];
+
+function ToolCards({ tools }: { tools: ToolDef[] }) {
+  return (
+    <div className="tool-grid">
+      {tools.map((tool) => (
+        <Link key={tool.slug} className="tool-card" to={`/tools/${tool.slug}`}>
+          <span className={`tool-card-icon icon-${tool.accent}`}>
+            <ToolIcon icon={tool.icon} />
+          </span>
+          <strong>{tool.name}</strong>
+          <p>{tool.short}</p>
+        </Link>
+      ))}
+    </div>
+  );
+}
+
 export function HomePage() {
   const featuredGuides = FEATURED_GUIDES.map((slug) => GUIDES.find((guide) => guide.slug === slug)).filter(
     (guide): guide is (typeof GUIDES)[number] => Boolean(guide),
   );
 
   return (
-    <>
+    <div className="home-page">
       <Seo path="/" />
       <section className="hero hero-v3">
-        <div className="hero-glow" aria-hidden="true" />
         <div className="shell hero-split">
         <div className="hero-center">
           <h1>
@@ -97,8 +116,6 @@ export function HomePage() {
 
       <TrustRow />
 
-      <LiveDemo />
-
       <section className="section shell" id="tools">
         <div className="section-head">
           <div>
@@ -117,11 +134,7 @@ export function HomePage() {
               All {VIDEO_TOOLS.length} video tools <ArrowRight size={15} />
             </Link>
           </div>
-          <div className="tool-grid tool-grid-showcase">
-            {homeTools(HOME_VIDEO).map((tool, index) => (
-              <ShowcaseCard key={tool.slug} tool={tool} index={index} />
-            ))}
-          </div>
+          <ToolCards tools={homeTools(HOME_VIDEO)} />
         </div>
 
         <div className="tool-group" id="audio-tools-home">
@@ -131,17 +144,7 @@ export function HomePage() {
               All {AUDIO_TOOLS.length} audio tools <ArrowRight size={15} />
             </Link>
           </div>
-          <div className="tool-grid">
-            {AUDIO_TOOLS.slice(0, 6).map((tool) => (
-              <Link key={tool.slug} className="tool-card" to={`/tools/${tool.slug}`}>
-                <span className={`tool-card-icon icon-${tool.accent}`}>
-                  <ToolIcon icon={tool.icon} />
-                </span>
-                <strong>{tool.name}</strong>
-                <p>{tool.short}</p>
-              </Link>
-            ))}
-          </div>
+          <ToolCards tools={AUDIO_TOOLS.slice(0, 6)} />
         </div>
 
         <div className="tool-group" id="image-tools">
@@ -151,11 +154,7 @@ export function HomePage() {
               All {IMAGE_TOOLS.length} image tools <ArrowRight size={15} />
             </Link>
           </div>
-          <div className="tool-grid tool-grid-showcase">
-            {homeTools(HOME_IMAGE).map((tool, index) => (
-              <ShowcaseCard key={tool.slug} tool={tool} index={index} />
-            ))}
-          </div>
+          <ToolCards tools={homeTools(HOME_IMAGE)} />
         </div>
       </section>
 
@@ -198,55 +197,37 @@ export function HomePage() {
       </section>
 
       <section className="shell section">
-        <div className="why-section">
-          <div className="why-copy">
+        <div className="section-head">
+          <div>
             <h2>The upload is the slowest part. So we removed it.</h2>
-            <p>
-              Most converters take your file, put it on a server, queue it behind other jobs, and send back a link.
-              Cutmoor opens the file in your browser, encodes it with WebAssembly or the canvas API, and saves the
-              result straight to your downloads folder.
-            </p>
-            <p>
-              That means no upload wait, no storage bucket, and no third party holding a copy of your footage or photos.
-              It also means the limits are honest: your device's memory is the ceiling, not a subscription tier.
-            </p>
-            <Link className="text-link" to="/about">
-              How Cutmoor works <ArrowRight size={15} />
-            </Link>
-            <div className="changelog-links">
-              <Link className="text-link" to="/benchmarks">Benchmarks & methodology</Link>
-              <Link className="text-link" to="/changelog">Changelog</Link>
-            </div>
           </div>
-          <div className="feature-stack">
-            <div className="feature-card">
+          <p>
+            Most converters take your file, put it on a server, queue it behind other jobs, and send back a link.
+            Cutmoor opens the file in your browser, encodes it with WebAssembly or the canvas API, and saves the result
+            straight to your downloads folder.
+          </p>
+          <p>
+            That means no upload wait, no storage bucket, and no third party holding a copy of your footage or photos.
+            It also means the limits are honest: your device's memory is the ceiling, not a subscription tier.
+          </p>
+          <Link className="text-link" to="/about">
+            How Cutmoor works <ArrowRight size={15} />
+          </Link>
+        </div>
+        <div className="feature-grid">
+          {FEATURES.map(({ Icon, title, text }) => (
+            <div key={title} className="feature-card">
               <span className="feature-icon">
-                <ShieldCheck size={20} />
+                <Icon size={20} />
               </span>
-              <div>
-                <strong>Private by architecture</strong>
-                <p>There is no upload endpoint. The encoder runs in the page, and the file is released when you close it.</p>
-              </div>
+              <strong>{title}</strong>
+              <p>{text}</p>
             </div>
-            <div className="feature-card">
-              <span className="feature-icon">
-                <Zap size={20} />
-              </span>
-              <div>
-                <strong>No queue, no account</strong>
-                <p>Open the page and start. The first video job loads the encoder once; the browser caches it for the next one.</p>
-              </div>
-            </div>
-            <div className="feature-card">
-              <span className="feature-icon">
-                <MonitorPlay size={20} />
-              </span>
-              <div>
-                <strong>Built for feeds</strong>
-                <p>Presets for Reels, Shorts, TikTok, WhatsApp, Instagram posts, YouTube thumbnails, and link previews.</p>
-              </div>
-            </div>
-          </div>
+          ))}
+        </div>
+        <div className="changelog-links">
+          <Link className="text-link" to="/benchmarks">Benchmarks & methodology</Link>
+          <Link className="text-link" to="/changelog">Changelog</Link>
         </div>
       </section>
 
@@ -302,6 +283,6 @@ export function HomePage() {
           Open the toolkit <ArrowRight size={18} />
         </Link>
       </section>
-    </>
+    </div>
   );
 }

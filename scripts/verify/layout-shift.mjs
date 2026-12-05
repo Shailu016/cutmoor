@@ -1,7 +1,7 @@
 /**
  * Checks that the homepage demo never moves the page.
  *
- * Steps through every tab and every state (recording, loading, ready, working,
+ * Steps through every tab and every state (still preview, loading, ready, working,
  * done, before/after, reset), measuring the demo's size, the headline's
  * position and the browser's own layout-shift score at each step.
  *
@@ -89,12 +89,12 @@ const waitPhase = (phase, timeout = 300_000) =>
   page.waitForFunction((p) => document.querySelector(".demo")?.dataset.phase === p, { timeout }, phase);
 
 const tabs = await page.evaluate(() => [...document.querySelectorAll(".demo-tab")].map((t) => t.id.replace("demo-tab-", "")));
-await snap("initial (recording, compress)");
+await snap("initial (preview, compress)");
 
 const summary = [];
 for (const id of tabs) {
   await click(`#demo-tab-${id}`);
-  await snap(`${id}: tab (recording)`);
+  await snap(`${id}: tab (preview)`);
   await click(".demo-controls .button-primary", "Try it live");
   await page.waitForFunction(() => ["ready", "error"].includes(document.querySelector(".demo")?.dataset.phase), { timeout: 60_000 });
   await snap(`${id}: ready`);
@@ -125,7 +125,7 @@ for (const id of tabs) {
     await snap(`${id}: option changed`);
   }
   await click(".demo-controls .button-ghost", "Reset");
-  await snap(`${id}: reset (recording)`);
+  await snap(`${id}: reset (preview)`);
 }
 
 const cls = await page.evaluate(() => window.__cls);
