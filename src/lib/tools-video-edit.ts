@@ -114,15 +114,15 @@ export const VIDEO_EDIT_TOOLS: ToolDef[] = [
     name: "Reverse video",
     short: "Play a clip backwards, sound included.",
     title: "Reverse a video online: play it backwards",
-    description: "Reverse a short video so it plays from the last frame to the first, with the sound reversed too. Runs in your browser, no upload.",
+    description: "Reverse a video so it plays from the last frame to the first, with the sound reversed too. Runs in your browser, no upload.",
     intro:
-      "Play a clip backwards for a rewind effect. Cutmoor reverses the picture and the sound and saves a new MP4. Reversing needs the whole clip in memory at once, so it suits short clips; if a clip is too big the tool says so before it starts.",
+      "Play a clip backwards for a rewind effect. Cutmoor reverses the picture and the sound and saves a new MP4. The clip is reversed a few seconds at a time, so a long or full HD recording does not have to fit in memory all at once.",
     icon: "reverse",
     accent: "rose",
     keywords: ["reverse video", "play video backwards", "video reverser", "rewind video effect"],
     steps: [
-      { name: "Choose a short video", text: "Drop an MP4, MOV, WebM, MKV, or AVI file. Clips under a minute work best." },
-      { name: "Reverse", text: "Cutmoor checks the clip will fit in memory, then reverses the frames and the sound." },
+      { name: "Choose a video", text: "Drop an MP4, MOV, WebM, MKV, or AVI file." },
+      { name: "Reverse", text: "Cutmoor works from the end of the clip to the start, reversing the frames and the sound." },
       { name: "Download", text: "Save the reversed MP4." },
     ],
     faqs: [
@@ -131,9 +131,9 @@ export const VIDEO_EDIT_TOOLS: ToolDef[] = [
         answer: "MP4, MOV, WebM, MKV, and AVI files. The reversed video is saved as an MP4. It runs in your browser, so the clip is not uploaded and the result has no watermark.",
       },
       {
-        question: "Why is there a length limit?",
+        question: "How long can the video be?",
         answer:
-          "To play frames backwards the encoder must hold all of them in memory first. A minute of full HD video can need several gigabytes, more than a browser tab can use. Trim the clip or lower its resolution if the tool refuses.",
+          "There is no fixed limit: the clip is reversed a few seconds at a time. Long videos take longer, and the finished file still needs free space on your device. Files your browser cannot decode use a much slower method.",
       },
       {
         question: "Can I make a clip play forwards then backwards?",

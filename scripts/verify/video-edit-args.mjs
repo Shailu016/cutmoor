@@ -124,8 +124,8 @@ await page.evaluate(async (ONLY, RESET) => {
   await job("speed 4x (sound)", [withSound], "o.mp4", ({ names, infos }) => A.buildSpeedArgs({ input: names[0], output: "o.mp4", factor: 4, hasAudio: infos[0].hasAudio }), { expect: { dMin: 0.3, dMax: 0.9 } });
   await job("speed 2x (silent)", [silent], "o.mp4", ({ names, infos }) => A.buildSpeedArgs({ input: names[0], output: "o.mp4", factor: 2, hasAudio: infos[0].hasAudio }), { expect: { dMin: 0.3, dMax: 0.8 } });
   // ---- reverse / loop ----
-  await job("reverse (sound)", [withSound], "o.mp4", ({ names, infos }) => A.buildReverseArgs({ input: names[0], output: "o.mp4", hasAudio: infos[0].hasAudio }), { expect: { dMin: 1.8, dMax: 2.3 } });
-  await job("reverse (silent)", [silent], "o.mp4", ({ names, infos }) => A.buildReverseArgs({ input: names[0], output: "o.mp4", hasAudio: infos[0].hasAudio }), { expect: { dMin: 0.8, dMax: 1.3 } });
+  await job("reverse piece", [withSound], "o.mp4", ({ names }) => A.buildReversePieceArgs({ input: names[0], output: "o.mp4", start: 1, length: 1 }), { expect: { dMin: 0.8, dMax: 1.3 } });
+  await job("reverse sound", [withSound], "o.m4a", ({ names }) => A.buildReverseSoundArgs({ input: names[0], output: "o.m4a" }), { expect: { dMin: 1.8, dMax: 2.3 } });
   await job("loop x3 (sound)", [withSound], "o.mp4", ({ names, infos }) => A.buildLoopArgs({ input: names[0], output: "o.mp4", plays: 3, hasAudio: infos[0].hasAudio }), { expect: { dMin: 5.5, dMax: 6.6 } });
   await job("loop x2 (silent)", [silent], "o.mp4", ({ names, infos }) => A.buildLoopArgs({ input: names[0], output: "o.mp4", plays: 2, hasAudio: infos[0].hasAudio }), { expect: { dMin: 1.8, dMax: 2.4 } });
   // ---- GIF ----

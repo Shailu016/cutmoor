@@ -57,7 +57,7 @@ export const MORE_VIDEO_COMPAT: Record<string, ToolCompat> = {
     outputs: [MP4_OUT],
     codecs: "H.264 video with AAC audio at 160 kbps.",
     audio: "Reversed with the picture.",
-    limitations: [...VIDEO_NOTES, "Reversing holds every frame in memory, so the tool refuses clips that would need more than about 700 MB."],
+    limitations: [...VIDEO_NOTES, "Long clips take a while. Files the browser cannot decode use a much slower method, limited to 20 minutes when there is sound."],
   }),
   "loop-video": videoTool({
     outputs: [MP4_OUT],

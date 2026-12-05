@@ -2,6 +2,7 @@ import { NO_AUDIO_ROUTE_MESSAGE } from "./compress-engine";
 import { runFFmpeg } from "./ffmpeg";
 import { createOutputFileName, type CompressJob } from "./native-compress-core";
 import type { CompressWorkerMessage } from "./native-compress.worker";
+import type { ReverseJob } from "./native-reverse-core";
 
 export interface NativeCompressOptions {
   file: File;
@@ -26,7 +27,7 @@ export interface NativeCompressResult {
   release: () => Promise<void>;
 }
 
-function cancelled(): DOMException {
+export function cancelled(): DOMException {
   return new DOMException("The job was cancelled.", "AbortError");
 }
 
@@ -43,7 +44,7 @@ function removeStoredOnce(name: string | null): () => Promise<void> {
 }
 
 /** Sound the browser cannot decode (AC3, DTS and others) goes through the FFmpeg engine, which reads only the audio. */
-async function convertAudioWithFFmpeg(options: NativeCompressOptions): Promise<Blob> {
+export async function convertAudioWithFFmpeg(options: Pick<NativeCompressOptions, "file" | "audioKbps" | "signal" | "onProgress" | "onLog">): Promise<Blob> {
   try {
     return await runFFmpeg({
       file: options.file,
@@ -81,6 +82,18 @@ export async function compressNative(options: NativeCompressOptions): Promise<Na
     outputName: createOutputFileName(),
   };
 
+  return runInWorker(job, options);
+}
+
+export interface WorkerHandlers {
+  signal: AbortSignal;
+  onProgress: (value: number) => void;
+  onStatus: (text: string) => void;
+  onOutputBytes: (bytes: number) => void;
+}
+
+/** Runs one job in the video worker, and removes anything it stored if the job fails or is cancelled. */
+export async function runInWorker(job: CompressJob | ReverseJob, options: WorkerHandlers): Promise<NativeCompressResult> {
   const worker = new Worker(new URL("./native-compress.worker.ts", import.meta.url), { type: "module" });
   const releaseJob = removeStoredOnce(job.outputName);
   try {

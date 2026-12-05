@@ -1,4 +1,5 @@
 import { runCompression, type CompressJob } from "./native-compress-core";
+import { runReverse, type ReverseJob } from "./native-reverse-core";
 
 export type CompressWorkerMessage =
   | { type: "progress"; value: number }
@@ -9,18 +10,20 @@ export type CompressWorkerMessage =
   | { type: "failed"; message: string };
 
 const scope = self as unknown as {
-  onmessage: ((event: MessageEvent<CompressJob>) => void) | null;
+  onmessage: ((event: MessageEvent<CompressJob | ReverseJob>) => void) | null;
   postMessage: (message: CompressWorkerMessage) => void;
 };
 
 scope.onmessage = (event) => {
   const send = scope.postMessage.bind(scope);
-  runCompression(event.data, {
-    progress: (value) => send({ type: "progress", value }),
-    status: (text) => send({ type: "status", text }),
-    outputBytes: (value) => send({ type: "bytes", value }),
-    storageFile: (name) => send({ type: "storage", name }),
-  })
+  const job = event.data;
+  const events = {
+    progress: (value: number) => send({ type: "progress", value }),
+    status: (text: string) => send({ type: "status", text }),
+    outputBytes: (value: number) => send({ type: "bytes", value }),
+    storageFile: (name: string) => send({ type: "storage", name }),
+  };
+  ("kind" in job ? runReverse(job, events) : runCompression(job, events))
     .then(({ blob, storageName }) => send({ type: "done", blob, storageName }))
     .catch((error: unknown) => send({ type: "failed", message: error instanceof Error ? error.message : String(error) }));
 };
