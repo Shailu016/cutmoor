@@ -26,7 +26,7 @@ export interface SitePage {
 
 const UPDATED = "2026-11-11";
 /** The privacy policy was revised separately: analytics disclosure, the network check, and Cloudflare Web Analytics. */
-const PRIVACY_UPDATED = "2026-11-30";
+const PRIVACY_UPDATED = "2026-12-05";
 /** The About page was revised for native video processing, Add captions, and the public methodology. */
 const CAPTIONS_UPDATED = "2026-11-30";
 /** The Licences page was revised when the second speech model shipped. */
@@ -117,7 +117,7 @@ export const SITE_PAGES: SitePage[] = [
           "The site shows ads served by Google AdSense. Third-party vendors, including Google, use cookies and device identifiers to serve and measure ads based on your prior visits to this website and other websites.",
           "Google's use of advertising cookies enables it and its partners to serve ads based on your visits to this site and other sites on the internet. You can opt out of personalised advertising at any time in Google's Ads Settings (adssettings.google.com), or opt out of many third-party vendors at aboutads.info/choices.",
           "Google requires consent before personalised ads are shown to visitors in the EEA, the UK, and Switzerland. Where it applies, that consent is collected by Google's own certified consent message, and you can change your answer from the same message. Cutmoor does not pass your media to advertising partners, and the recorded network checks observed no request carrying a selected file or file name.",
-          "Tool and guide pages load third-party advertising scripts; the Add captions page does not. That is an important distinction: local processing is an application behavior, while Add captions also has browser-enforced CSP and cross-origin-isolation headers. The network checks below describe what was observed, not a guarantee about future third-party code.",
+          "Tool and guide pages load third-party advertising scripts; the Add captions page and the three recorder pages do not. That is an important distinction: local processing is an application behavior, while those pages also have browser-enforced security headers. The network checks below describe what was observed, not a guarantee about future third-party code.",
         ],
       },
       {
@@ -135,6 +135,13 @@ export const SITE_PAGES: SitePage[] = [
           "When the page first loaded, the browser also contacted Google (AdSense and its consent message). Those requests carry ordinary page and device information, not your files.",
           "On 21 November 2026 we repeated the check on all 34 then-current tools, adding a test file to each and running it. In the time we watched, no request carried a file or a file name, and no request body was larger than 850 characters. The requests to outside servers were Google (ads and its consent message), Cloudflare (visit counts) and, for the video tools that use the encoder, unpkg.com. The Add captions page makes no ad requests, and its browser security policy blocks the analytics script.",
           "This is a point-in-time check of the live site, not a promise about future versions. You can repeat it yourself: open your browser's developer tools, go to the Network tab, process a file, and look for any request that sends data out.",
+        ],
+      },
+      {
+        heading: "Screen, webcam, and voice recording",
+        paragraphs: [
+          "The screen recorder, webcam recorder, and voice recorder ask your browser for the screen, camera, or microphone only when you press the record button, and release it when you stop. The recording is made by your browser, held in the memory of the open tab, and saved only when you download it. We never receive it.",
+          "These three pages show no advertising and do not load the visit counter. Their security policy tells the browser to refuse connections to any other host.",
         ],
       },
       {

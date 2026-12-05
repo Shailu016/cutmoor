@@ -1,6 +1,10 @@
 import { IMAGE_EDIT_TOOLS } from "./tools-image-edit";
 import { VIDEO_EDIT_TOOLS } from "./tools-video-edit";
 import { AUDIO_TOOLS as AUDIO_TOOL_DEFS } from "./tools-audio";
+import { RECORD_TOOLS } from "./tools-record";
+import { IMAGE_MORE_TOOLS } from "./tools-image-more";
+import { VIDEO_MORE_TOOLS } from "./tools-video";
+import { GIF_TOOLS } from "./tools-gif";
 
 /** What a tool works on. Menus, the tools page and structured data group by it. */
 export type ToolKind = "video" | "audio" | "image";
@@ -10,7 +14,12 @@ export interface ToolFaq {
   answer: string;
 }
 
+/** Which text chunk a later tool's introduction, steps and questions live in. */
+export type PageGroup = "gif" | "video" | "image" | "record";
+
 export interface ToolDef {
+  /** Set when the long text is loaded separately; intro, steps and faqs are empty until it is. */
+  pages?: PageGroup;
   slug: string;
   kind: ToolKind;
   name: string;
@@ -52,6 +61,21 @@ export interface ToolDef {
     | "audio-speed"
     | "pitch"
     | "audio-reverse"
+    | "text"
+    | "filters"
+    | "fade"
+    | "columns"
+    | "pip"
+    | "freeze"
+    | "pdf"
+    | "rounded"
+    | "grid"
+    | "person"
+    | "dropper"
+    | "code"
+    | "screen"
+    | "camera"
+    | "mic"
     | "audio-join"
     | "silence";
   accent: string;
@@ -765,6 +789,7 @@ export const TOOLS: ToolDef[] = [
   ...VIDEO_EDIT_TOOLS,
   ...IMAGE_EDIT_TOOLS,
   ...AUDIO_TOOL_DEFS,
+  ...GIF_TOOLS, ...VIDEO_MORE_TOOLS, ...IMAGE_MORE_TOOLS, ...RECORD_TOOLS,
 ];
 
 export interface ToolCategory {
@@ -782,14 +807,19 @@ export interface ToolCategory {
  * toolkit reads as nine short lists instead of one long one.
  */
 export const TOOL_CATEGORIES: ToolCategory[] = [
-  { id: "video-compress", kind: "video", label: "Compress and cut", title: "Shrink, crop, and cut footage", slugs: ["compress", "resize", "trim"] },
+  { id: "video-compress", kind: "video", label: "Compress and cut", title: "Shrink, crop, and cut footage", slugs: ["compress", "resize", "trim", "crop-video"] },
   { id: "video-edit", kind: "video", label: "Edit", title: "Edit a clip", slugs: ["rotate-video", "video-speed", "reverse-video", "loop-video", "mute-video", "merge-videos", "watermark-video", "add-audio-to-video", "slideshow-maker"] },
-  { id: "video-convert", kind: "video", label: "Convert and extract", title: "Change the format or take a part out", slugs: ["convert", "gif-to-mp4", "compress-gif", "resize-gif", "audio", "frame"] },
+  { id: "video-look", kind: "video", label: "Picture and timing", title: "Change what is on screen", slugs: ["add-text-to-video", "video-filters", "fade-video", "blur-video", "video-volume", "change-fps", "freeze-frame", "side-by-side-video", "picture-in-picture"] },
+  { id: "video-convert", kind: "video", label: "Convert and extract", title: "Change the format or take a part out", slugs: ["convert", "gif-to-mp4", "compress-gif", "resize-gif", "audio", "frame", "video-to-frames"] },
+  { id: "video-gif", kind: "video", label: "GIF and animation", title: "Make and edit animated pictures", slugs: ["gif-maker", "crop-gif", "rotate-gif", "reverse-gif", "gif-speed", "gif-text", "gif-to-frames", "animated-webp", "apng-converter"] },
+  { id: "video-record", kind: "video", label: "Record", title: "Record your screen or camera", slugs: ["screen-recorder", "webcam-recorder"] },
   { id: "video-captions", kind: "video", label: "Captions", title: "Captions and subtitles", slugs: ["auto-captions", "captions"] },
   { id: "audio-edit", kind: "audio", label: "Cut and edit", title: "Cut, join, and tidy sound", slugs: ["audio-cutter", "join-audio", "remove-silence", "reverse-audio"] },
+  { id: "audio-record", kind: "audio", label: "Record", title: "Record from your microphone", slugs: ["voice-recorder"] },
   { id: "audio-sound", kind: "audio", label: "Volume, speed, and format", title: "Change how it sounds, or its format", slugs: ["audio-converter", "compress-audio", "change-volume", "audio-speed", "change-pitch"] },
-  { id: "image-size", kind: "image", label: "Resize and edit", title: "Resize, crop, and turn pictures", slugs: ["compress-image", "resize-image", "crop-image", "rotate-image"] },
-  { id: "image-convert", kind: "image", label: "Convert", title: "Fix the file format", slugs: ["convert-image", "heic-to-jpg"] },
+  { id: "image-size", kind: "image", label: "Resize and edit", title: "Resize, crop, and turn pictures", slugs: ["compress-image", "resize-image", "crop-image", "rotate-image", "round-corners", "image-filters"] },
+  { id: "image-convert", kind: "image", label: "Convert", title: "Fix the file format", slugs: ["convert-image", "heic-to-jpg", "image-to-pdf", "favicon-generator", "image-to-base64", "color-picker"] },
+  { id: "image-create", kind: "image", label: "Create", title: "Make something from your pictures", slugs: ["collage-maker", "combine-images", "meme-maker", "add-text-to-photo", "split-image-for-instagram", "passport-photo"] },
   { id: "image-privacy", kind: "image", label: "Privacy and marks", title: "Hide details and add your mark", slugs: ["remove-photo-metadata", "blur-image", "watermark-image"] },
 ];
 

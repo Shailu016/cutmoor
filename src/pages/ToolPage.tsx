@@ -23,6 +23,7 @@ import { ConvertImageTool } from "../tools/ConvertImageTool";
 import { HeicTool } from "../tools/HeicTool";
 import { guidesForTool } from "../content/guide-helpers";
 import { GUIDES } from "../content/guides";
+import { usePageText } from "../content/tool-pages";
 import { toolBySlug, toolsInCategory, TOOL_CATEGORIES, TOOLS } from "../lib/tools";
 import { NotFoundPage } from "./NotFoundPage";
 
@@ -78,6 +79,7 @@ export function ToolPage() {
   const { slug = "" } = useParams();
   const tool = toolBySlug(slug);
   const { body, status: articleStatus } = useToolArticle(slug);
+  const textReady = usePageText(slug);
 
   if (!tool) return <NotFoundPage />;
 
@@ -91,7 +93,7 @@ export function ToolPage() {
 
   return (
     <>
-      <Seo path={`/tools/${tool.slug}`} refresh={hasLongForm ? Boolean(body) : undefined} />
+      <Seo path={`/tools/${tool.slug}`} refresh={hasLongForm ? Boolean(body) : tool.pages ? textReady : undefined} />
       <div className="shell page">
         <nav className="breadcrumb" aria-label="Breadcrumb">
           <Link to="/">Home</Link>
@@ -103,7 +105,7 @@ export function ToolPage() {
 
         <header className="tool-hero">
           <div className="tool-hero-copy">
-            <h1>{tool.title}</h1>
+            <h1>{tool.title || tool.name}</h1>
             <p>{tool.intro}</p>
             <ul className="trust-list trust-inline" aria-label="What every tool includes">
               <li>
@@ -123,7 +125,7 @@ export function ToolPage() {
 
         <div className="tool-lower">
           <section className="tool-steps">
-            <h2>From file to download, with no upload bar</h2>
+            <h2>{tool.pages === "record" ? "From record to download, with no upload" : "From file to download, with no upload bar"}</h2>
             <ol className="steps">
               {tool.steps.map((step, index) => (
                 <li key={step.name} id={`step-${index + 1}`}>
@@ -139,7 +141,12 @@ export function ToolPage() {
 
           <aside className="tool-side-card" aria-label="Good to know">
             <h3>Good to know</h3>
-            {tool.kind === "image" ? (
+            {tool.pages === "record" ? (
+              <p>
+                Your browser's own recorder makes the file and holds it in this tab's memory. This page shows no ads.
+                Download the recording before you close the tab.
+              </p>
+            ) : tool.kind === "image" ? (
               <p>
                 Image work happens in a canvas in this tab. Photos above 16.7 megapixels are capped for browser safety,
                 JPG cannot store transparency, and the first HEIC conversion may download a one-time local decoder. Keep

@@ -60,7 +60,7 @@ export interface MediaJob {
    * encoder in order; the first should be the chosen file. With `probe`, `build` also receives what the encoder
    * found in each file (audio or not, length, frame rate).
    */
-  runMulti: (outputName: string, inputs: Array<File | Blob>, build: (inputs: JobInputs) => string[], options?: { probe?: boolean }) => Promise<void>;
+  runMulti: (outputName: string, inputs: Array<File | Blob>, build: (inputs: JobInputs) => string[], options?: { probe?: boolean; collect?: RegExp }) => Promise<void>;
   /** Runs work that reports its own progress, with the same result, error and cancel handling as other jobs. */
   runCustom: (outputName: string, work: (context: CustomJobContext) => Promise<CustomJobOutput>) => Promise<void>;
   cancel: () => void;
@@ -251,10 +251,10 @@ export function useMediaJob(): MediaJob {
   );
 
   const runMulti = useCallback(
-    async (outputName: string, inputs: Array<File | Blob>, build: (inputs: JobInputs) => string[], options?: { probe?: boolean }) => {
+    async (outputName: string, inputs: Array<File | Blob>, build: (inputs: JobInputs) => string[], options?: { probe?: boolean; collect?: RegExp }) => {
       if (!file || inputs.length === 0) return;
       await execute(outputName, (signal, onTimings, events) =>
-        runFFmpegJob({ inputs, outputName, build, probe: options?.probe, onTimings, onLog: events.onLog, onProgress: events.onProgress, signal }),
+        runFFmpegJob({ inputs, outputName, build, probe: options?.probe, collect: options?.collect, onTimings, onLog: events.onLog, onProgress: events.onProgress, signal }),
       );
     },
     [file, execute],

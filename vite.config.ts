@@ -110,8 +110,8 @@ function dropOnnxRuntimeWasm(): Plugin {
 /** Code that only the captions tool uses. Named `captions-*` so the size budget can treat it as lazy. */
 const CAPTIONS_CODE = /[\/](src[\/](lib[\/]captioning|components[\/]captions|tools[\/]AutoCaptionsTool|hooks[\/]useCaptionJob)|node_modules[\/](onnxruntime-web|mediabunny))[\/]?/;
 
-/** The editing tools added after the first set (src/tools/more and the pieces only they use). Named `tools-*` so the size budget can treat them as lazy. */
-const MORE_TOOLS_CODE = /[\/]src[\/](tools[\/](more|audio)|components[\/](Controls|MultiFileList|MarkSettings|PictureStage|audio)|lib[\/](video-edit-args|media-info|watermark|crop|exif|redact|picture-edit|audio-args|waveform))/;
+/** The editing tools added after the first set (src/tools/more, their page text, and the pieces only they use). Named `tools-*` so the size budget can treat them as lazy. */
+const MORE_TOOLS_CODE = /[\/]src[\/](content[\/](tool-pages[\/]|page-kit)|tools[\/](more|audio)|tools[\/]kit|lib[\/][a-z]+-more-args|components[\/](Controls|MultiFileList|MarkSettings|PictureStage|audio)|lib[\/](video-edit-args|media-info|watermark|crop|exif|redact|picture-edit|audio-args|waveform))/;
 
 export default defineConfig(async ({ command, mode }) => {
   const env = { ...loadEnv(mode, process.cwd(), ""), ...process.env };
@@ -148,7 +148,8 @@ export default defineConfig(async ({ command, mode }) => {
           if (id.includes("node_modules/lucide-react")) return "icons";
           // Guide articles are loaded one at a time, so each stays its own chunk. Only the small
           // index and the site pages share the "content" chunk.
-          if (id.includes("/src/content/") && !id.endsWith("/body.ts")) return "content";
+          // The text of the later tools loads with their pages, so it stays out of the first download.
+          if (id.includes("/src/content/") && !id.endsWith("/body.ts") && !/\/content\/(tool-pages\/|page-kit)/.test(id)) return "content";
           // The tool catalogue (names, page text, format tables) is data every page needs but that changes apart from
           // the app code, so it is its own cached chunk.
           if (/[\/]src[\/]lib[\/](tools|tools-[a-z-]+|formats|formats-[a-z-]+)\.ts$/.test(id)) return "catalog";
@@ -170,6 +171,8 @@ export default defineConfig(async ({ command, mode }) => {
   optimizeDeps: { exclude: ["@ffmpeg/ffmpeg", "@ffmpeg/util"] },
   test: {
     environment: "jsdom",
+    // Loads the text of the later tools, as the prerenderer does.
+    setupFiles: ["./src/test-setup.ts"],
     globals: true,
     // The seeded fuzz and oracle tests are CPU-heavy: they take 2-4 s alone and passed 5 s only on an idle machine.
     testTimeout: 30_000,

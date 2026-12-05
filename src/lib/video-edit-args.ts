@@ -78,25 +78,54 @@ export function buildSpeedArgs({ input, output, factor, hasAudio }: { input: str
 
 // ---- reverse and loop -------------------------------------------------------------------------------------
 
-/** Reversing holds every frame in memory. The estimate is what the decoded frames take, in bytes. */
-export function reverseMemoryEstimate({ width, height, fps, duration }: { width: number; height: number; fps: number; duration: number }): number {
-  return Math.ceil(width * height * 1.5 * Math.max(1, fps) * duration);
+// A browser with its own video codecs reverses in native-reverse-core.ts. These commands are the fallback: the clip
+// is reversed in short pieces, because the `reverse` filter holds every frame it is given in memory.
+
+const REVERSE_PIECE_BYTES = 200 * 1024 * 1024;
+
+/** How long each piece may be so that its decoded frames fit in memory. */
+export function reversePieceSeconds(width: number, height: number, fps: number): number {
+  const perSecond = Math.max(1, width * height * 1.5 * Math.max(1, fps));
+  return Math.max(0.5, Math.min(4, Math.floor((REVERSE_PIECE_BYTES / perSecond) * 2) / 2));
 }
 
-/** About 700 MB of decoded frames is where a browser tab starts to run out of memory. */
-export const REVERSE_MEMORY_LIMIT = 700 * 1024 * 1024;
+/** The pieces to reverse, last first, so joining them in this order plays the clip backwards. */
+export function reversePieces(duration: number, seconds: number): Array<{ start: number; length: number }> {
+  const pieces = [];
+  for (let end = duration; end > 0.001; end -= seconds) {
+    const start = Math.max(0, end - seconds);
+    pieces.push({ start: Math.round(start * 1000) / 1000, length: Math.round((end - start) * 1000) / 1000 });
+  }
+  return pieces;
+}
 
-export function buildReverseArgs({ input, output, hasAudio }: { input: string; output: string; hasAudio: boolean }): string[] {
-  const args = ["-i", input, "-vf", `reverse,${EVEN}`];
-  if (hasAudio) args.push("-af", "areverse");
-  args.push(...H264, ...(hasAudio ? AAC : ["-an"]), ...FASTSTART, "-y", output);
-  return args;
+export function buildReversePieceArgs({ input, output, start, length }: { input: string; output: string; start: number; length: number }): string[] {
+  return ["-ss", num(start), "-t", num(length), "-i", input, "-vf", `reverse,${EVEN}`, ...H264, "-an", "-y", output];
+}
+
+/** The sound alone is small enough to be reversed in one go. */
+export function buildReverseSoundArgs({ input, output }: { input: string; output: string }): string[] {
+  return ["-i", input, "-vn", "-af", "areverse", ...AAC, "-y", output];
+}
+
+/** Joins the reversed pieces without encoding them again, and adds the reversed sound. */
+export function buildReverseJoinArgs({ list, sound, output }: { list: string; sound: string | null; output: string }): string[] {
+  return ["-f", "concat", "-safe", "0", "-i", list, ...(sound ? ["-i", sound, "-map", "0:v:0", "-map", "1:a:0"] : []), "-c", "copy", ...FASTSTART, "-y", output];
 }
 
 /** `plays` is the total number of times the clip is shown, so 2 means the original and one repeat. */
 export function buildLoopArgs({ input, output, plays, hasAudio }: { input: string; output: string; plays: number; hasAudio: boolean }): string[] {
   const repeats = Math.max(0, Math.round(plays) - 1);
   return ["-stream_loop", String(repeats), "-i", input, "-vf", EVEN, ...H264, ...(hasAudio ? AAC : ["-an"]), ...FASTSTART, "-y", output];
+}
+
+/**
+ * For a clip that is already H.264 (with AAC sound or none): repeats it without encoding anything again, which takes
+ * seconds instead of many minutes and loses no quality.
+ */
+export function buildLoopCopyArgs({ input, output, plays }: { input: string; output: string; plays: number }): string[] {
+  const repeats = Math.max(0, Math.round(plays) - 1);
+  return ["-stream_loop", String(repeats), "-i", input, "-map", "0:v:0", "-map", "0:a:0?", "-c", "copy", ...FASTSTART, "-y", output];
 }
 
 // ---- GIF --------------------------------------------------------------------------------------------------

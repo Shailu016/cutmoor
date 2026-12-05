@@ -26,7 +26,7 @@ function previewKind(name: string): PreviewKind {
  * inside itself, so no state (waiting, ready, working, done, failed) can move
  * the page.
  */
-export function JobPanel({ job, idleHint }: { job: MediaJob; idleHint: string }) {
+export function JobPanel({ job, idleHint, noEncoder }: { job: MediaJob; idleHint: string; noEncoder?: boolean }) {
   const { phase, progress, result, error, logs, file, meta, previewUrl, startedAt, wasCancelled, cancel, clear, status, outputBytes } = job;
   const loadingEncoder = phase === "working" && progress === 0 && !status;
   // Progress is only shown as a percentage when the encoder can measure it: it needs the source duration.
@@ -137,7 +137,7 @@ export function JobPanel({ job, idleHint }: { job: MediaJob; idleHint: string })
             )}
             <div className="job-trust">
               <ShieldCheck size={16} />
-              <span>The first run loads the encoder once. Later runs start faster.</span>
+              <span>{noEncoder ? "Your file is processed on your device and is never uploaded." : "The first run loads the encoder once. Later runs start faster."}</span>
             </div>
           </>
         )}

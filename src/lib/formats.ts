@@ -296,8 +296,12 @@ TOOL_COMPAT["heic-to-jpg"] = {
 
 Object.assign(TOOL_COMPAT, MORE_VIDEO_COMPAT, MORE_IMAGE_COMPAT, AUDIO_COMPAT);
 
+/** Browser notes of the later tools, filled with their page text (see content/tool-pages.ts). */
+export const BROWSER_NOTES: Record<string, string> = {};
+
 /** The browser features a tool depends on. */
 export function browserRequirement(slug: string): string {
+  if (BROWSER_NOTES[slug]) return BROWSER_NOTES[slug];
   if (slug === "captions") return "Any modern browser. Captions are converted as plain text.";
   if (AUDIO_SLUGS.has(slug)) return AUDIO_BROWSER_NOTE;
   return IMAGE_TOOL_SLUGS.has(slug) || MORE_IMAGE_SLUGS.has(slug) ? IMAGE_BROWSER_NOTE : VIDEO_BROWSER_NOTE;

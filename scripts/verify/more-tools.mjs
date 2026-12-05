@@ -210,13 +210,7 @@ const flows = {
     await waitDone();
     check("slideshow-maker", "3 pictures, 3 s each, 0.5 s fades, 1920x1080", await inspect(), { width: near(1920, 0), height: near(1080, 0), duration: near(8, 0.4) });
   },
-  "reverse-too-big": async () => {
-    // A real clip from the repo, reversed: proves the sample (with its own audio) works, and the size guard stays quiet for it.
-    await upload('input[type="file"]', F.sample);
-    await page.waitForSelector(".settings-card");
-  },
 };
-delete flows["reverse-too-big"];
 
 for (const slug of Object.keys(flows)) {
   if (ONLY.length && !ONLY.includes(slug)) continue;

@@ -31,7 +31,7 @@ export interface CompressOutput {
   storageName: string | null;
 }
 
-interface OutputSink {
+export interface OutputSink {
   stream: WritableStream<StreamTargetChunk>;
   storageName: string | null;
   finish: () => Promise<Blob>;
@@ -41,11 +41,11 @@ interface OutputSink {
 const MP4 = "video/mp4";
 export const OUTPUT_FILE_PREFIX = "cutmoor-output-";
 /** Below this the result is small enough to hold as pieces in the browser's own storage. */
-const USE_DISK_FROM_BYTES = 64 * 1024 * 1024;
-const WRITE_CHUNK_BYTES = 4 * 1024 * 1024;
-const REPORT_EVERY_MS = 500;
-const MAX_ENCODER_QUEUE = 6;
-const MAX_UNWRITTEN_PACKETS = 24;
+export const USE_DISK_FROM_BYTES = 64 * 1024 * 1024;
+export const WRITE_CHUNK_BYTES = 4 * 1024 * 1024;
+export const REPORT_EVERY_MS = 500;
+export const MAX_ENCODER_QUEUE = 6;
+export const MAX_UNWRITTEN_PACKETS = 24;
 const KEYFRAME_SECONDS = 5;
 /** Long or low-bitrate videos gain more from clean frames than from extra ones. */
 const LONG_VIDEO_SECONDS = 20 * 60;
@@ -101,7 +101,7 @@ async function removeOwnOutput(folder: FileSystemDirectoryHandle, name: string):
   await folder.removeEntry(name).catch(() => undefined);
 }
 
-async function diskSink(outputName: string, expectedBytes: number, onBytes: (bytes: number) => void, events: CompressEvents): Promise<OutputSink | null> {
+export async function diskSink(outputName: string, expectedBytes: number, onBytes: (bytes: number) => void, events: CompressEvents): Promise<OutputSink | null> {
   if (!hasOpfs()) return null;
   // Announce the already-allocated name before the first await, including while createWritable is deferred.
   events.storageFile(outputName);
@@ -153,7 +153,7 @@ async function diskSink(outputName: string, expectedBytes: number, onBytes: (byt
   };
 }
 
-function memorySink(onBytes: (bytes: number) => void): OutputSink {
+export function memorySink(onBytes: (bytes: number) => void): OutputSink {
   const pieces = new SparseBlobBuilder();
   return {
     storageName: null,
@@ -168,9 +168,9 @@ function memorySink(onBytes: (bytes: number) => void): OutputSink {
   };
 }
 
-const even = (value: number) => Math.max(2, Math.round(value / 2) * 2);
+export const even = (value: number) => Math.max(2, Math.round(value / 2) * 2);
 
-async function pickH264Config(width: number, height: number, kbps: number, framerate: number): Promise<VideoEncoderConfig> {
+export async function pickH264Config(width: number, height: number, kbps: number, framerate: number): Promise<VideoEncoderConfig> {
   const levels = height <= 720 && width <= 1280 ? ["1f", "28", "33"] : height <= 1080 && width <= 1920 ? ["28", "33"] : ["33", "34"];
   // The device's video hardware first, then whatever the browser can offer. A job never fails just because
   // hardware is missing, and hardware encoders differ in quality, so the result is checked rather than assumed.
@@ -203,7 +203,7 @@ async function canCopyAudio(job: CompressJob): Promise<boolean> {
 }
 
 /** Some browsers (Firefox, many phones) cannot encode AAC. Their encoder is then added from a small package, loaded only now. */
-async function ensureAacEncoder(): Promise<void> {
+export async function ensureAacEncoder(): Promise<void> {
   const { canEncodeAudio } = await import("mediabunny");
   if (await canEncodeAudio("aac").catch(() => false)) return;
   const { registerAacEncoder } = await import("@mediabunny/aac-encoder");

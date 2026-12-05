@@ -79,9 +79,14 @@ const notFound: PageMeta = {
   nofollow: true,
 };
 
+// Read on use: the later tools get their title and description when their page text loads.
 const toolPages: PageMeta[] = TOOLS.map((tool) => ({
-  title: tool.title,
-  description: tool.description,
+  get title() {
+    return tool.title || tool.name;
+  },
+  get description() {
+    return tool.description || tool.short;
+  },
   path: `/tools/${tool.slug}`,
 }));
 
@@ -278,7 +283,7 @@ export function jsonLdForPath(pathname: string): Record<string, unknown> {
         "@id": `${canonicalFor(`/tools/${tool.slug}`)}#app`,
         name: tool.name,
         url: canonicalFor(`/tools/${tool.slug}`),
-        description: tool.description,
+        description: tool.description || tool.short,
       })),
       mainEntity: {
         "@type": "ItemList",

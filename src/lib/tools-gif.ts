@@ -1,0 +1,88 @@
+import type { ToolDef } from "./tools";
+import { entry } from "./tool-entry";
+
+
+/** GIF and animation tools. Their titles and page text are in content/tool-pages/gif.ts. */
+export const GIF_TOOLS: ToolDef[] = [
+  entry("video", "gif", {
+    slug: "gif-maker",
+    name: "GIF maker",
+    short: "Turn several pictures into one animated GIF.",
+    icon: "gif",
+    accent: "violet",
+    keywords: ["gif maker", "images to gif", "make a gif from photos", "png to gif animation"],
+    related: ["gif-text", "compress-gif", "slideshow-maker"],
+  }),
+  entry("video", "gif", {
+    slug: "crop-gif",
+    name: "Crop GIF",
+    short: "Cut an animated GIF to the part that matters.",
+    icon: "image-crop",
+    accent: "sky",
+    keywords: ["crop gif", "cut gif", "trim gif edges", "gif cropper"],
+    related: ["resize-gif", "compress-gif", "rotate-gif"],
+  }),
+  entry("video", "gif", {
+    slug: "rotate-gif",
+    name: "Rotate or flip GIF",
+    short: "Turn a GIF sideways or mirror it.",
+    icon: "rotate",
+    accent: "gold",
+    keywords: ["rotate gif", "flip gif", "mirror gif", "turn gif sideways"],
+    related: ["crop-gif", "reverse-gif", "rotate-video"],
+  }),
+  entry("video", "gif", {
+    slug: "reverse-gif",
+    name: "Reverse GIF",
+    short: "Play an animated GIF backwards.",
+    icon: "reverse",
+    accent: "lime",
+    keywords: ["reverse gif", "gif backwards", "boomerang gif", "rewind gif"],
+    related: ["gif-speed", "reverse-video", "gif-to-frames"],
+  }),
+  entry("video", "gif", {
+    slug: "gif-speed",
+    name: "GIF speed",
+    short: "Make a GIF faster or slower.",
+    icon: "speed",
+    accent: "violet",
+    keywords: ["gif speed", "speed up gif", "slow down gif", "change gif speed"],
+    related: ["reverse-gif", "video-speed", "compress-gif"],
+  }),
+  entry("video", "gif", {
+    slug: "gif-text",
+    name: "Add text to GIF",
+    short: "Put a caption on an animated GIF.",
+    icon: "captions",
+    accent: "sky",
+    keywords: ["add text to gif", "gif caption", "gif meme maker", "write on gif"],
+    related: ["gif-maker", "crop-gif", "watermark-video"],
+  }),
+  entry("video", "gif", {
+    slug: "gif-to-frames",
+    name: "GIF frame splitter",
+    short: "Save every frame of a GIF as a picture.",
+    icon: "frame",
+    accent: "gold",
+    keywords: ["gif to frames", "split gif", "extract gif frames", "gif to png"],
+    related: ["gif-maker", "frame", "compress-gif"],
+  }),
+  entry("video", "gif", {
+    slug: "animated-webp",
+    name: "Animated WebP and GIF",
+    short: "Convert animated WebP to GIF, or GIF to WebP.",
+    icon: "convert",
+    accent: "lime",
+    keywords: ["webp to gif", "gif to webp", "animated webp converter", "webp sticker to gif"],
+    related: ["apng-converter", "gif-to-mp4", "convert-image"],
+  }),
+  entry("video", "gif", {
+    slug: "apng-converter",
+    name: "APNG converter",
+    short: "Convert GIF to animated PNG, or back.",
+    icon: "image-convert",
+    accent: "violet",
+    keywords: ["apng converter", "gif to apng", "apng to gif", "animated png"],
+    related: ["animated-webp", "gif-maker", "compress-gif"],
+  }),
+];

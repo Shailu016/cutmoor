@@ -44,7 +44,11 @@ describe("buildConvertArgs", () => {
 
   it("builds a palette-based GIF at 12 fps and 640 px", () => {
     const args = buildConvertArgs({ ...base, format: "gif" });
-    expect(args[args.indexOf("-vf") + 1]).toContain("fps=12,scale=640:-1");
+    const graph = args[args.indexOf("-filter_complex") + 1];
+    expect(graph).toContain("fps=12,scale=640:-1");
+    // Splitting one read would buffer the whole video in memory, so the input is read twice instead.
+    expect(graph).not.toContain("split");
+    expect(args.filter((arg) => arg === "-i")).toHaveLength(2);
     expect(args).toContain("-loop");
   });
 

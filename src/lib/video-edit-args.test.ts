@@ -4,16 +4,19 @@ import {
   buildAddAudioArgs,
   buildGifArgs,
   buildLoopArgs,
+  buildLoopCopyArgs,
   buildMergeArgs,
   buildMuteArgs,
-  buildReverseArgs,
+  buildReverseJoinArgs,
+  buildReversePieceArgs,
+  buildReverseSoundArgs,
   buildRotateArgs,
   buildSlideshowArgs,
   buildSpeedArgs,
   buildWatermarkArgs,
   overlayPosition,
-  reverseMemoryEstimate,
-  REVERSE_MEMORY_LIMIT,
+  reversePieces,
+  reversePieceSeconds,
   rotateFilters,
   slideshowLength,
 } from "./video-edit-args";
@@ -75,15 +78,28 @@ describe("buildSpeedArgs", () => {
 });
 
 describe("reverse and loop", () => {
-  it("estimates the memory of the decoded frames", () => {
-    const small = reverseMemoryEstimate({ width: 320, height: 180, fps: 24, duration: 2 });
-    expect(small).toBeLessThan(REVERSE_MEMORY_LIMIT);
-    const big = reverseMemoryEstimate({ width: 1920, height: 1080, fps: 30, duration: 60 });
-    expect(big).toBeGreaterThan(REVERSE_MEMORY_LIMIT);
+  it("repeats an H.264 clip without encoding it again", () => {
+    const args = buildLoopCopyArgs({ input: "i", output: "o", plays: 3 });
+    expect(args.join(" ")).toContain("-stream_loop 2 -i i");
+    expect(args.join(" ")).toContain("-c copy");
+    expect(args).not.toContain("libx264");
   });
-  it("reverses sound only when there is sound", () => {
-    expect(buildReverseArgs({ input: "i", output: "o", hasAudio: true })).toContain("areverse");
-    expect(buildReverseArgs({ input: "i", output: "o", hasAudio: false })).not.toContain("areverse");
+  it("covers the whole clip in pieces, last first, with no gap or overlap", () => {
+    const pieces = reversePieces(10.5, 4);
+    expect(pieces).toEqual([{ start: 6.5, length: 4 }, { start: 2.5, length: 4 }, { start: 0, length: 2.5 }]);
+  });
+  it("keeps each piece small enough for memory, whatever the resolution", () => {
+    for (const [w, h] of [[640, 360], [1080, 1920], [3840, 2160]]) {
+      const seconds = reversePieceSeconds(w, h, 30);
+      expect(seconds).toBeGreaterThanOrEqual(0.5);
+      expect(w * h * 1.5 * 30 * seconds).toBeLessThanOrEqual(200 * 1024 * 1024);
+    }
+  });
+  it("reverses picture and sound separately and joins without encoding again", () => {
+    expect(buildReversePieceArgs({ input: "i", output: "o", start: 4, length: 2 }).join(" ")).toContain("-ss 4 -t 2 -i i -vf reverse,");
+    expect(buildReverseSoundArgs({ input: "i", output: "o" })).toContain("areverse");
+    expect(buildReverseJoinArgs({ list: "l", sound: "s", output: "o" }).join(" ")).toContain("-map 1:a:0 -c copy");
+    expect(buildReverseJoinArgs({ list: "l", sound: null, output: "o" })).not.toContain("-map");
   });
   it("loops by repeating N-1 extra times, before the input", () => {
     const args = buildLoopArgs({ input: "i", output: "o", plays: 3, hasAudio: true });

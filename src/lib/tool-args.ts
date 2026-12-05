@@ -65,9 +65,12 @@ export function buildConvertArgs({ input, output, format }: { input: string; out
     return ["-i", input, "-c:v", "libvpx", "-crf", "12", "-b:v", "6M", "-cpu-used", "5", "-c:a", "libvorbis", "-b:a", "128k", "-y", output];
   }
   if (format === "gif") {
+    // The file is read twice, once to choose the colours and once to draw with them. Splitting one read instead
+    // would hold every frame in memory until the colours were chosen, which fails on anything but a short clip.
+    const size = "fps=12,scale=640:-1:flags=lanczos";
     return [
-      "-i", input,
-      "-vf", "fps=12,scale=640:-1:flags=lanczos,split[s0][s1];[s0]palettegen=max_colors=128[p];[s1][p]paletteuse=dither=bayer",
+      "-i", input, "-i", input,
+      "-filter_complex", `[0:v]${size},palettegen=max_colors=128[p];[1:v]${size}[v];[v][p]paletteuse=dither=bayer`,
       "-loop", "0",
       "-y", output,
     ];
