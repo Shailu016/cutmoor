@@ -119,6 +119,15 @@ export function buildLoopArgs({ input, output, plays, hasAudio }: { input: strin
   return ["-stream_loop", String(repeats), "-i", input, "-vf", EVEN, ...H264, ...(hasAudio ? AAC : ["-an"]), ...FASTSTART, "-y", output];
 }
 
+/**
+ * For a clip that is already H.264 (with AAC sound or none): repeats it without encoding anything again, which takes
+ * seconds instead of many minutes and loses no quality.
+ */
+export function buildLoopCopyArgs({ input, output, plays }: { input: string; output: string; plays: number }): string[] {
+  const repeats = Math.max(0, Math.round(plays) - 1);
+  return ["-stream_loop", String(repeats), "-i", input, "-map", "0:v:0", "-map", "0:a:0?", "-c", "copy", ...FASTSTART, "-y", output];
+}
+
 // ---- GIF --------------------------------------------------------------------------------------------------
 
 export function buildGifToMp4Args({ input, output }: { input: string; output: string }): string[] {

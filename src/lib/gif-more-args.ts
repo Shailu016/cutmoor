@@ -6,9 +6,17 @@ export const PALETTE = "split[a][b];[a]palettegen=stats_mode=diff[p];[b][p]palet
 
 const gifOut = (output: string) => ["-loop", "0", "-y", output];
 
-/** One input, a chain of filters, then a fresh palette. */
+const PALETTE_GEN = "palettegen=stats_mode=diff";
+const PALETTE_USE = "paletteuse=dither=bayer:bayer_scale=5";
+
+/**
+ * One input, a chain of filters, then a fresh palette. The file is read twice, once to choose the colours and once to
+ * draw with them: splitting one read would hold every frame in memory, which fails on a long GIF.
+ */
 export function buildGifFilterArgs(input: string, output: string, filters: string[]): string[] {
-  return ["-i", input, "-vf", [...filters, PALETTE].join(","), ...gifOut(output)];
+  const chain = filters.join(",") || "null";
+  const graph = `[0:v]${chain},${PALETTE_GEN}[p];[1:v]${chain}[v];[v][p]${PALETTE_USE}`;
+  return ["-i", input, "-i", input, "-filter_complex", graph, ...gifOut(output)];
 }
 
 export function cropFilter(box: { x: number; y: number; w: number; h: number }): string {
@@ -47,8 +55,10 @@ export type TextPlace = "top" | "middle" | "bottom";
 
 export function buildGifTextArgs(input: string, mark: string, output: string, width: number, place: TextPlace): string[] {
   const y = place === "top" ? "main_h*0.04" : place === "middle" ? "(main_h-overlay_h)/2" : "main_h-overlay_h-main_h*0.04";
-  const graph = `[1:v]scale=${Math.max(16, Math.round(width))}:-1[t];[0:v][t]overlay=x=(main_w-overlay_w)/2:y=${y},${PALETTE}`;
-  return ["-i", input, "-i", mark, "-filter_complex", graph, ...gifOut(output)];
+  const overlay = `overlay=x=(main_w-overlay_w)/2:y=${y}`;
+  // Read twice, for the same reason as buildGifFilterArgs.
+  const graph = `[1:v]scale=${Math.max(16, Math.round(width))}:-1,split[t1][t2];[0:v][t1]${overlay},${PALETTE_GEN}[p];[2:v][t2]${overlay}[v];[v][p]${PALETTE_USE}`;
+  return ["-i", input, "-i", mark, "-i", input, "-filter_complex", graph, ...gifOut(output)];
 }
 
 export function buildGifFramesArgs(input: string): string[] {
@@ -70,7 +80,7 @@ export function buildGifToApngArgs(input: string, output: string): string[] {
 }
 
 export function buildToGifArgs(input: string, output: string): string[] {
-  return ["-i", input, "-vf", PALETTE, ...gifOut(output)];
+  return buildGifFilterArgs(input, output, []);
 }
 
 /** The list file for frames with their own durations. */

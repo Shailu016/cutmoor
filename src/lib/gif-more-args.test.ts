@@ -1,10 +1,14 @@
 import { describe, expect, it } from "vitest";
-import { PALETTE, buildGifFilterArgs, buildGifMakerArgs, buildGifSpeedArgs, buildReverseGifArgs, concatList, turnFilters } from "./gif-more-args";
+import { buildGifFilterArgs, buildGifMakerArgs, buildGifSpeedArgs, buildReverseGifArgs, concatList, turnFilters } from "./gif-more-args";
 
 describe("GIF argument builders", () => {
   it("rebuilds the palette after the filters", () => {
     const args = buildGifFilterArgs("in.gif", "out.gif", ["hflip"]);
-    expect(args[args.indexOf("-vf") + 1]).toBe(`hflip,${PALETTE}`);
+    const graph = args[args.indexOf("-filter_complex") + 1];
+    expect(graph).toContain("[0:v]hflip,palettegen");
+    expect(graph).toContain("[1:v]hflip[v]");
+    expect(graph).not.toContain("split");
+    expect(args.filter((arg) => arg === "-i")).toHaveLength(2);
     expect(args.at(-1)).toBe("out.gif");
   });
 
@@ -15,7 +19,7 @@ describe("GIF argument builders", () => {
   });
 
   it("never asks for more than 50 frames a second", () => {
-    expect(buildGifSpeedArgs("a", "b", 4, 30).join(" ")).toContain("fps=50,");
+    expect(buildGifSpeedArgs("a", "b", 4, 30).join(" ")).toContain("fps=50,palettegen");
   });
 
   it("makes a boomerang only when asked", () => {

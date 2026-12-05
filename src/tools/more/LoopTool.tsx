@@ -4,7 +4,9 @@ import { JobPanel } from "../../components/JobPanel";
 import { Chips, RunButton, SettingsHead } from "../../components/Controls";
 import { useMediaJob } from "../../hooks/useMediaJob";
 import { baseName, formatDuration } from "../../lib/format";
-import { buildLoopArgs } from "../../lib/video-edit-args";
+import { runFFmpegJob } from "../../lib/ffmpeg";
+import { buildLoopArgs, buildLoopCopyArgs } from "../../lib/video-edit-args";
+import { inspectVideo } from "../../lib/video-inspect";
 
 const PLAYS = [2, 3, 4, 5, 10].map((value) => ({ value, label: `${value} times` }));
 /** A looped result longer than this is refused: it would take too long and too much memory in a tab. */
@@ -19,9 +21,31 @@ export function LoopTool() {
   const outputName = `${baseName(job.file?.name ?? "clip")}-loop-${plays}x.mp4`;
 
   const run = () => {
-    if (!job.file || tooLong) return;
-    job.runMulti(outputName, [job.file], ({ names, infos }) => buildLoopArgs({ input: names[0], output: outputName, plays, hasAudio: infos[0].hasAudio }), {
-      probe: true,
+    const file = job.file;
+    if (!file || tooLong) return;
+    job.runCustom(outputName, async ({ signal, setProgress, setStatus, log }) => {
+      const info = await inspectVideo(file);
+      const encode = async (copy: boolean) =>
+        runFFmpegJob({
+          inputs: [file],
+          outputName,
+          probe: !copy,
+          build: ({ names, infos }) =>
+            copy ? buildLoopCopyArgs({ input: names[0], output: outputName, plays }) : buildLoopArgs({ input: names[0], output: outputName, plays, hasAudio: infos[0].hasAudio }),
+          onLog: log,
+          onProgress: setProgress,
+          signal,
+        });
+      if (info?.videoCodec === "avc" && (!info.hasAudio || info.audioCodec === "aac")) {
+        try {
+          return { blob: await encode(true), note: "Repeated without re-encoding, so the picture and sound are unchanged." };
+        } catch (error) {
+          if (signal.aborted) throw error;
+          log(`Could not repeat the clip as it is: ${error instanceof Error ? error.message : String(error)}`);
+        }
+      }
+      setStatus("Encoding. This takes much longer than the clip itself…");
+      return { blob: await encode(false) };
     });
   };
 
@@ -52,7 +76,7 @@ export function LoopTool() {
               </p>
             )}
             <RunButton working={job.phase === "working"} idleLabel={`Loop ${plays} times`} workingLabel="Looping…" disabled={tooLong} onClick={run} />
-            <p className="settings-footnote">Output: MP4 · H.264 + AAC · {plays} plays</p>
+            <p className="settings-footnote">Output: MP4 · {plays} plays</p>
           </div>
         )}
       </section>

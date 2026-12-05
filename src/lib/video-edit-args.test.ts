@@ -4,6 +4,7 @@ import {
   buildAddAudioArgs,
   buildGifArgs,
   buildLoopArgs,
+  buildLoopCopyArgs,
   buildMergeArgs,
   buildMuteArgs,
   buildReverseJoinArgs,
@@ -77,6 +78,12 @@ describe("buildSpeedArgs", () => {
 });
 
 describe("reverse and loop", () => {
+  it("repeats an H.264 clip without encoding it again", () => {
+    const args = buildLoopCopyArgs({ input: "i", output: "o", plays: 3 });
+    expect(args.join(" ")).toContain("-stream_loop 2 -i i");
+    expect(args.join(" ")).toContain("-c copy");
+    expect(args).not.toContain("libx264");
+  });
   it("covers the whole clip in pieces, last first, with no gap or overlap", () => {
     const pieces = reversePieces(10.5, 4);
     expect(pieces).toEqual([{ start: 6.5, length: 4 }, { start: 2.5, length: 4 }, { start: 0, length: 2.5 }]);
