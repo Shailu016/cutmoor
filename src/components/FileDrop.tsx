@@ -1,5 +1,6 @@
-import { useRef, useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import { FileAudio, FileImage, FileText, FileVideo, ShieldCheck, Upload, X } from "lucide-react";
+import { takeFile } from "../lib/file-handoff";
 import { formatBytes } from "../lib/format";
 
 export interface FileDropMeta {
@@ -46,6 +47,15 @@ export function FileDrop({
     const next = files?.[0];
     if (next) onFile(next);
   };
+
+  // A file chosen on the home page is waiting for this page: use it, as if it had just been dropped here.
+  useEffect(() => {
+    if (file || disabled) return;
+    const handed = takeFile(window.location.pathname);
+    if (!handed) return;
+    if (onFiles) onFiles([handed]);
+    else onFile(handed);
+  }, []);
 
   if (file) {
     return (

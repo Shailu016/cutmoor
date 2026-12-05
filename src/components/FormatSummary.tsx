@@ -50,8 +50,8 @@ export function FormatSummary() {
   const imageSlugs = IMAGE_TOOLS.filter((tool) => !tool.pages).map((tool) => tool.slug);
 
   return (
-    <section className="section shell format-summary" aria-labelledby="format-summary-heading">
-      <div className="section-head">
+    <section className="shell lp-section format-summary" aria-labelledby="format-summary-heading">
+      <div className="lp-head">
         <div>
           <h2 id="format-summary-heading">Know what works before you start.</h2>
         </div>
@@ -59,26 +59,30 @@ export function FormatSummary() {
           Every tool, with its limits <ArrowRight size={15} />
         </Link>
       </div>
-      <ul className="fm-legend" aria-label="Key">
-        {LEGEND.map((status) => {
-          const Icon = ICON[status];
-          return (
-            <li key={status} className={`fm-${status}`}>
-              <span className="fm-mark" aria-hidden="true">
-                <Icon size={13} strokeWidth={3} />
-              </span>
-              {status === "supported" ? "Works" : STATUS_LABEL[status]}
-            </li>
-          );
-        })}
-      </ul>
-      <div className="fm-grid">
-        <Matrix title="Video: accepts" entries={summarizeFormats(videoSlugs, "inputs")} />
-        <Matrix title="Video: produces" entries={summarizeFormats(videoSlugs, "outputs")} />
-        <Matrix title="Images: accepts" entries={summarizeFormats(imageSlugs, "inputs")} />
-        <Matrix title="Images: produces" entries={summarizeFormats(imageSlugs, "outputs")} />
-      </div>
-      <TestedNote />
+      {/* The tables are long, so they open on request; they are in the page either way. */}
+      <details className="fm-details">
+        <summary>Show which formats work</summary>
+        <ul className="fm-legend" aria-label="Key">
+          {LEGEND.map((status) => {
+            const Icon = ICON[status];
+            return (
+              <li key={status} className={`fm-${status}`}>
+                <span className="fm-mark" aria-hidden="true">
+                  <Icon size={13} strokeWidth={3} />
+                </span>
+                {status === "supported" ? "Works" : STATUS_LABEL[status]}
+              </li>
+            );
+          })}
+        </ul>
+        <div className="fm-grid">
+          <Matrix title="Video: accepts" entries={summarizeFormats(videoSlugs, "inputs")} />
+          <Matrix title="Video: produces" entries={summarizeFormats(videoSlugs, "outputs")} />
+          <Matrix title="Images: accepts" entries={summarizeFormats(imageSlugs, "inputs")} />
+          <Matrix title="Images: produces" entries={summarizeFormats(imageSlugs, "outputs")} />
+        </div>
+        <TestedNote />
+      </details>
     </section>
   );
 }
