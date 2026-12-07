@@ -45,8 +45,9 @@ const LEGEND: FormatStatus[] = ["supported", "limited", "unsupported"];
 
 /** Homepage overview of what the tools accept and produce, built from the same table as the tool pages. */
 export function FormatSummary() {
-  const videoSlugs = VIDEO_TOOLS.filter((tool) => tool.slug !== "captions").map((tool) => tool.slug);
-  const imageSlugs = IMAGE_TOOLS.map((tool) => tool.slug);
+  // Tools whose format table loads with their own page are left out: the table is not here yet when this draws.
+  const videoSlugs = VIDEO_TOOLS.filter((tool) => tool.slug !== "captions" && !tool.pages).map((tool) => tool.slug);
+  const imageSlugs = IMAGE_TOOLS.filter((tool) => !tool.pages).map((tool) => tool.slug);
 
   return (
     <section className="section shell format-summary" aria-labelledby="format-summary-heading">
