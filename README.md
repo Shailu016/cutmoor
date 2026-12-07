@@ -65,12 +65,10 @@ npm run preview  # serve the built dist/ with pretty URLs
   and the page says so. A unit test checks their sizes
   against the files on disk. Before a run the screen shows
   `sample-poster.webp`, the sample photo scaled to 960×540.
-- **The home page starts with a file box** (`src/components/home/DropBench.tsx`). A chosen file lists the tools that
-  take it and is handed, in memory only, to the tool's own file box (`src/lib/file-handoff.ts`). Below it
-  `ToolDirectory.tsx` lists every tool once, with a search that only hides rows.
-- **The home page is still:** no animation, recordings or hover movement. The
-  rules are at the end of `src/showcase.css` and apply only while the home page
-  is on screen.
+- **The home page has a file box** under the demo and trust row (`src/components/home/DropBench.tsx`). A chosen
+  file lists the tools that take it and is handed, in memory only, to the tool's own file box
+  (`src/lib/file-handoff.ts`). Further down, every tool is listed once by category, with a search that only hides
+  rows, so all tool links stay in the prerendered page.
 - **Card pictures** (`public/cards/*.webp`, shown on the Benchmarks page) are real tool output, not mock-ups.
   The sources are our own scenes, drawn in code (`scripts/card-scenes.js`, rendered by
   `node scripts/make-card-sources.mjs` into the git-ignored `.team/card-sources/`). `node scripts/make-card-art.mjs`

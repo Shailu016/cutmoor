@@ -45,13 +45,12 @@ const LEGEND: FormatStatus[] = ["supported", "limited", "unsupported"];
 
 /** Homepage overview of what the tools accept and produce, built from the same table as the tool pages. */
 export function FormatSummary() {
-  // Tools whose format table loads with their own page are left out: the table is not here yet when this draws.
-  const videoSlugs = VIDEO_TOOLS.filter((tool) => tool.slug !== "captions" && !tool.pages).map((tool) => tool.slug);
-  const imageSlugs = IMAGE_TOOLS.filter((tool) => !tool.pages).map((tool) => tool.slug);
+  const videoSlugs = VIDEO_TOOLS.filter((tool) => tool.slug !== "captions").map((tool) => tool.slug);
+  const imageSlugs = IMAGE_TOOLS.map((tool) => tool.slug);
 
   return (
-    <section className="shell lp-section format-summary" aria-labelledby="format-summary-heading">
-      <div className="lp-head">
+    <section className="section shell format-summary" aria-labelledby="format-summary-heading">
+      <div className="section-head">
         <div>
           <h2 id="format-summary-heading">Know what works before you start.</h2>
         </div>
@@ -59,30 +58,26 @@ export function FormatSummary() {
           Every tool, with its limits <ArrowRight size={15} />
         </Link>
       </div>
-      {/* The tables are long, so they open on request; they are in the page either way. */}
-      <details className="fm-details">
-        <summary>Show which formats work</summary>
-        <ul className="fm-legend" aria-label="Key">
-          {LEGEND.map((status) => {
-            const Icon = ICON[status];
-            return (
-              <li key={status} className={`fm-${status}`}>
-                <span className="fm-mark" aria-hidden="true">
-                  <Icon size={13} strokeWidth={3} />
-                </span>
-                {status === "supported" ? "Works" : STATUS_LABEL[status]}
-              </li>
-            );
-          })}
-        </ul>
-        <div className="fm-grid">
-          <Matrix title="Video: accepts" entries={summarizeFormats(videoSlugs, "inputs")} />
-          <Matrix title="Video: produces" entries={summarizeFormats(videoSlugs, "outputs")} />
-          <Matrix title="Images: accepts" entries={summarizeFormats(imageSlugs, "inputs")} />
-          <Matrix title="Images: produces" entries={summarizeFormats(imageSlugs, "outputs")} />
-        </div>
-        <TestedNote />
-      </details>
+      <ul className="fm-legend" aria-label="Key">
+        {LEGEND.map((status) => {
+          const Icon = ICON[status];
+          return (
+            <li key={status} className={`fm-${status}`}>
+              <span className="fm-mark" aria-hidden="true">
+                <Icon size={13} strokeWidth={3} />
+              </span>
+              {status === "supported" ? "Works" : STATUS_LABEL[status]}
+            </li>
+          );
+        })}
+      </ul>
+      <div className="fm-grid">
+        <Matrix title="Video: accepts" entries={summarizeFormats(videoSlugs, "inputs")} />
+        <Matrix title="Video: produces" entries={summarizeFormats(videoSlugs, "outputs")} />
+        <Matrix title="Images: accepts" entries={summarizeFormats(imageSlugs, "inputs")} />
+        <Matrix title="Images: produces" entries={summarizeFormats(imageSlugs, "outputs")} />
+      </div>
+      <TestedNote />
     </section>
   );
 }
