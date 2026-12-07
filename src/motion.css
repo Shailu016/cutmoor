@@ -522,14 +522,16 @@ input[type="range"]:active::-webkit-slider-thumb {
 .job-body > *:nth-child(n + 5) { animation-delay: 160ms; }
 
 /* The progress bar: a moving sheen says "alive", the width eases between updates. */
-.progress-fill {
+.progress-fill,
+.demo-progress > span {
   position: relative;
   overflow: hidden;
   background: linear-gradient(90deg, var(--accent), #6b83ff);
   transition: width 320ms var(--ease-out);
 }
 
-.progress-fill::after {
+.progress-fill::after,
+.demo-progress > span::after {
   content: "";
   position: absolute;
   inset: 0;
@@ -544,7 +546,8 @@ input[type="range"]:active::-webkit-slider-thumb {
   }
 }
 
-.progress-fill.indeterminate {
+.progress-fill.indeterminate,
+.demo-progress > span.indeterminate {
   width: 40% !important;
   animation: indeterminate 1.3s var(--ease-in-out) infinite;
 }
@@ -628,7 +631,18 @@ input[type="range"]:active::-webkit-slider-thumb {
   }
 }
 
-/* The screen media fades in. */
+/* Before / after switch and the screen media cross-fade. */
+.demo-switch button {
+  transition:
+    background-color var(--dur-fast) var(--ease-out),
+    color var(--dur-fast) var(--ease-out),
+    transform var(--dur-press) var(--ease-out);
+}
+
+.demo-switch button:active {
+  transform: scale(0.95);
+}
+
 .job-screen video,
 .job-screen img,
 .job-screen audio {

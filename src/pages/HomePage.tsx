@@ -1,14 +1,16 @@
-import { ArrowRight, Check } from "lucide-react";
-import { AdSlot } from "../components/AdSlot";
-import { DemoStage } from "../components/DemoStage";
-import { FormatSummary } from "../components/FormatSummary";
-import { DropBench } from "../components/home/DropBench";
-import { ToolDirectory } from "../components/home/ToolDirectory";
 import { Link } from "../components/Link";
+import { ArrowRight, Check, MonitorPlay, Search, ShieldCheck, Zap } from "lucide-react";
+import { AdSlot } from "../components/AdSlot";
+import { FormatSummary } from "../components/FormatSummary";
+import { DemoStage } from "../components/DemoStage";
+import { DropBench } from "../components/home/DropBench";
+import { TrustRow } from "../components/home/TrustRow";
 import { Seo } from "../components/Seo";
+import { useState } from "react";
 import { GUIDES } from "../content/guides";
 import { HOME_FAQS } from "../lib/seo";
-import { TOOLS } from "../lib/tools";
+import { searchTools } from "../lib/tool-search";
+import { kindLabel, TOOL_CATEGORIES, TOOLS, toolsInCategory } from "../lib/tools";
 
 const FEATURED_GUIDES = [
   "compress-video-for-whatsapp",
@@ -40,108 +42,194 @@ const POPULAR_TASKS = [
 ];
 
 export function HomePage() {
+  // Searching only hides rows, so every tool link stays in the page for search engines and visitors without scripts.
+  const [query, setQuery] = useState("");
+  const found = new Set(searchTools(TOOLS, query).map((tool) => tool.slug));
   const featuredGuides = FEATURED_GUIDES.map((slug) => GUIDES.find((guide) => guide.slug === slug)).filter(
     (guide): guide is (typeof GUIDES)[number] => Boolean(guide),
   );
 
   return (
-    <div className="home-page">
+    <>
       <Seo path="/" />
-      <section className="shell lp-hero">
-        <div className="lp-intro">
+      <section className="hero hero-v3">
+        <div className="hero-glow" aria-hidden="true" />
+        <div className="shell hero-split">
+        <div className="hero-center">
           <h1>
-            Edit video &amp; photos. <span>Never upload a thing.</span>
+            Edit video &amp; photos.{" "}
+            <br />
+            <span className="hero-h1-second">Never upload a thing.</span>
           </h1>
-          <p>
-            {TOOLS.length} free tools for video, images and audio. Your files are processed on your device and are never
-            uploaded.
+          <p className="hero-lede">
+            Compress, trim, merge and caption video. Crop, convert and clean up photos. {TOOLS.length} free tools, no
+            sign-up, no watermark — your files never leave your device.
           </p>
-          <ul>
+          <div className="hero-actions">
+            <Link className="button button-primary button-lg" to="/tools/compress">
+              Compress a video <ArrowRight size={18} />
+            </Link>
+            <Link className="button button-ghost button-lg" to="/tools">
+              See all {TOOLS.length} tools
+            </Link>
+          </div>
+          <ul className="hero-points">
             <li>
-              <Check size={16} aria-hidden="true" /> No account
+              <Check size={15} /> Free to use
             </li>
             <li>
-              <Check size={16} aria-hidden="true" /> No watermark
+              <Check size={15} /> No account
             </li>
             <li>
-              <Check size={16} aria-hidden="true" /> Phone and desktop
+              <Check size={15} /> Phone &amp; desktop
             </li>
           </ul>
         </div>
-        <DropBench />
-      </section>
-
-      <ToolDirectory />
-
-      <section className="lp-proof on-dark" aria-labelledby="proof-heading">
-        <div className="shell lp-proof-grid">
-          <div>
-            <h2 id="proof-heading">The upload is the slowest part. So we removed it.</h2>
-            <p>
-              Cutmoor opens your file in the browser, works on it with WebAssembly or the canvas API, and saves the result
-              to your downloads folder. Your device&apos;s memory is the limit, not a subscription tier.
-            </p>
-            <h3>Check it yourself</h3>
-            <ol>
-              <li>Open your browser&apos;s developer tools and choose the Network tab.</li>
-              <li>Run any tool, or the demo here.</li>
-              <li>
-                You will see the page&apos;s own files and, on some pages, ad and visit-count requests. Your file never
-                appears in a request.
-              </li>
-            </ol>
-            <p className="lp-proof-links">
-              <Link to="/privacy">How local processing works</Link>
-              <Link to="/about">How Cutmoor works</Link>
-              <Link to="/benchmarks">Benchmarks &amp; methodology</Link>
-              <Link to="/changelog">Changelog</Link>
-            </p>
-          </div>
+        <div className="hero-art">
           <DemoStage />
         </div>
+        </div>
+
+      </section>
+
+      <TrustRow />
+
+      <section className="shell section start-box" aria-labelledby="start-heading">
+        <h2 id="start-heading">Start with your own file.</h2>
+        <DropBench />
       </section>
 
       <div className="shell">
         <AdSlot slot={import.meta.env.VITE_ADSENSE_SLOT_HOME} className="ad-inline" />
       </div>
 
-      <section className="shell lp-section lp-split" aria-labelledby="jobs-heading">
-        <div>
-          <h2 id="jobs-heading">Common jobs</h2>
-          <ul className="lp-tasks">
-            {POPULAR_TASKS.map((task) => (
-              <li key={task.to}>
-                <Link to={task.to}>{task.label}</Link>
-              </li>
-            ))}
-          </ul>
+      <section className="shell section all-tools" id="tools" aria-labelledby="all-tools-heading">
+        <div className="section-head">
+          <div>
+            <h2 id="all-tools-heading">Start with the job you came for.</h2>
+          </div>
+          <p>The most common jobs first, then all {TOOLS.length} tools in plain links. Each one runs on your device and never uploads your file.</p>
         </div>
-        <div>
-          <div className="lp-head">
-            <h2>Know the limit first</h2>
+        <label className="search-field tool-search">
+          <Search size={16} aria-hidden="true" />
+          <input type="search" value={query} onChange={(event) => setQuery(event.target.value)} placeholder="Search all tools, e.g. “remove sound”" aria-label="Search tools" />
+        </label>
+        <p className="tool-found" role="status">
+          {query.trim() && (found.size === 0 ? "No tool matches. Try a shorter search." : `${found.size} ${found.size === 1 ? "tool" : "tools"} found`)}
+        </p>
+        <ul className="popular-list" hidden={Boolean(query.trim())}>
+          {POPULAR_TASKS.map((task) => (
+            <li key={task.to}>
+              <Link to={task.to}>
+                {task.label} <ArrowRight size={14} />
+              </Link>
+            </li>
+          ))}
+        </ul>
+        <div className="all-tools-grid">
+          {TOOL_CATEGORIES.map((category) => (
+            <div key={category.id} hidden={!toolsInCategory(category).some((tool) => found.has(tool.slug))}>
+              <h3>
+                {kindLabel(category.kind)} · {category.label}
+              </h3>
+              <ul>
+                {toolsInCategory(category).map((tool) => (
+                  <li key={tool.slug} hidden={!found.has(tool.slug)}>
+                    <Link to={`/tools/${tool.slug}`}>{tool.name}</Link>
+                  </li>
+                ))}
+              </ul>
+            </div>
+          ))}
+        </div>
+      </section>
+
+      <section className="shell section">
+        <div className="why-section">
+          <div className="why-copy">
+            <h2>The upload is the slowest part. So we removed it.</h2>
+            <p>
+              Most converters take your file, put it on a server, queue it behind other jobs, and send back a link.
+              Cutmoor opens the file in your browser, encodes it with WebAssembly or the canvas API, and saves the
+              result straight to your downloads folder.
+            </p>
+            <p>
+              That means no upload wait, no storage bucket, and no third party holding a copy of your footage or photos.
+              It also means the limits are honest: your device's memory is the ceiling, not a subscription tier.
+            </p>
+            <Link className="text-link" to="/about">
+              How Cutmoor works <ArrowRight size={15} />
+            </Link>
+            <div className="changelog-links">
+              <Link className="text-link" to="/benchmarks">Benchmarks & methodology</Link>
+              <Link className="text-link" to="/changelog">Changelog</Link>
+            </div>
+          </div>
+          <div className="feature-stack">
+            <div className="feature-card">
+              <span className="feature-icon">
+                <ShieldCheck size={20} />
+              </span>
+              <div>
+                <strong>Private by architecture</strong>
+                <p>There is no upload endpoint. The encoder runs in the page, and the file is released when you close it.</p>
+              </div>
+            </div>
+            <div className="feature-card">
+              <span className="feature-icon">
+                <Zap size={20} />
+              </span>
+              <div>
+                <strong>No queue, no account</strong>
+                <p>Open the page and start. The first video job loads the encoder once; the browser caches it for the next one.</p>
+              </div>
+            </div>
+            <div className="feature-card">
+              <span className="feature-icon">
+                <MonitorPlay size={20} />
+              </span>
+              <div>
+                <strong>Built for feeds</strong>
+                <p>Presets for Reels, Shorts, TikTok, WhatsApp, Instagram posts, YouTube thumbnails, and link previews.</p>
+              </div>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      {featuredGuides.length > 0 && (
+        <section className="section shell">
+          <div className="section-head">
+            <div>
+              <h2>Know the limit before you hit it.</h2>
+            </div>
             <Link className="text-link" to="/guides">
               All guides <ArrowRight size={15} />
             </Link>
           </div>
-          <ul className="lp-guides">
+          <div className="guide-grid">
             {featuredGuides.map((guide) => (
-              <li key={guide.slug}>
-                <Link to={`/guides/${guide.slug}`}>
-                  <strong>{guide.title}</strong>
-                  <span>
-                    {guide.category} · {guide.readingMinutes} min read
-                  </span>
-                </Link>
-              </li>
+              <Link key={guide.slug} className="guide-card" to={`/guides/${guide.slug}`}>
+                <span className="mono-label">{guide.category}</span>
+                <strong>{guide.title}</strong>
+                <p>{guide.excerpt}</p>
+                <span className="guide-meta">
+                  {guide.readingMinutes} min read <ArrowRight size={14} />
+                </span>
+              </Link>
             ))}
-          </ul>
-        </div>
-      </section>
+          </div>
+        </section>
+      )}
 
       <FormatSummary />
 
-      <section className="shell lp-section lp-faq" aria-labelledby="faq-heading">
-        <h2 id="faq-heading">Before your first file</h2>
+      <section className="section shell faq-section">
+        <div className="section-head">
+          <div>
+            <h2>What people ask before the first file.</h2>
+          </div>
+        </div>
         <div className="faq-list">
           {HOME_FAQS.map((faq) => (
             <details key={faq.question} className="faq">
@@ -151,6 +239,16 @@ export function HomePage() {
           ))}
         </div>
       </section>
-    </div>
+
+      <section className="shell cta-band">
+        <div>
+          <h2>Make the file fit. Keep the quality.</h2>
+          <p>Video and image tools, local processing, and an export that does not ask you to make an account.</p>
+        </div>
+        <Link className="button button-primary button-lg" to="/tools">
+          Open the toolkit <ArrowRight size={18} />
+        </Link>
+      </section>
+    </>
   );
 }
