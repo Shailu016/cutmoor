@@ -3991,3 +3991,21 @@ h4 {
     border-top: 1px solid var(--line);
   }
 }
+
+/* ---------- Phone menu: search, then folded groups ---------- */
+.mobile-search {
+  width: 100%;
+  margin-bottom: var(--space-3);
+}
+
+.mobile-fold summary {
+  min-height: 48px;
+  padding: 14px 12px;
+  border-bottom: 1px solid var(--line);
+  font-weight: 600;
+  cursor: pointer;
+}
+
+.mobile-fold .mobile-link {
+  padding-left: 24px;
+}

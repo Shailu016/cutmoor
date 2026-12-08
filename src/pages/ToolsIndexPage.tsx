@@ -2,6 +2,7 @@ import { useEffect, useMemo, useState } from "react";
 import { Link } from "../components/Link";
 import { ArrowRight, Search, Sparkles } from "lucide-react";
 import { AdSlot } from "../components/AdSlot";
+import { NoToolMatch } from "../components/NoToolMatch";
 import { Seo } from "../components/Seo";
 import { ToolIcon } from "../components/ToolIcon";
 import { imageConversionSearchHref } from "../lib/image-conversions";
@@ -105,7 +106,9 @@ export function ToolsIndexPage() {
         </div>
 
         {groups.length === 0 ? (
-          <p className="empty-state">No tools match “{query}”. Try a broader search.</p>
+          <p className="empty-state" role="status">
+            <NoToolMatch query={query} />
+          </p>
         ) : (
           groups.map((group, index) => (
             <div className="tool-group" key={group.category.id} id={group.category.id === "image-size" ? "image-tools" : group.category.id === "audio-edit" ? "audio-tools" : undefined}>

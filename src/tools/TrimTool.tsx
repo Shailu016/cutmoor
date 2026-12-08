@@ -10,6 +10,8 @@ export function TrimTool() {
   const job = useMediaJob();
   const [start, setStart] = useState("0:00");
   const [end, setEnd] = useState("");
+  // What the last run cut, so editing the boxes afterwards does not change the result's description.
+  const [cut, setCut] = useState<{ keptSeconds: number; totalSeconds: number }>();
 
   useEffect(() => {
     if (job.meta && job.meta.duration > 0) {
@@ -30,6 +32,8 @@ export function TrimTool() {
 
   const run = () => {
     if (!job.file || !valid) return;
+    const total = job.meta?.duration ?? 0;
+    setCut(total > 0 ? { keptSeconds: Math.min(length, total - startSeconds), totalSeconds: total } : undefined);
     job.run(outputName, (input) => buildTrimArgs({ input, output: outputName, startSeconds, lengthSeconds: length }));
   };
 
@@ -115,6 +119,7 @@ export function TrimTool() {
 
       <JobPanel
         job={job}
+        cut={cut}
         idleHint="Choose a video. Cutmoor shows its duration, then cuts the exact range you enter."
       />
     </div>

@@ -1,5 +1,5 @@
 import { ArrowRight, Check, Info, TriangleAlert } from "lucide-react";
-import { formatBytes } from "../lib/format";
+import { formatBytes, formatDuration } from "../lib/format";
 import { compareSizes, formatElapsed, formatPercent } from "../lib/results";
 
 export interface ResultFileInfo {
@@ -20,6 +20,8 @@ interface ResultSummaryProps {
   engineLoadMs?: number;
   /** Shown only when the output is larger, to suggest a next step. */
   largerHint?: string;
+  /** For a cut: the seconds kept and the source length. A shorter clip must not read as compression. */
+  cut?: { keptSeconds: number; totalSeconds: number };
 }
 
 /** Engine downloads shorter than this are cache hits and not worth mentioning. */
@@ -29,7 +31,7 @@ const NOTEWORTHY_LOAD_MS = 500;
  * The before/after card for every tool: real byte counts, an honest verdict,
  * and a measured processing time. Never presents a larger file as a saving.
  */
-export function ResultSummary({ original, processed, processMs, engineLoadMs = 0, largerHint }: ResultSummaryProps) {
+export function ResultSummary({ original, processed, processMs, engineLoadMs = 0, largerHint, cut }: ResultSummaryProps) {
   const comparison = compareSizes(original.bytes, processed.bytes);
   const formatChanged = original.format !== processed.format;
   const showLoad = engineLoadMs >= NOTEWORTHY_LOAD_MS;
@@ -63,7 +65,18 @@ export function ResultSummary({ original, processed, processMs, engineLoadMs = 0
       </div>
 
       <p className={`result-verdict result-verdict-${comparison.change}`} role="status">
-        {comparison.change === "smaller" && comparison.percent !== null && (
+        {comparison.change === "smaller" && cut && (
+          <>
+            <Check size={15} aria-hidden="true" />
+            <span>
+              <strong>
+                Kept {formatDuration(cut.keptSeconds)} of {formatDuration(cut.totalSeconds)}
+              </strong>
+              . The file is smaller mainly because the clip is shorter.
+            </span>
+          </>
+        )}
+        {comparison.change === "smaller" && !cut && comparison.percent !== null && (
           <>
             <Check size={15} aria-hidden="true" />
             <span>
@@ -96,6 +109,13 @@ export function ResultSummary({ original, processed, processMs, engineLoadMs = 0
           </>
         )}
       </p>
+
+      {cut && comparison.change !== "invalid" && (
+        <p className="result-footnote">
+          The cut was re-encoded so it starts and ends where you asked. Picture and sound quality can differ slightly
+          from the original.
+        </p>
+      )}
 
       {formatChanged && comparison.change !== "invalid" && (
         <p className="result-footnote">
