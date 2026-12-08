@@ -5,6 +5,7 @@ import { FormatSummary } from "../components/FormatSummary";
 import { DemoStage } from "../components/DemoStage";
 import { DropBench } from "../components/home/DropBench";
 import { TrustRow } from "../components/home/TrustRow";
+import { NoToolMatch } from "../components/NoToolMatch";
 import { Seo } from "../components/Seo";
 import { useState } from "react";
 import { GUIDES } from "../content/guides";
@@ -20,8 +21,11 @@ const FEATURED_GUIDES = [
 ];
 
 const POPULAR_TASKS = [
-  { label: "Compress video for WhatsApp", to: "/guides/compress-video-for-whatsapp" },
-  { label: "Compress video for Discord", to: "/guides/compress-video-for-discord" },
+  // These open the compressor with the size already set. The numbers are the ones the two guides recommend.
+  { label: "Compress video for WhatsApp", to: "/tools/compress?size=60" },
+  { label: "Compress video for Discord", to: "/tools/compress?size=18" },
+  { label: "WhatsApp video size guide", to: "/guides/compress-video-for-whatsapp" },
+  { label: "Discord video size guide", to: "/guides/compress-video-for-discord" },
   { label: "Crop video to 9:16", to: "/guides/crop-video-to-9-16" },
   { label: "Convert MOV to MP4", to: "/guides/convert-mov-to-mp4" },
   { label: "HEIC to JPG", to: "/tools/heic-to-jpg" },
@@ -115,7 +119,8 @@ export function HomePage() {
           <input type="search" value={query} onChange={(event) => setQuery(event.target.value)} placeholder="Search all tools, e.g. “remove sound”" aria-label="Search tools" />
         </label>
         <p className="tool-found" role="status">
-          {query.trim() && (found.size === 0 ? "No tool matches. Try a shorter search." : `${found.size} ${found.size === 1 ? "tool" : "tools"} found`)}
+          {query.trim() && found.size > 0 && `${found.size} ${found.size === 1 ? "tool" : "tools"} found`}
+          {query.trim() && found.size === 0 && <NoToolMatch query={query} />}
         </p>
         <ul className="popular-list" hidden={Boolean(query.trim())}>
           {POPULAR_TASKS.map((task) => (

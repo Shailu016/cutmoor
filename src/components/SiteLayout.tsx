@@ -5,6 +5,7 @@ import { ArrowRight, Menu, X } from "lucide-react";
 import { canServeAds } from "../lib/ad-free";
 import { takeTransitionFlag } from "../lib/motion";
 import { AdSlot } from "./AdSlot";
+import { MobileToolList } from "./MobileToolList";
 import { ToolIcon } from "./ToolIcon";
 import { kindLabel, TOOL_CATEGORIES, toolsInCategory, VIDEO_TOOLS } from "../lib/tools";
 
@@ -273,18 +274,7 @@ export function SiteLayout() {
 
         {mobileOpen && (
           <nav className="mobile-nav" id="mobile-menu" aria-label="Mobile" ref={mobileNavRef}>
-            {TOOL_CATEGORIES.map((category) => (
-              <div className="mobile-nav-group" key={category.id}>
-                <div className="mobile-nav-title">
-                  {kindLabel(category.kind)} · {category.label}
-                </div>
-                {toolsInCategory(category).map((tool) => (
-                  <NavLink key={tool.slug} to={`/tools/${tool.slug}`} className="mobile-link">
-                    {tool.name}
-                  </NavLink>
-                ))}
-              </div>
-            ))}
+            <MobileToolList />
             <div className="mobile-nav-group">
               <div className="mobile-nav-title">Explore</div>
               <NavLink to="/tools" className="mobile-link">

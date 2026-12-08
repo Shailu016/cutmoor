@@ -349,7 +349,12 @@ export function DemoStage() {
                   </div>
                 </>
               )}
-              {phase === "done" && result && <ResultLine source={source} result={result} sameKind={sameKind} />}
+              {phase === "done" && result && <ResultLine
+                  source={source}
+                  result={result}
+                  sameKind={sameKind}
+                  cut={scenario.id === "trim" && media.meta ? `Kept 2 s of ${Math.round(media.meta.duration)} s · re-encoded` : undefined}
+                />}
             </div>
           )}
         </div>
@@ -427,7 +432,7 @@ export function DemoStage() {
 }
 
 /** The honest before/after line shown over the result. */
-function ResultLine({ source, result, sameKind }: { source: SourceInfo; result: ResultInfo; sameKind: boolean }) {
+function ResultLine({ source, result, sameKind, cut }: { source: SourceInfo; result: ResultInfo; sameKind: boolean; cut?: string }) {
   const comparison = compareSizes(source.bytes, result.bytes);
   const showLoad = result.engineLoadMs >= LOAD_NOTEWORTHY_MS;
 
@@ -437,7 +442,12 @@ function ResultLine({ source, result, sameKind }: { source: SourceInfo; result: 
         <strong>
           {formatBytes(source.bytes)} <ArrowRight size={13} aria-hidden="true" /> {formatBytes(result.bytes)}
         </strong>
-        {comparison.change === "smaller" && sameKind && comparison.percent !== null && (
+        {comparison.change === "smaller" && cut && (
+          <span className="demo-verdict">
+            <Info size={12} aria-hidden="true" /> {cut}
+          </span>
+        )}
+        {comparison.change === "smaller" && !cut && sameKind && comparison.percent !== null && (
           <span className="demo-verdict demo-verdict-good">
             <Check size={12} aria-hidden="true" /> {formatPercent(comparison.percent)} smaller · {formatBytes(comparison.savedBytes)} saved
           </span>

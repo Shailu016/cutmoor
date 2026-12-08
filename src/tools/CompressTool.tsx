@@ -37,7 +37,9 @@ function CompressSettings({
   meta,
   inspection,
   route,
+  presetMb,
 }: {
+  presetMb: number | null;
   job: MediaJob;
   file: File;
   meta: VideoMeta;
@@ -60,7 +62,8 @@ function CompressSettings({
   const canKeepOriginal = !native || encodable.includes(height);
 
   const [percent, setPercent] = useState(defaultPercent ?? 0);
-  const [custom, setCustom] = useState("");
+  // A size from the address (?size=60) is only worth aiming for when the video is bigger than it.
+  const [custom, setCustom] = useState(presetMb !== null && file.size > presetMb * MB ? String(presetMb) : "");
 
   const customMb = parseNumberInput(custom, MIN_CUSTOM_MB);
   const customInvalid = custom !== "" && customMb === null;
@@ -169,6 +172,10 @@ function CompressSettings({
         </p>
       )}
 
+      {presetMb !== null && file.size <= presetMb * MB && (
+        <p className="settings-note">This video is already under {presetMb} MB, so you may not need to compress it.</p>
+      )}
+
       {longJob && (
         <p className="settings-note">
           This is a long job. Keep this tab open, the screen on and your device charging.
@@ -205,6 +212,12 @@ export function CompressTool() {
     };
   }, [file]);
 
+  // Read after the first paint, so the prerendered page and the first browser render stay identical.
+  const [presetMb, setPresetMb] = useState<number | null>(null);
+  useEffect(() => {
+    setPresetMb(parseNumberInput(new URLSearchParams(window.location.search).get("size") ?? "", MIN_CUSTOM_MB));
+  }, []);
+
   const ready = inspected?.file === file;
   const route = ready ? chooseCompressEngine(inspected.video) : null;
 
@@ -221,6 +234,12 @@ export function CompressTool() {
           disabled={job.phase === "working"}
         />
 
+        {!file && presetMb !== null && (
+          <p className="settings-note" role="status">
+            Target set to {presetMb} MB. Choose a video to start.
+          </p>
+        )}
+
         {file &&
           (!meta || !route ? (
             // Holds about the height of the options, so the page barely moves when they arrive.
@@ -236,7 +255,7 @@ export function CompressTool() {
               </p>
             </div>
           ) : (
-            <CompressSettings key={`${file.name}-${file.size}-${file.lastModified}`} job={job} file={file} meta={meta} inspection={inspected?.video ?? null} route={route} />
+            <CompressSettings key={`${file.name}-${file.size}-${file.lastModified}`} job={job} file={file} meta={meta} inspection={inspected?.video ?? null} route={route} presetMb={presetMb} />
           ))}
       </section>
 

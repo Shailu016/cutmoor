@@ -26,7 +26,17 @@ function previewKind(name: string): PreviewKind {
  * inside itself, so no state (waiting, ready, working, done, failed) can move
  * the page.
  */
-export function JobPanel({ job, idleHint, noEncoder }: { job: MediaJob; idleHint: string; noEncoder?: boolean }) {
+export function JobPanel({
+  job,
+  idleHint,
+  noEncoder,
+  cut,
+}: {
+  job: MediaJob;
+  idleHint: string;
+  noEncoder?: boolean;
+  cut?: { keptSeconds: number; totalSeconds: number };
+}) {
   const { phase, progress, result, error, logs, file, meta, previewUrl, startedAt, wasCancelled, cancel, clear, status, outputBytes } = job;
   const loadingEncoder = phase === "working" && progress === 0 && !status;
   // Progress is only shown as a percentage when the encoder can measure it: it needs the source duration.
@@ -193,6 +203,7 @@ export function JobPanel({ job, idleHint, noEncoder }: { job: MediaJob; idleHint
                 processed={{ name: result.name, bytes: result.size, format: extensionOf(result.name).toUpperCase() }}
                 processMs={result.processMs}
                 engineLoadMs={result.engineLoadMs}
+                cut={cut}
               />
             )}
             {result.note && <p className="job-note">{result.note}</p>}
