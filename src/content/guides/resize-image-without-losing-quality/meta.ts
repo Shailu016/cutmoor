@@ -10,7 +10,7 @@ export const meta: GuideMeta = {
     "Shrinking an image almost never hurts it. Enlarging, stretching, and saving the result as a low-quality JPG are what make resized images look bad.",
   category: "Editing",
   published: "2026-11-13",
-  modified: "2026-11-13",
+  modified: "2026-12-02",
   readingMinutes: 7,
   tools: ["resize-image", "compress-image", "crop-image"],
 };
