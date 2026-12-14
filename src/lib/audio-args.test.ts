@@ -6,7 +6,10 @@ import {
   buildAudioReverseArgs,
   buildAudioSpeedArgs,
   buildPitchArgs,
+  buildPauseScanArgs,
   buildSilenceRemoveArgs,
+  isAllSilence,
+  parsePauses,
   buildVolumeArgs,
   decodedBytes,
   encodeArgs,
@@ -111,17 +114,31 @@ describe("reverse and silence", () => {
     expect(filterOf(buildAudioReverseArgs({ input: "a", output: "b.wav", format: "wav" }))).toBe("areverse");
   });
 
-  it("removes long pauses but keeps a short breath", () => {
-    const filter = filterOf(
-      buildSilenceRemoveArgs({ input: "a", output: "b.mp3", format: "mp3", thresholdDb: -45, minSilence: 0.8, keep: 0.25, trimStart: true }),
-    );
+  it("finds the pauses in a first pass that writes nothing", () => {
+    const args = buildPauseScanArgs({ input: "a", thresholdDb: -45, minSilence: 0.8 });
+    expect(args.join(" ")).toContain("silencedetect=noise=-33dB:d=0.800 -f null -");
+    expect(
+      parsePauses(["[silencedetect @ 0x1] silence_start: -0.01", "size=N/A", "[silencedetect @ 0x1] silence_end: 1.5 | silence_duration: 1.51", "[silencedetect @ 0x1] silence_start: 9"]),
+    ).toEqual([{ start: 0, end: 1.5 }, { start: 9, end: Infinity }]);
+  });
+
+  it("knows a recording with nothing in it", () => {
+    expect(isAllSilence([{ start: 0, end: Infinity }])).toBe(true);
+    expect(isAllSilence([{ start: 0, end: 8 }], 8)).toBe(true);
+    expect(isAllSilence([{ start: 0, end: 2 }], 8)).toBe(false);
+    expect(isAllSilence([{ start: 3, end: Infinity }], 8)).toBe(false);
+    expect(isAllSilence([], 8)).toBe(false);
+  });
+
+  it("cuts only inside the pauses and leaves a breath on both sides", () => {
+    const options = { input: "a", output: "b.mp3", format: "mp3", thresholdDb: -45, minSilence: 0.8, keep: 0.3, trimStart: true } as const;
+    const filter = filterOf(buildSilenceRemoveArgs(options, [{ start: 2, end: 4 }, { start: 8, end: Infinity }]));
     expect(filter).toBe(
-      "silenceremove=start_periods=1:start_threshold=-45dB:start_silence=0.100:stop_periods=-1:stop_duration=0.800:stop_threshold=-45dB:stop_silence=0.250",
+      "asetnsamples=n=256:p=0,aselect='not(if(lt(t,8.150),between(t,2.150,3.850),gte(t,8.150)))',asetpts=N/SR/TB,silenceremove=start_periods=1:start_threshold=-45dB:start_silence=0.100",
     );
-    const noStart = filterOf(
-      buildSilenceRemoveArgs({ input: "a", output: "b.mp3", format: "mp3", thresholdDb: -45, minSilence: 0.8, keep: 0.25, trimStart: false }),
-    );
-    expect(noStart.startsWith("silenceremove=start_periods=0:")).toBe(true);
+    // FFmpeg's own way of keeping part of a pause loses speech, so it must not come back.
+    expect(filter).not.toContain("stop_silence");
+    expect(filterOf(buildSilenceRemoveArgs({ ...options, trimStart: false }, []))).toBe("anull");
   });
 });
 

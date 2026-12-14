@@ -48,3 +48,19 @@ export const BENCHMARK_ROWS: BenchmarkRow[] = [
 export function reductionPercent(art: CardArtEntry): number {
   return art.beforeBytes > 0 ? Math.round((1 - art.afterBytes / art.beforeBytes) * 100) : 0;
 }
+
+/** One pass of every file-based tool through its real page in three browsers. Update the whole block whenever the run is repeated. */
+export const BROWSER_RUNS = {
+  tools: 69,
+  rows: [
+    { browser: "Chrome 158", finished: "69 of 69", note: "Compress video also opened an AV1 file. MOV, MKV, AVI, WebM and HEVC files worked in the video tools." },
+    { browser: "Firefox 162", finished: "69 of 69", note: "Compress video also opened an AV1 file. MOV, MKV, WebM and HEVC files worked in the video tools." },
+    {
+      browser: "WebKit 26.5",
+      finished: "67 of 69",
+      note: "MOV, MKV, WebM and HEVC files worked. Crop video and Blur part of a video show the clip before they start, and this Windows build of WebKit cannot play a local video, so those two could not be judged. AV1 video and AVIF pictures did not open.",
+    },
+  ],
+  outside:
+    "WebKit is the engine inside Safari, not Safari itself, so a Mac or an iPhone can behave a little differently. Auto captions and the three recorders are outside this run: they need a downloaded speech model, a screen or a microphone, and were checked separately in Chrome. We have not run the set on a phone.",
+} as const;

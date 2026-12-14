@@ -1,13 +1,13 @@
 import { Check, TriangleAlert, X } from "lucide-react";
 import { Link } from "./Link";
 import {
-  browserRequirement,
   compatForTool,
   STATUS_LABEL,
   TESTED_SETUP,
   type FormatEntry,
   type FormatStatus,
 } from "../lib/formats";
+import { isSharedFact } from "../lib/shared-facts";
 
 /** Status is never shown by colour alone: every badge has an icon and a word. */
 export function StatusBadge({ status }: { status: FormatStatus }) {
@@ -49,45 +49,50 @@ export function TestedNote() {
   );
 }
 
-/** Supported formats, limits and behaviour for one tool, read from the central table. */
+/** What one tool accepts, produces and cannot do. Facts that hold for every tool are on the "How we test" page instead. */
 export function FormatCompat({ slug, toolName }: { slug: string; toolName: string }) {
   const compat = compatForTool(slug);
   if (!compat) return null;
 
-  const facts: { label: string; value: string }[] = [
-    { label: "Largest tested", value: compat.maxTested },
-    { label: "Resolutions", value: compat.resolutions },
-    { label: "Codecs", value: compat.codecs },
-    ...(compat.audio ? [{ label: "Audio", value: compat.audio }] : []),
-    ...(compat.transparency ? [{ label: "Transparency", value: compat.transparency }] : []),
-    { label: "Metadata", value: compat.metadata },
-    { label: "Browser", value: browserRequirement(slug) },
-  ];
+  const facts = [
+    { label: "Size", value: compat.resolutions },
+    { label: "Encoding", value: compat.codecs },
+    { label: "Sound", value: compat.audio },
+    { label: "Transparency", value: compat.transparency },
+    { label: "Hidden data", value: compat.metadata },
+  ].filter((fact): fact is { label: string; value: string } => Boolean(fact.value) && !isSharedFact(fact.value as string));
+  const limits = compat.limitations.filter((item) => !isSharedFact(item));
 
   return (
     <section className="format-compat" aria-labelledby="format-compat-heading">
-      <h2 id="format-compat-heading">{toolName}: supported formats and limits</h2>
+      <h2 id="format-compat-heading">{toolName}: formats and limits</h2>
       <div className="format-lists">
         <FormatList title="Accepts" entries={compat.inputs} />
         <FormatList title="Produces" entries={compat.outputs} />
       </div>
-      <dl className="format-facts">
-        {facts.map((fact) => (
-          <div key={fact.label}>
-            <dt>{fact.label}</dt>
-            <dd>{fact.value}</dd>
-          </div>
-        ))}
-      </dl>
-      <div className="format-limits">
-        <h3>Known limitations</h3>
-        <ul>
-          {compat.limitations.map((item) => (
-            <li key={item}>{item}</li>
+      {facts.length > 0 && (
+        <dl className="format-facts">
+          {facts.map((fact) => (
+            <div key={fact.label}>
+              <dt>{fact.label}</dt>
+              <dd>{fact.value}</dd>
+            </div>
           ))}
-        </ul>
-      </div>
-      <TestedNote />
+        </dl>
+      )}
+      {limits.length > 0 && (
+        <div className="format-limits">
+          <h3>Good to know</h3>
+          <ul>
+            {limits.map((item) => (
+              <li key={item}>{item}</li>
+            ))}
+          </ul>
+        </div>
+      )}
+      <p className="format-tested">
+        <Link className="text-link" to="/benchmarks/#shared-limits">Tested browsers and shared limits</Link>
+      </p>
     </section>
   );
 }

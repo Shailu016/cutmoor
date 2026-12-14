@@ -35,14 +35,19 @@ if (!template.includes(ROOT_MARKER)) {
 
 // Preload the one font file every page needs, so text paints without a swap.
 const assetFiles = await readdir(join(dist, "assets"));
-const bodyFont = assetFiles.find((name) => /^geist-latin-wght-normal-.*\.woff2$/.test(name));
+const bodyFont = assetFiles.find((name) => /^cutmoor-sans-latin-.*\.woff2$/.test(name));
 const fontPreload = bodyFont
   ? `<link rel="preload" href="/assets/${bodyFont}" as="font" type="font/woff2" crossorigin />\n    `
   : "";
 
+if (!bodyFont) throw new Error("The main font was not found in dist/assets, so pages would load it late.");
+
+// The picture behind a tool page's heading comes from the stylesheet, so the browser finds it late without this.
+const bandPreload = `<link rel="preload" href="/scene/band.webp" as="image" type="image/webp" fetchpriority="high" />\n    `;
+
 function htmlFor(route, markup) {
   return template
-    .replace(HEAD_MARKER, fontPreload + headForPath(route))
+    .replace(HEAD_MARKER, fontPreload + (markup.includes('class="tool-band') ? bandPreload : "") + headForPath(route))
     .replace(ROOT_MARKER, `<div id="root" data-route="${route}">${markup}</div>`);
 }
 

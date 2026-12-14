@@ -182,7 +182,7 @@ export function CaptionsTool() {
             {output ? "Complete" : "Waiting"}
           </span>
         </div>
-        <div className="job-body">
+        <div className="job-body" tabIndex={0} role="group" aria-label="Output details">
           {!output ? (
             <>
               <p className="job-idle">The converted file appears here. Conversion is instant and runs entirely in this page.</p>

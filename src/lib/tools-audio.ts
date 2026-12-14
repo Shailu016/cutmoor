@@ -1,7 +1,5 @@
 import type { ToolDef } from "./tools";
 
-const PRIVACY_ANSWER =
-  "No. FFmpeg, the same open-source engine desktop editors use, runs inside the page as WebAssembly. Your file is read from your disk and the result is saved back to it. The page downloads the engine once, but your sound is never sent anywhere.";
 
 const INPUT_STEP = { name: "Choose the file", text: "Drop an MP3, WAV, M4A, FLAC, or OGG file, or a video to use its sound." };
 
@@ -41,7 +39,6 @@ export const AUDIO_TOOLS: ToolDef[] = [
         answer:
           "The picture needs the browser to decode the whole file in memory, so very large or long files (over about 60 MB or 30 minutes) skip it. Type the start and end times instead; the cut works the same way.",
       },
-      { question: "Is my audio uploaded?", answer: PRIVACY_ANSWER },
     ],
     related: ["audio-converter", "join-audio", "change-volume"],
   },
@@ -79,7 +76,6 @@ export const AUDIO_TOOLS: ToolDef[] = [
         answer:
           "Yes as input: Opus, WMA, AIFF, and most other formats FFmpeg reads can be converted into one of the five outputs. Opus is not offered as an output, because its encoder fails in the browser build of FFmpeg.",
       },
-      { question: "Is my audio uploaded?", answer: PRIVACY_ANSWER },
     ],
     related: ["compress-audio", "audio-cutter", "audio"],
   },
@@ -117,7 +113,6 @@ export const AUDIO_TOOLS: ToolDef[] = [
         answer:
           "Mono mixes the left and right channels into one, which halves the data needed for the same quality. Voices sound the same; music loses its sense of space.",
       },
-      { question: "Is my audio uploaded?", answer: PRIVACY_ANSWER },
     ],
     related: ["audio-converter", "remove-silence", "compress"],
   },
@@ -155,7 +150,6 @@ export const AUDIO_TOOLS: ToolDef[] = [
         answer:
           "No. If the original recording clipped, lowering the volume makes it quieter but the distortion stays. Volume changes help with recordings that are clean but too quiet or too loud.",
       },
-      { question: "Is my audio uploaded?", answer: PRIVACY_ANSWER },
     ],
     related: ["remove-silence", "compress-audio", "audio-converter"],
   },
@@ -193,7 +187,6 @@ export const AUDIO_TOOLS: ToolDef[] = [
         answer:
           "This tool saves sound only. To change the speed of a video with its picture, use the Video speed tool, which changes both together.",
       },
-      { question: "Is my audio uploaded?", answer: PRIVACY_ANSWER },
     ],
     related: ["change-pitch", "reverse-audio", "video-speed"],
   },
@@ -231,7 +224,6 @@ export const AUDIO_TOOLS: ToolDef[] = [
         answer:
           "Moving a voice by many semitones also moves its natural tone, so it can sound like a chipmunk or a robot. Changes of up to 3 semitones sound the most natural.",
       },
-      { question: "Is my audio uploaded?", answer: PRIVACY_ANSWER },
     ],
     related: ["audio-speed", "audio-cutter", "audio-converter"],
   },
@@ -269,7 +261,6 @@ export const AUDIO_TOOLS: ToolDef[] = [
         answer:
           "Cut the part out first with the MP3 cutter, reverse it here, and then join it back with the Join audio tool if you want it inside the song.",
       },
-      { question: "Is my audio uploaded?", answer: PRIVACY_ANSWER },
     ],
     related: ["audio-cutter", "join-audio", "reverse-video"],
   },
@@ -307,7 +298,6 @@ export const AUDIO_TOOLS: ToolDef[] = [
         answer:
           "Up to 20 files at once. Long results need more memory, so on a phone keep the total under about an hour. Join the result with more files in a second pass if you need a longer track.",
       },
-      { question: "Is my audio uploaded?", answer: PRIVACY_ANSWER },
     ],
     related: ["audio-cutter", "audio-converter", "merge-videos"],
   },
@@ -345,7 +335,6 @@ export const AUDIO_TOOLS: ToolDef[] = [
         answer:
           "It is made for speech. Music with quiet passages can have those passages shortened, which changes the song. For music, use the MP3 cutter to trim silence at the start and end instead.",
       },
-      { question: "Is my audio uploaded?", answer: PRIVACY_ANSWER },
     ],
     related: ["change-volume", "compress-audio", "audio-cutter"],
   },

@@ -286,7 +286,8 @@ describe("guide files", () => {
       "gif-to-mp4-smaller-files",
     ];
     for (const slug of edited) {
-      expect(GUIDES.find((guide) => guide.slug === slug)?.modified, slug).toBe("2026-11-30");
+      const modified = GUIDES.find((guide) => guide.slug === slug)?.modified ?? "";
+      expect(modified >= "2026-11-30", `${slug}: ${modified}`).toBe(true);
     }
   });
 

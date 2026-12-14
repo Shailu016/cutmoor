@@ -94,7 +94,8 @@ export function buildAudioArgs({ input, output, format, bitrate }: { input: stri
 
 export function buildFrameArgs({ input, output, seconds, format }: { input: string; output: string; seconds: number; format: "png" | "jpg" }): string[] {
   const args = ["-ss", String(seconds), "-i", input, "-frames:v", "1"];
-  if (format === "jpg") args.push("-q:v", "2");
+  // The encoder's optimised JPEG tables crash the browser build on pictures around 1080p, so use the standard ones.
+  if (format === "jpg") args.push("-q:v", "2", "-huffman", "default");
   args.push("-y", output);
   return args;
 }

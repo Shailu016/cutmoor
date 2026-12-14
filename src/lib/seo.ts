@@ -4,6 +4,7 @@ import { GUIDES } from "../content/guides";
 import { GUIDE_SOURCES } from "../content/guide-sources";
 import { SITE_PAGES } from "../content/site-pages";
 import { TOOL_CATEGORIES, TOOLS, toolsInCategory } from "./tools";
+import { isMinorTool } from "./tool-tiers";
 
 export const SITE = {
   name: "Cutmoor",
@@ -60,7 +61,7 @@ const benchmarks: PageMeta = {
   description:
     "Recorded Cutmoor sample outputs, format verification, privacy checks, test setup, and the limits of the evidence.",
   path: "/benchmarks",
-  modified: "2026-11-30",
+  modified: "2026-12-14",
 };
 
 const changelog: PageMeta = {
@@ -68,7 +69,7 @@ const changelog: PageMeta = {
   description:
     "User-facing changes to Cutmoor tools, supported formats, limits, privacy behavior, and editorial guidance.",
   path: "/changelog",
-  modified: "2026-11-30",
+  modified: "2026-12-14",
 };
 
 const notFound: PageMeta = {
@@ -88,7 +89,12 @@ const toolPages: PageMeta[] = TOOLS.map((tool) => ({
     return tool.description || tool.short;
   },
   path: `/tools/${tool.slug}`,
+  noindex: isMinorTool(tool.slug) || undefined,
+  // The day the guides and measured results on the main tool pages were last rewritten.
+  modified: isMinorTool(tool.slug) ? undefined : "2026-12-14",
 }));
+
+const MAIN_TOOLS = TOOLS.filter((tool) => !isMinorTool(tool.slug));
 
 /** Search results cut titles at roughly 60 characters, so long guide titles get a shorter form. */
 const GUIDE_SEO_TITLES: Record<string, string> = {
@@ -278,7 +284,7 @@ export function jsonLdForPath(pathname: string): Record<string, unknown> {
       name: toolsIndex.title,
       description: toolsIndex.description,
       isPartOf: { "@id": `${SITE.url}/#website` },
-      hasPart: TOOLS.map((tool) => ({
+      hasPart: MAIN_TOOLS.map((tool) => ({
         "@type": "WebApplication",
         "@id": `${canonicalFor(`/tools/${tool.slug}`)}#app`,
         name: tool.name,
@@ -288,8 +294,8 @@ export function jsonLdForPath(pathname: string): Record<string, unknown> {
       mainEntity: {
         "@type": "ItemList",
         name: "Cutmoor tools by job",
-        numberOfItems: TOOLS.length,
-        itemListElement: TOOL_CATEGORIES.flatMap((category) => toolsInCategory(category)).map((tool, index) => ({
+        numberOfItems: MAIN_TOOLS.length,
+        itemListElement: TOOL_CATEGORIES.flatMap((category) => toolsInCategory(category)).filter((tool) => !isMinorTool(tool.slug)).map((tool, index) => ({
           "@type": "ListItem",
           position: index + 1,
           name: tool.name,
@@ -462,7 +468,7 @@ export const HOME_FAQS = [
   {
     question: "Does Cutmoor work on a phone?",
     answer:
-      "It runs in modern mobile browsers, but we have not tested every phone. Phones have less memory than computers, so long or high-resolution videos are more likely to fail. Shorter clips and photos work best on a phone.",
+      "Yes, in a current mobile browser, with limits. A phone has less memory than a computer, so long or high-resolution videos are more likely to fail. Photos and clips under a minute are the safest jobs to do there.",
   },
   {
     question: "Can Cutmoor download a video from YouTube or Instagram?",

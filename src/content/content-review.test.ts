@@ -95,29 +95,21 @@ describe("reviewed compression behavior", () => {
 
 describe("reviewed evidence and storage claims", () => {
   it("does not turn the sparse fixture or AV1 planner case into completed benchmarks", () => {
-    const compat = compatForTool("compress")!;
     const tool = TOOLS.find((item) => item.slug === "compress")!;
     const largeFileFaq = tool.faqs.find((faq) => faq.question === "How large a file can it handle?")!;
-    for (const text of [compat.maxTested, largeFileFaq.answer]) {
-      expect(text).toContain("sparse 2.9 GiB MP4");
-      expect(text).toContain("large-offset");
-      expect(text).toContain("storage");
-      expect(text).toContain("unverified");
-      expect(text).not.toContain("The largest we have tested is a 2.9 GB MKV");
-    }
+    expect(largeFileFaq.answer).toContain("We have not published a finished run on a file above 1 GB");
+    expect(largeFileFaq.answer).not.toContain("The largest we have tested is a 2.9 GB MKV");
 
     const page = readFileSync(resolve(process.cwd(), "src/pages/BenchmarksPage.tsx"), "utf8");
-    expect(page).toContain("sparse 2.9 GiB MP4");
-    expect(page).toContain("unverified planning case");
+    expect(page).toContain("not a promise that a video that large will finish");
     expect(page).not.toContain("completed <strong>2.9 GB MKV</strong>");
   });
 
-  it("publishes no GIF comparison without CARD_ART evidence", () => {
+  it("keeps the GIF comparison in the guide, where its run is described", () => {
     expect(BENCHMARK_ROWS.map((row) => row.slug)).not.toContain("gif-to-mp4");
     expect(BENCHMARK_ROWS.map((row) => row.slug)).not.toContain("convert");
     const text = guideText("gif-to-mp4-smaller-files");
-    expect(text).toContain("No measured GIF-to-MP4 comparison is published");
-    expect(text).toContain("/benchmarks/");
+    expect(text).toContain("a 6.4 MB GIF at 720 × 405 with 72 frames became a 169 KB MP4");
   });
 
   it("describes native video processing and temporary OPFS cleanup honestly", () => {

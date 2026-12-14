@@ -6,6 +6,7 @@ import { canServeAds } from "../lib/ad-free";
 import { takeTransitionFlag } from "../lib/motion";
 import { AdSlot } from "./AdSlot";
 import { MobileToolList } from "./MobileToolList";
+import { SearchDialog } from "./SearchDialog";
 import { ToolIcon } from "./ToolIcon";
 import { kindLabel, TOOL_CATEGORIES, toolsInCategory, VIDEO_TOOLS } from "../lib/tools";
 
@@ -66,12 +67,14 @@ const SHOW_FOOTER_AD =
   (Boolean(String(import.meta.env.VITE_ADSENSE_CLIENT ?? "").trim()) && Boolean(import.meta.env.VITE_ADSENSE_SLOT_FOOTER)) ||
   import.meta.env.DEV;
 
+const art = `${import.meta.env.BASE_URL}scene/`;
+
 function Logo() {
   return (
     <Link className="logo" to="/" aria-label="Cutmoor home">
       <span className="logo-mark" aria-hidden="true">
         <svg viewBox="0 0 64 64" width="30" height="30">
-          <rect width="64" height="64" rx="16" fill="#2d4bf0" />
+          <rect width="64" height="64" rx="16" fill="#0b5f6e" />
           <path
             d="M42.6 21.4A15 15 0 1 0 42.6 42.6"
             fill="none"
@@ -79,7 +82,7 @@ function Logo() {
             strokeWidth="7.5"
             strokeLinecap="round"
           />
-          <circle cx="45.5" cy="32" r="4.6" fill="#ff6a3d" />
+          <circle cx="45.5" cy="32" r="4.6" fill="#ff8a5c" />
         </svg>
       </span>
       <span className="logo-word">Cutmoor</span>
@@ -139,6 +142,21 @@ export function SiteLayout() {
     setToolsOpen(false);
     setMobileOpen(false);
   }, [location.pathname, location.hash]);
+
+  // The header is see-through while a landscape is behind it, and solid once the page has scrolled past.
+  useEffect(() => {
+    const scene = document.querySelector("[data-scene]");
+    const root = document.documentElement;
+    const check = () => {
+      // The home page's picture stays pinned under the header; anywhere else the page text would scroll beneath it.
+      const past = !scene || (scene.hasAttribute("data-live") ? scene.getBoundingClientRect().bottom < 64 : window.scrollY > 12);
+      root.toggleAttribute("data-past-scene", past);
+    };
+    check();
+    if (!scene) return;
+    window.addEventListener("scroll", check, { passive: true });
+    return () => window.removeEventListener("scroll", check);
+  }, [location.pathname]);
 
   useEffect(() => {
     if (!toolsOpen && !mobileOpen) return;
@@ -255,9 +273,7 @@ export function SiteLayout() {
           </nav>
 
           <div className="header-actions">
-            <Link className="header-cta" to="/tools">
-              Open the toolkit <ArrowRight size={15} />
-            </Link>
+            <SearchDialog />
             <button
               ref={menuButtonRef}
               className="menu-button"
@@ -304,6 +320,11 @@ export function SiteLayout() {
         </div>
       )}
 
+      <div className="dusk" aria-hidden="true">
+        <img src={`${art}dusk.webp`} width={1800} height={975} alt="" loading="lazy" decoding="async" />
+        <span>Cutmoor</span>
+        <img src={`${art}dusk-near.webp`} width={1800} height={975} alt="" loading="lazy" decoding="async" />
+      </div>
       <footer className="site-footer">
         <div className="shell footer-grid">
           <div className="footer-brand">

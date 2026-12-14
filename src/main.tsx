@@ -1,5 +1,6 @@
 import "@fontsource-variable/geist";
-import "@fontsource-variable/geist-mono";
+import "@fontsource/departure-mono/latin-400.css";
+import "@fontsource/maple-mono/latin-400.css";
 import { StrictMode } from "react";
 import { createRoot, hydrateRoot } from "react-dom/client";
 import { BrowserRouter } from "react-router-dom";
@@ -15,6 +16,7 @@ import "./editing.css";
 import "./motion.css";
 import "./showcase.css";
 import "./quality.css";
+import "./horizon.css";
 import { installSpotlight } from "./lib/motion";
 
 // Registers the real captioning engine for the captions tool without importing the heavy runtime. Model files and

@@ -1,3 +1,4 @@
+import { isMinorTool } from "./lib/tool-tiers";
 import { StrictMode } from "react";
 import { renderToString } from "react-dom/server";
 import { StaticRouter } from "react-router-dom";
@@ -33,11 +34,11 @@ export { INDEXABLE_PAGES, PRERENDER_PAGES };
 export const SITE_URL = SITE.url;
 export const SITE_EMAIL = SITE.email;
 export const SITE_INFO = { name: SITE.name, tagline: SITE.tagline, description: SITE.description, themeColor: SITE.themeColor };
-export const LLM_TOOLS = TOOLS.map((t) => ({ slug: t.slug, name: t.name, description: t.description }));
+export const LLM_TOOLS = TOOLS.filter((t) => !isMinorTool(t.slug)).map((t) => ({ slug: t.slug, name: t.name, description: t.description }));
 /** The tools grouped by job, with the facts an assistant needs to answer "how do I ...". */
 export const LLM_CATEGORIES = TOOL_CATEGORIES.map((category) => ({
   title: `${kindLabel(category.kind)}: ${category.title}`,
-  tools: toolsInCategory(category).map((t) => {
+  tools: toolsInCategory(category).filter((t) => !isMinorTool(t.slug)).map((t) => {
     const body = getToolBody(t.slug);
     return {
       slug: t.slug,

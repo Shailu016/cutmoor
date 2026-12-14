@@ -4,8 +4,9 @@
  * For every tool it loads the page, chooses a real sample file, runs the tool
  * and clears it again, measuring at each step: the output panel's height, the
  * workbench's height, where the content below the workbench starts, and the
- * browser's own layout-shift score. It fails if the output panel changes size,
- * or (on desktop) if anything below the workbench moves.
+ * browser's own layout-shift score. It fails if the output panel changes size
+ * between choosing a file and the result, if clearing does not restore its first
+ * size, if its waiting text is cut off, or (on desktop) if anything below the workbench moves.
  *
  *   node scripts/verify/tool-layout.mjs <base-url> [desktop|laptop|mobile] [tool,tool]
  *
@@ -116,6 +117,10 @@ for (const tool of TOOLS) {
         bench: bench ? Math.round(bench.height * 10) / 10 : null,
         lowerTop: lower ? Math.round((lower.top + window.scrollY) * 10) / 10 : null,
         pageHeight: document.documentElement.scrollHeight,
+        cutOff: (() => {
+          const body = document.querySelector(".job-panel .job-body");
+          return body ? Math.max(0, body.scrollHeight - body.clientHeight - 1) : 0;
+        })(),
         panelFits: panel ? panel.height <= window.innerHeight : true,
         downloadVisible: (() => {
           const link = document.querySelector(".job-panel a[download]");
@@ -196,7 +201,10 @@ for (const tool of TOOLS) {
   results.push({
     tool: tool.label ?? tool.slug,
     panel: [...new Set(snaps.map((s) => s.panel).filter((v) => v !== null))].join(" / ") || "-",
-    panelSpread: spread("panel"),
+    // The panel is shorter while it waits for a file. From a chosen file to the result it must keep one size, and clearing must bring back the first one.
+    panelSpread: tool.idleOnly ? spread("panel") : spread("panel", true),
+    resetSpread: Math.abs((snaps.find((s) => s.label === "cleared")?.panel ?? snaps[0].panel ?? 0) - (snaps[0].panel ?? 0)),
+    cutOff: snaps[0].cutOff,
     benchSpread: spread("bench", true),
     lowerSpread: spread("lowerTop", true),
     pageSpread: spread("pageHeight", true),
@@ -223,6 +231,8 @@ const desktop = device !== "mobile";
 const failures = [];
 for (const r of results) {
   if (r.panelSpread > TOLERANCE) failures.push(`${r.tool}: output panel changes height by ${r.panelSpread.toFixed(0)} px`);
+  if (r.resetSpread > TOLERANCE) failures.push(`${r.tool}: clearing leaves the output panel ${r.resetSpread.toFixed(0)} px off its first size`);
+  if (r.cutOff) failures.push(`${r.tool}: ${r.cutOff} px of the waiting output panel is cut off`);
   if (desktop && r.lowerSpread > TOLERANCE) failures.push(`${r.tool}: content below the tool moves by ${r.lowerSpread.toFixed(0)} px`);
   if (r.shiftNoInput > CLS_LIMIT) failures.push(`${r.tool}: layout-shift score ${r.shiftNoInput.toFixed(3)} (not caused by input)`);
   if (r.overflow) failures.push(`${r.tool}: output panel text overflows its area`);

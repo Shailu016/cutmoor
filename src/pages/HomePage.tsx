@@ -1,9 +1,10 @@
 import { Link } from "../components/Link";
-import { ArrowRight, Check, MonitorPlay, Search, ShieldCheck, Zap } from "lucide-react";
+import { ArrowRight, MonitorPlay, Search, ShieldCheck, Zap } from "lucide-react";
 import { AdSlot } from "../components/AdSlot";
 import { FormatSummary } from "../components/FormatSummary";
-import { DemoStage } from "../components/DemoStage";
 import { DropBench } from "../components/home/DropBench";
+import { JobCards } from "../components/home/JobCards";
+import { ScrollStage } from "../components/home/ScrollStage";
 import { TrustRow } from "../components/home/TrustRow";
 import { NoToolMatch } from "../components/NoToolMatch";
 import { Seo } from "../components/Seo";
@@ -11,7 +12,8 @@ import { useState } from "react";
 import { GUIDES } from "../content/guides";
 import { HOME_FAQS } from "../lib/seo";
 import { searchTools } from "../lib/tool-search";
-import { kindLabel, TOOL_CATEGORIES, TOOLS, toolsInCategory } from "../lib/tools";
+import { isMinorTool } from "../lib/tool-tiers";
+import { kindLabel, TOOL_CATEGORIES, TOOLS, toolsInCategory, type ToolDef } from "../lib/tools";
 
 const FEATURED_GUIDES = [
   "compress-video-for-whatsapp",
@@ -46,9 +48,11 @@ const POPULAR_TASKS = [
 ];
 
 export function HomePage() {
-  // Searching only hides rows, so every tool link stays in the page for search engines and visitors without scripts.
+  // Before a search the list shows the main tools; typing searches all of them.
   const [query, setQuery] = useState("");
+  const searching = Boolean(query.trim());
   const found = new Set(searchTools(TOOLS, query).map((tool) => tool.slug));
+  const listed = (tool: ToolDef) => (searching ? found.has(tool.slug) : !isMinorTool(tool.slug));
   const featuredGuides = FEATURED_GUIDES.map((slug) => GUIDES.find((guide) => guide.slug === slug)).filter(
     (guide): guide is (typeof GUIDES)[number] => Boolean(guide),
   );
@@ -56,49 +60,11 @@ export function HomePage() {
   return (
     <>
       <Seo path="/" />
-      <section className="hero hero-v3">
-        <div className="hero-glow" aria-hidden="true" />
-        <div className="shell hero-split">
-        <div className="hero-center">
-          <h1>
-            Edit video &amp; photos.{" "}
-            <br />
-            <span className="hero-h1-second">Never upload a thing.</span>
-          </h1>
-          <p className="hero-lede">
-            Compress, trim, merge and caption video. Crop, convert and clean up photos. {TOOLS.length} free tools, no
-            sign-up, no watermark — your files never leave your device.
-          </p>
-          <div className="hero-actions">
-            <Link className="button button-primary button-lg" to="/tools/compress">
-              Compress a video <ArrowRight size={18} />
-            </Link>
-            <Link className="button button-ghost button-lg" to="/tools">
-              See all {TOOLS.length} tools
-            </Link>
-          </div>
-          <ul className="hero-points">
-            <li>
-              <Check size={15} /> Free to use
-            </li>
-            <li>
-              <Check size={15} /> No account
-            </li>
-            <li>
-              <Check size={15} /> Phone &amp; desktop
-            </li>
-          </ul>
-        </div>
-        <div className="hero-art">
-          <DemoStage />
-        </div>
-        </div>
-
-      </section>
+      <ScrollStage />
 
       <TrustRow />
 
-      <section className="shell section start-box" aria-labelledby="start-heading">
+      <section className="shell section start-box" id="start" aria-labelledby="start-heading">
         <h2 id="start-heading">Start with your own file.</h2>
         <DropBench />
       </section>
@@ -112,7 +78,10 @@ export function HomePage() {
           <div>
             <h2 id="all-tools-heading">Start with the job you came for.</h2>
           </div>
-          <p>The most common jobs first, then all {TOOLS.length} tools in plain links. Each one runs on your device and never uploads your file.</p>
+          <p>The jobs people come for most. Type to search all {TOOLS.length} tools, or <Link className="text-link" to="/tools">see the full list</Link>.</p>
+        </div>
+        <div hidden={Boolean(query.trim())}>
+          <JobCards />
         </div>
         <label className="search-field tool-search">
           <Search size={16} aria-hidden="true" />
@@ -132,14 +101,14 @@ export function HomePage() {
           ))}
         </ul>
         <div className="all-tools-grid">
-          {TOOL_CATEGORIES.map((category) => (
-            <div key={category.id} hidden={!toolsInCategory(category).some((tool) => found.has(tool.slug))}>
+          {TOOL_CATEGORIES.map((category) => ({ category, tools: toolsInCategory(category).filter(listed) })).filter(({ tools }) => tools.length > 0).map(({ category, tools }) => (
+            <div key={category.id}>
               <h3>
                 {kindLabel(category.kind)} · {category.label}
               </h3>
               <ul>
-                {toolsInCategory(category).map((tool) => (
-                  <li key={tool.slug} hidden={!found.has(tool.slug)}>
+                {tools.map((tool) => (
+                  <li key={tool.slug}>
                     <Link to={`/tools/${tool.slug}`}>{tool.name}</Link>
                   </li>
                 ))}
@@ -149,8 +118,8 @@ export function HomePage() {
         </div>
       </section>
 
-      <section className="shell section">
-        <div className="why-section">
+      <section className="section why-band">
+        <div className="shell why-section">
           <div className="why-copy">
             <h2>The upload is the slowest part. So we removed it.</h2>
             <p>

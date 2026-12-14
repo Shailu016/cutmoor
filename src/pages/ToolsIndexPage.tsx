@@ -69,7 +69,8 @@ export function ToolsIndexPage() {
   return (
     <>
       <Seo path="/tools" />
-      <div className="shell page">
+      <div className="tool-band index-band" data-scene="">
+        <div className="shell">
         <header className="page-hero">
           <span className="eyebrow eyebrow-lime">The toolkit</span>
           <h1>{TOOLS.length} small tools. One stubborn rule: no upload.</h1>
@@ -78,6 +79,9 @@ export function ToolsIndexPage() {
             Choose by the problem you have, not by the format list.
           </p>
         </header>
+        </div>
+      </div>
+      <div className="shell page index-page">
 
         <div className="toolbar">
           <div className="segmented" role="group" aria-label="Filter tools">
@@ -176,11 +180,9 @@ export function ToolsIndexPage() {
             <details className="faq">
               <summary>Very large files can fail.</summary>
               <p>
-                Browser work is limited by tab memory and free storage. Our large-file checks include a sparse 2.9 GiB MP4 fixture for
-                storage and offset handling; that is not a real-world 2.9 GB encode or a size guarantee. Results depend
-                on codec, duration, browser, and device. Images above 16.7 megapixels are capped for canvas safety. Read
-                the <Link to="/benchmarks/#methodology">test methodology</Link> or try a smaller file/lower resolution if
-                a job fails.
+                Your device's memory and free storage set the limit, and it differs with the type of video and the browser. Pictures
+                above 16.7 megapixels are scaled down. If a job fails, close other tabs, then try a shorter clip or a smaller
+                picture. <Link to="/benchmarks/#shared-limits">The limits every tool shares</Link> are listed in one place.
               </p>
             </details>
             <details className="faq">

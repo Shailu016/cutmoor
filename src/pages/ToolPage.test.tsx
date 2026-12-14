@@ -26,9 +26,9 @@ describe("ToolPage long-form loading", () => {
   });
 
   it("does not add an article placeholder to tools without long-form content", () => {
-    const html = renderTool("audio");
+    const html = renderTool("meme-maker");
     expect(html).not.toContain("Loading the detailed guide…");
-    expect(html).toContain("Extract audio: common questions");
+    expect(html).toContain("Meme maker: common questions");
   });
 
   it("renders the complete article and merged FAQs when primed for prerendering", () => {

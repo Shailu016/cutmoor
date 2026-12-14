@@ -52,13 +52,13 @@ const BUTTON: CSSProperties = {
 
 const BUTTON_ON: CSSProperties = {
   ...BUTTON,
-  borderColor: "var(--accent, #2d4bf0)",
-  background: "var(--accent, #2d4bf0)",
+  borderColor: "var(--accent, #0b6271)",
+  background: "var(--accent, #0b6271)",
   color: "#fff",
 };
 
 const LABEL: CSSProperties = { display: "flex", alignItems: "center", justifyContent: "space-between", gap: 10, fontSize: 12 };
-const SLIDER: CSSProperties = { width: "100%", margin: 0, accentColor: "var(--accent, #2d4bf0)", cursor: "pointer" };
+const SLIDER: CSSProperties = { width: "100%", margin: 0, accentColor: "var(--accent, #0b6271)", cursor: "pointer" };
 const SMALL: CSSProperties = { fontSize: 11, color: "var(--panel-muted, #98a2b3)" };
 
 /**

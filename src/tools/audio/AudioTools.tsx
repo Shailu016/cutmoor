@@ -17,7 +17,10 @@ import {
   buildAudioReverseArgs,
   buildAudioSpeedArgs,
   buildPitchArgs,
+  buildPauseScanArgs,
   buildSilenceRemoveArgs,
+  isAllSilence,
+  parsePauses,
   buildVolumeArgs,
   estimateBytes,
   type AudioOutFormat,
@@ -359,10 +362,19 @@ export function RemoveSilenceTool() {
   const working = job.phase === "working";
   const name = outputName(job.file, "-tight", out.format);
 
-  const run = () =>
-    job.run(name, (input) =>
-      buildSilenceRemoveArgs({ input, output: name, format: out.format, kbps: out.kbps, thresholdDb: threshold, minSilence, keep, trimStart }),
+  const run = () => {
+    if (!job.file) return;
+    void job.runMulti(
+      name,
+      [job.file],
+      ({ names, inspected }) => {
+        const pauses = parsePauses(inspected);
+        if (isAllSilence(pauses, job.meta?.duration)) throw new Error("Everything in this file counts as silence at this setting. Choose a quieter one, such as Quiet room.");
+        return buildSilenceRemoveArgs({ input: names[0], output: name, format: out.format, kbps: out.kbps, thresholdDb: threshold, keep, trimStart, minSilence }, pauses);
+      },
+      { inspect: (input) => buildPauseScanArgs({ input, thresholdDb: threshold, minSilence }) },
     );
+  };
 
   return (
     <AudioShell job={job} idleHint="Choose a podcast, lecture or voice recording. Long pauses are shortened so it gets to the point.">

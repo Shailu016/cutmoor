@@ -24,7 +24,7 @@
 }
 
 ::selection {
-  background: rgba(45, 75, 240, 0.18);
+  background: rgba(11, 98, 113, 0.18);
 }
 
 @media (prefers-reduced-motion: no-preference) {
@@ -39,9 +39,7 @@
   transition: outline-offset var(--dur-fast) var(--ease-out);
 }
 
-/* ---------- Buttons: lift on hover, give way on press ---------- */
 .button,
-.header-cta,
 .icon-button,
 .chip,
 .segment,
@@ -59,7 +57,6 @@
 }
 
 .button:active:not(:disabled),
-.header-cta:active,
 .icon-button:active:not(:disabled),
 .chip:active,
 .segment:active:not(:disabled),
@@ -70,15 +67,12 @@
   transition-duration: var(--dur-press);
 }
 
-/* The primary button carries a soft sheen that crosses it on hover. */
-.button-primary,
-.header-cta {
+.button-primary {
   overflow: hidden;
   isolation: isolate;
 }
 
-.button-primary::after,
-.header-cta::after {
+.button-primary::after {
   content: "";
   position: absolute;
   inset: 0;
@@ -88,23 +82,12 @@
   pointer-events: none;
 }
 
-.button-primary:hover::after,
-.header-cta:hover::after {
+.button-primary:hover::after {
   transform: translateX(110%);
   transition: transform 700ms var(--ease-out);
 }
 
-.header-cta {
-  position: relative;
-}
-
-.header-cta:hover {
-  transform: translateY(-1px);
-}
-
-/* Arrows inside links and buttons point the way: they slide on hover. */
 .button svg:last-child:not(:first-child),
-.header-cta svg,
 .tool-card-link svg,
 .popular-list a svg,
 .nav-dropdown-all svg,
@@ -119,7 +102,6 @@
   transform: translateX(3px);
 }
 
-.header-cta:hover svg,
 .nav-dropdown-all:hover svg {
   transform: translate(2px, -2px);
 }
@@ -143,7 +125,7 @@
   inset: 0;
   z-index: -1;
   border-radius: inherit;
-  background: radial-gradient(360px circle at var(--mx, 50%) var(--my, 0%), rgba(45, 75, 240, 0.07), transparent 60%);
+  background: radial-gradient(360px circle at var(--mx, 50%) var(--my, 0%), rgba(11, 98, 113, 0.07), transparent 60%);
   opacity: 0;
   transition: opacity var(--dur-base) var(--ease-out);
   pointer-events: none;
@@ -156,7 +138,7 @@
 
 .tool-card:hover {
   transform: translateY(-4px);
-  border-color: rgba(45, 75, 240, 0.28);
+  border-color: rgba(11, 98, 113, 0.28);
   box-shadow: 0 1px 2px rgba(16, 24, 40, 0.04), 0 18px 40px -12px rgba(16, 24, 40, 0.16);
 }
 
@@ -352,7 +334,7 @@
 
 .dropzone:hover {
   border-color: var(--accent);
-  background-color: rgba(45, 75, 240, 0.025);
+  background-color: rgba(11, 98, 113, 0.025);
 }
 
 .dropzone:active {
@@ -362,8 +344,8 @@
 .dropzone.dragging {
   border-style: solid;
   border-color: var(--accent);
-  background-color: rgba(45, 75, 240, 0.06);
-  box-shadow: 0 0 0 4px rgba(45, 75, 240, 0.12), 0 20px 48px -20px rgba(45, 75, 240, 0.45);
+  background-color: rgba(11, 98, 113, 0.06);
+  box-shadow: 0 0 0 4px rgba(11, 98, 113, 0.12), 0 20px 48px -20px rgba(11, 98, 113, 0.45);
   transform: scale(1.01);
 }
 
@@ -578,8 +560,7 @@ input[type="range"]:active::-webkit-slider-thumb {
   }
 }
 
-.job-panel a.button-primary[download],
-.image-panel a.button-primary[download] {
+.job-panel a.button-primary[download] {
   animation: arrive-glow 1.4s var(--ease-out) 200ms backwards;
 }
 
@@ -587,7 +568,7 @@ input[type="range"]:active::-webkit-slider-thumb {
   0% {
     opacity: 0;
     transform: translateY(6px);
-    box-shadow: 0 0 0 0 rgba(45, 75, 240, 0);
+    box-shadow: 0 0 0 0 rgba(11, 98, 113, 0);
   }
   25% {
     opacity: 1;
@@ -686,13 +667,12 @@ details[open] > *:not(summary) {
 }
 
 /* Uses `translate`, not `transform`, so it stacks with the hover lift instead of overriding it. */
+/* Only moves: the words stay readable for a search engine or a screenshot that never scrolls. */
 @keyframes reveal {
   from {
-    opacity: 0;
     translate: 0 18px;
   }
   to {
-    opacity: 1;
     translate: none;
   }
 }

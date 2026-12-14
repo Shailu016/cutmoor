@@ -165,12 +165,59 @@ export interface SilenceOptions extends EncodeOptions {
   trimStart: boolean;
 }
 
-export function buildSilenceRemoveArgs({ input, output, format, kbps = 192, thresholdDb, minSilence, keep, trimStart }: SilenceOptions): string[] {
-  const parts = [
-    trimStart ? `start_periods=1:start_threshold=${thresholdDb}dB:start_silence=${sec(Math.min(keep, 0.1))}` : "start_periods=0",
-    `stop_periods=-1:stop_duration=${sec(minSilence)}:stop_threshold=${thresholdDb}dB:stop_silence=${sec(keep)}`,
+export interface Pause {
+  start: number;
+  /** Infinity when the sound ends inside the pause. */
+  end: number;
+}
+
+/**
+ * The first pass: print where the pauses are and write nothing. FFmpeg can shorten pauses in one go (silenceremove
+ * with stop_silence), but in this build that setting also swallows short pauses and bits of speech, so the pauses are
+ * found here and cut exactly by buildSilenceRemoveArgs.
+ */
+export function buildPauseScanArgs({ input, thresholdDb, minSilence }: Pick<SilenceOptions, "input" | "thresholdDb" | "minSilence">): string[] {
+  // This filter looks at single peaks, and background noise peaks about 12 dB above its average level.
+  return [...head(input), "-af", `silencedetect=noise=${thresholdDb + 12}dB:d=${sec(minSilence)}`, "-f", "null", "-"];
+}
+
+export function parsePauses(lines: readonly string[]): Pause[] {
+  const pauses: Pause[] = [];
+  for (const line of lines) {
+    const start = line.match(/silence_start:\s*(-?[\d.]+(?:e-?\d+)?)/);
+    if (start) pauses.push({ start: Math.max(0, Number(start[1])), end: Infinity });
+    const end = line.match(/silence_end:\s*(-?[\d.]+(?:e-?\d+)?)/);
+    const last = pauses.at(-1);
+    if (end && last) last.end = Number(end[1]);
+  }
+  return pauses;
+}
+
+/** True when one pause runs from start to end, so there is nothing to keep. */
+export function isAllSilence(pauses: readonly Pause[], duration = 0): boolean {
+  const [only] = pauses;
+  return pauses.length === 1 && only.start < 0.05 && (only.end === Infinity || (duration > 0 && only.end >= duration - 0.05));
+}
+
+/** True where the sound should be dropped. Nested halves keep it quick on a recording with hundreds of pauses. */
+function dropAt(cuts: readonly Pause[]): string {
+  if (cuts.length === 1) return Number.isFinite(cuts[0].end) ? `between(t,${sec(cuts[0].start)},${sec(cuts[0].end)})` : `gte(t,${sec(cuts[0].start)})`;
+  const middle = cuts.length >> 1;
+  return `if(lt(t,${sec(cuts[middle].start)}),${dropAt(cuts.slice(0, middle))},${dropAt(cuts.slice(middle))})`;
+}
+
+export function buildSilenceRemoveArgs({ input, output, format, kbps = 192, thresholdDb, keep, trimStart }: SilenceOptions, pauses: readonly Pause[]): string[] {
+  // Half of what is kept stays on each side of the cut, so neither the end of one word nor the start of the next is touched.
+  // Even a full cut leaves a twentieth of a second, because words fade out below the level that counts as silence.
+  const margin = Math.max(keep / 2, 0.05);
+  const cuts = pauses
+    .map(({ start, end }) => ({ start: start + margin, end: end - margin }))
+    .filter(({ start, end }) => end - start > 0.01);
+  const filters = [
+    ...(cuts.length > 0 ? ["asetnsamples=n=256:p=0", `aselect='not(${dropAt(cuts)})'`, "asetpts=N/SR/TB"] : []),
+    ...(trimStart ? [`silenceremove=start_periods=1:start_threshold=${thresholdDb}dB:start_silence=${sec(Math.min(keep, 0.1))}`] : []),
   ];
-  return [...head(input), "-af", `silenceremove=${parts.join(":")}`, ...encodeArgs(format, kbps), "-y", output];
+  return [...head(input), "-af", filters.join(",") || "anull", ...encodeArgs(format, kbps), "-y", output];
 }
 
 /**

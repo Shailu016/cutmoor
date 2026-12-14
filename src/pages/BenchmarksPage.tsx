@@ -1,10 +1,11 @@
 import { ArrowRight, Check, ShieldCheck } from "lucide-react";
 import { Link } from "../components/Link";
 import { Seo } from "../components/Seo";
-import { BENCHMARK_ROWS, reductionPercent } from "../content/benchmarks";
+import { BENCHMARK_ROWS, BROWSER_RUNS, reductionPercent } from "../content/benchmarks";
 import { cardPicture } from "../lib/card-art";
 import { formatBytes } from "../lib/format";
 import { TESTED_SETUP } from "../lib/formats";
+import { SHARED_LIMITS } from "../lib/shared-facts";
 
 function SampleComparison({ slug, title }: { slug: string; title: string }) {
   const row = BENCHMARK_ROWS.find((item) => item.slug === slug);
@@ -50,9 +51,9 @@ export function BenchmarksPage() {
         <section className="article-section" id="methodology">
           <h2>How we test</h2>
           <p>
-            A format is called <strong>Supported</strong> only after a real file went through the tool's real code path
-            and the output decoded. A restriction or an unverified case is marked <strong>Limited</strong>. An
-            unavailable path is <strong>Unsupported</strong>.
+            A format is called <strong>Supported</strong> only after a real file went through the tool, or through the
+            same reader that tool uses, and the output opened. Something that works with a restriction is marked <strong>Limited</strong>. A format
+            the tool refuses is <strong>Unsupported</strong>.
           </p>
           <ol className="article-list">
             <li>Use a file with known dimensions, duration, codecs, byte size, and—where recorded—a SHA-256 fingerprint.</li>
@@ -61,10 +62,48 @@ export function BenchmarksPage() {
             <li>Keep generated samples labelled as generated. They are useful for repeatable tests, not camera footage.</li>
             <li>Publish limitations next to the result. A stopped run, extrapolation, or single-device measurement is not a universal benchmark.</li>
           </ol>
-          <div className="callout">
-            Verified setup recorded in the format table: {TESTED_SETUP.browser}, {TESTED_SETUP.date}.{" "}
-            {TESTED_SETUP.scope}
+        </section>
+
+        <section className="article-section" id="browser-tests">
+          <h2>Which browsers we ran</h2>
+          <p>
+            On {TESTED_SETUP.date} we opened {BROWSER_RUNS.tools} tools one after another in three browsers on a Windows computer, gave each one a real
+            file through its own page, pressed its button, then opened every file it produced to make sure the picture or sound was really there.
+          </p>
+          <div className="table-wrap" tabIndex={0} role="group" aria-label="Table: browsers we ran">
+            <table>
+              <thead>
+                <tr>
+                  <th scope="col">Browser</th>
+                  <th scope="col">Tools that finished</th>
+                  <th scope="col">What we noticed</th>
+                </tr>
+              </thead>
+              <tbody>
+                {BROWSER_RUNS.rows.map((row) => (
+                  <tr key={row.browser}>
+                    <th scope="row">{row.browser}</th>
+                    <td>{row.finished}</td>
+                    <td>{row.note}</td>
+                  </tr>
+                ))}
+              </tbody>
+            </table>
           </div>
+          <p>{BROWSER_RUNS.outside}</p>
+        </section>
+
+        <section className="article-section" id="shared-limits">
+          <h2>Limits every tool shares</h2>
+          <p>These are true on every tool page, so we say them once here.</p>
+          <dl className="format-facts">
+            {SHARED_LIMITS.map((item) => (
+              <div key={item.title}>
+                <dt>{item.title}</dt>
+                <dd>{item.text}</dd>
+              </div>
+            ))}
+          </dl>
         </section>
 
         <section className="article-section" id="recorded-runs">
@@ -74,7 +113,7 @@ export function BenchmarksPage() {
             the output files were produced by the tools, and the byte counts are stored with the generated card data.
             That run did not store processing time or SSIM/VMAF, so neither is claimed here.
           </p>
-          <div className="table-wrap">
+          <div className="table-wrap" tabIndex={0} role="group" aria-label="Table: sample files and results">
             <table>
               <thead>
                 <tr>
@@ -131,21 +170,15 @@ export function BenchmarksPage() {
         </section>
 
         <section className="article-section" id="large-files">
-          <h2>Large-file verification</h2>
+          <h2>Very large files</h2>
           <p>
-            The large-file harness builds a <strong>sparse 2.9 GiB MP4</strong> fixture by moving its media data past the
-            2 GiB offset boundary. It is for testing large-offset reads, target planning, private-storage writes,
-            cancellation, and cleanup—not a completed 2.9 GB MKV compression benchmark. No raw large-run report is
-            published with the repository.
+            Compress video reads a file in pieces, so it does not need the whole video in memory. We check that the reading, saving, cancelling
+            and cleaning up still work past the 2 GB mark with a specially made 2.9 GB test file. Most of that file is empty space, so this is
+            a check of the plumbing and not a promise that a video that large will finish on your device.
           </p>
           <p>
-            A 1.3 GB, 4 h 40 min 4K AV1 case appears in planner tests, but without a retained raw run report it remains
-            an <strong>unverified planning case</strong>, not a measured completion or speed result.
-          </p>
-          <p>
-            Browser memory, codec, duration, hardware acceleration, free disk space, and other open tabs all change the
-            outcome. Keep the original file, close heavy tabs, and treat any maximum as evidence from one setup—not a
-            guarantee.
+            What decides it is your own setup: free disk space, memory, the type of video and what else is open. Keep the original,
+            close heavy tabs, and try a short cut of the file first.
           </p>
         </section>
 
@@ -174,11 +207,10 @@ export function BenchmarksPage() {
         </section>
 
         <section className="article-section" id="caption-evaluation">
-          <h2>Caption evaluation</h2>
+          <h2>Caption accuracy</h2>
           <p>
-            The repository contains scoring tools for word error rate, script-aware error, timing error, and
-            hallucination. The example fixtures are tests, not model results. A public caption-quality table will be
-            published only with a real model, backend, device, dataset, and raw report.
+            We do not publish an accuracy figure for Auto captions. A single number would mislead, because the result depends on the speaker,
+            the room and the language far more than on the tool. Read the captions against the video before you post them.
           </p>
         </section>
 

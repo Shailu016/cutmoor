@@ -348,7 +348,7 @@ export function PanelFrame({ state, children, screen }: { state: { label: string
         <span className={`job-state ${state.className}`}>{state.label}</span>
       </div>
       {screen}
-      <div className="job-body">{children}</div>
+      <div className="job-body" tabIndex={0} role="group" aria-label="Output details">{children}</div>
     </aside>
   );
 }

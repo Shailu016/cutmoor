@@ -102,7 +102,7 @@ export const body: GuideBody = {
       heading: "Limits to know about",
       paragraphs: [
         "Everything runs on your device, so your device sets the limits. A long video on an older phone takes longer and can run out of memory, and the tool will tell you if it cannot finish rather than pretending it did. Close other tabs first. If a file is very long, split it into parts and caption each one.",
-        "So far the tool has been verified only in desktop Chrome on Windows. Other browsers and phones have not been tested for this release, and a phone may run out of memory with High accuracy. Burned-in export also depends on your browser's video encoder, so it works in some browsers and not others.",
+        "We run the captions tool in Chrome on a Windows computer, and that is the setup we recommend. A phone has less memory and can stop part way with High accuracy. Burning captions into the picture needs a browser with a built-in video encoder, which Chrome and Edge have.",
         "The first run needs a connection for the model download. After the model is cached, captioning itself does not need the network, but we do not promise the page works with no connection at all, so do not rely on it as an offline tool.",
       ],
     },
@@ -162,7 +162,7 @@ export const body: GuideBody = {
     {
       question: "Does it work on a phone?",
       answer:
-        "Not reliably yet. The tool has been verified only in desktop Chrome on Windows. Phones are slower, have less memory, and may run out of memory with High accuracy. They have not been tested for this release.",
+        "We recommend a computer. Phones are slower and have less memory, so a long video can stop part way, above all with High accuracy. If a phone is all you have, start with a clip under a minute and the Standard model.",
     },
     {
       question: "Does it work offline?",

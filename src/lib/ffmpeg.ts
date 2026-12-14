@@ -518,6 +518,8 @@ export interface JobInputs {
   names: string[];
   /** What the encoder reports about each file. All empty unless `probe` was asked for. */
   infos: MediaInfo[];
+  /** Everything the encoder printed during the `inspect` pass. Empty without one. */
+  inspected: string[];
 }
 
 export interface RunJobOptions {
@@ -528,6 +530,8 @@ export interface RunJobOptions {
   outputName: string;
   /** Read the streams of each input first (audio or not, length, frame rate) so the command can be built to match. */
   probe?: boolean;
+  /** A first pass over the main file that writes nothing. What it prints is handed to `build` as `inspected`. */
+  inspect?: (input: string) => string[];
   build: (inputs: JobInputs) => string[];
   /**
    * For commands that write many files (frames, tiles). Every file whose name matches is gathered into one ZIP,
@@ -571,7 +575,7 @@ export async function probeMedia(file: File, signal?: AbortSignal): Promise<Medi
  * Like runFFmpeg, for tools with more than one input. All files are written to the encoder's in-memory
  * folder, optionally probed, then the command is built from the real stream information and run.
  */
-export async function runFFmpegJob({ inputs, inputNames, outputName, probe = false, build, collect, onTimings, onLog, onProgress, signal }: RunJobOptions): Promise<Blob> {
+export async function runFFmpegJob({ inputs, inputNames, outputName, probe = false, inspect, build, collect, onTimings, onLog, onProgress, signal }: RunJobOptions): Promise<Blob> {
   return withFFmpegLease(signal, { onLog, onProgress }, async (lease, scope) => {
     const loadStarted = performance.now();
     const ffmpeg = await load(lease.signal, scope);
@@ -609,9 +613,20 @@ export async function runFFmpegJob({ inputs, inputNames, outputName, probe = fal
         }
         infos.push(parseMediaInfo(lines));
       }
+      const inspected: string[] = [];
+      if (inspect) {
+        const stopInspect = onFFmpegLog((message) => inspected.push(message));
+        try {
+          throwIfAborted(lease.signal);
+          const code = await execUnlessUndecodable(ffmpeg, inspect(names[0]), recentLog, lease.signal);
+          if (code !== 0) throw new Error(explainFailure(recentLog) ?? "This file could not be read. Try a different input file.");
+        } finally {
+          stopInspect();
+        }
+      }
       recentLog.length = 0;
       throwIfAborted(lease.signal);
-      const command = build({ names, infos });
+      const command = build({ names, infos, inspected });
       const exitCode = await execUnlessUndecodable(ffmpeg, command, recentLog, lease.signal);
       if (exitCode !== 0) {
         throw new Error(

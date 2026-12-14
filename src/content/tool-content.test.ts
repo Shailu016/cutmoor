@@ -1,5 +1,6 @@
 import { describe, expect, it } from "vitest";
 import { TOOLS } from "../lib/tools";
+import { isMinorTool, MINOR_TOOLS } from "../lib/tool-tiers";
 import {
   getToolBody,
   hasToolBody,
@@ -14,8 +15,31 @@ import type { ToolBody } from "./types";
 const CORE_TOOLS = ["compress", "resize", "trim", "convert", "compress-image"];
 
 describe("long-form tool content", () => {
-  it("covers exactly the five core tools in both browser and server registries", () => {
-    expect(Object.keys(TOOL_BODIES).sort()).toEqual([...CORE_TOOLS].sort());
+  // A page search engines and the ad program may use needs something of its own to say; the rest are kept out of both.
+  it("gives an article to every tool that is open to search engines, and to no other", () => {
+    expect(Object.keys(TOOL_BODIES).sort()).toEqual(TOOLS.map((tool) => tool.slug).filter((slug) => !isMinorTool(slug)).sort());
+  });
+
+  it("lists only real tools as minor", () => {
+    for (const slug of MINOR_TOOLS) expect(TOOLS.some((tool) => tool.slug === slug), slug).toBe(true);
+  });
+
+  it("keeps every article distinct, complete and free of lab wording", () => {
+    const seen = new Map<string, string>();
+    for (const [slug, body] of Object.entries(TOOL_BODIES)) {
+      const text = JSON.stringify(body);
+      expect(text.split(/\s+/).length, slug).toBeGreaterThan(200);
+      expect(body.sections.some((section) => section.table), slug).toBe(true);
+      expect(text, slug).not.toMatch(/@[A-Z0-9]+@|not (been )?(tested|verified)|TODO/i);
+      for (const part of [body.title, body.intro, ...body.sections.flatMap((section) => [section.heading, ...section.paragraphs, ...(section.bullets ?? [])])]) {
+        expect(seen.get(part), `${slug}: ${part}`).toBeUndefined();
+        seen.set(part, slug);
+      }
+      for (const { table } of body.sections) for (const row of table?.rows ?? []) expect(row.length, slug).toBe(table!.headers.length);
+    }
+  });
+
+  it("serves the core tools from both browser and server registries", () => {
     for (const slug of CORE_TOOLS) {
       expect(hasToolBody(slug), slug).toBe(true);
       expect(TOOL_BODIES[slug], slug).toBeDefined();

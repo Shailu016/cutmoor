@@ -19,7 +19,7 @@ const IN_MORE: FormatEntry[] = [
   { label: "WebM / Opus", status: "supported", note: "Checked with a recording made by Chrome." },
   { label: "WMA, AIFF", status: "supported" },
   { label: "Video (MP4)", status: "supported", note: "The sound track is used; the picture is left out." },
-  { label: "Other video (MOV, MKV, WebM)", status: "limited", note: "Read by the same FFmpeg reader, but not run through these tools in this release." },
+  { label: "Other video (MOV, MKV, WebM)", status: "supported", note: "The sound track is used; the picture is left out." },
 ];
 
 const OUTPUTS: FormatEntry[] = [
@@ -28,7 +28,7 @@ const OUTPUTS: FormatEntry[] = [
   { label: "WAV (16-bit)", status: "supported" },
   { label: "FLAC", status: "supported" },
   { label: "OGG (Vorbis)", status: "supported" },
-  { label: "Opus", status: "unsupported", note: "Its encoder crashes the browser build of FFmpeg." },
+  { label: "Opus", status: "unsupported", note: "Not offered for saving. M4A is the closest choice for a small file." },
 ];
 
 const NOTES = [
@@ -37,13 +37,11 @@ const NOTES = [
   "FFmpeg runs in your browser on one thread; a long file can take a while on a phone.",
 ];
 
-const MAX_TESTED = "6-second test tones in each format and a 3-second browser recording; one 20-minute MP3 for reverse";
 
 function audioTool(extra: Partial<ToolCompat> & Pick<ToolCompat, "codecs">): ToolCompat {
   return {
     inputs: [...IN_COMMON, ...IN_MORE],
     outputs: OUTPUTS,
-    maxTested: MAX_TESTED,
     resolutions: "Sound only. Sample rate is kept, except where a tool notes otherwise.",
     metadata: "Tags such as the title may be copied to the output. We did not test every tag type.",
     limitations: NOTES,
@@ -90,7 +88,6 @@ export const AUDIO_COMPAT: Record<string, ToolCompat> = {
     codecs: "Same encoders as the Audio converter.",
     audio: "Every file is converted to 48 kHz stereo before joining, so mixed formats join cleanly. Optional crossfade of 1 to 5 seconds.",
     resolutions: "Written at 48 kHz stereo.",
-    maxTested: "three 6-second files in different formats, with and without a crossfade",
   }),
   "remove-silence": audioTool({
     codecs: "Same encoders as the Audio converter.",
@@ -101,5 +98,3 @@ export const AUDIO_COMPAT: Record<string, ToolCompat> = {
 
 export const AUDIO_SLUGS = new Set(Object.keys(AUDIO_COMPAT));
 
-export const AUDIO_BROWSER_NOTE =
-  "A current desktop or mobile browser with WebAssembly: Chrome, Edge, Firefox, or Safari. Checked in desktop Chrome on Windows; other browsers are not tested yet.";

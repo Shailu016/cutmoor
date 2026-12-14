@@ -115,7 +115,7 @@ export function JobPanel({
         )}
       </div>
 
-      <div className="job-body">
+      <div className="job-body" tabIndex={0} role="group" aria-label="Output details">
         {phase === "idle" && (
           <>
             <p className="job-idle">{idleHint}</p>
