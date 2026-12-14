@@ -8,7 +8,7 @@ import { GUIDES_FULL, GUIDE_BODIES } from "./guides.server";
 
 describe("guide data", () => {
   it("has the consolidated guide count and no retired duplicate", () => {
-    expect(GUIDES).toHaveLength(24);
+    expect(GUIDES).toHaveLength(25);
     expect(GUIDES.map((guide) => guide.slug)).not.toContain("webp-to-jpg-or-png");
     expect(GUIDE_BODIES).not.toHaveProperty("webp-to-jpg-or-png");
     expect(GUIDES.map((guide) => guide.slug)).toContain("png-vs-jpg-vs-webp");
@@ -47,6 +47,7 @@ describe("guide data", () => {
     const videoGuides = [
       "compress-video-for-whatsapp",
       "trim-video-online",
+      "edit-webm-video",
       "extract-audio-from-video",
       "convert-srt-to-vtt",
       "convert-video-to-gif",

@@ -300,7 +300,7 @@ export const TOOLS: ToolDef[] = [
           "Audio and video timestamps can drift in variable-frame-rate recordings. Re-encoding the audio usually fixes it. If the source is damaged, try a different container or re-record the audio.",
       },
     ],
-    related: ["convert", "trim", "compress"],
+    related: ["convert", "trim", "audio-cutter"],
   },
   {
     slug: "frame",
@@ -712,7 +712,7 @@ export const TOOLS: ToolDef[] = [
           "Safari can display WebP but cannot encode it from a canvas; it silently returns a PNG instead. Cutmoor probes the browser at runtime and disables WebP export when the encoder is missing, so you never download a file with the wrong extension. Use JPG or PNG in Safari, or convert in Chrome, Edge, or Firefox.",
       },
     ],
-    related: ["compress-image", "resize-image", "heic-to-jpg"],
+    related: ["compress-image", "image-to-pdf", "heic-to-jpg"],
   },
   {
     slug: "heic-to-jpg",
@@ -784,7 +784,7 @@ export const TOOLS: ToolDef[] = [
           "A little. HEIC is more efficient, so the same visual quality takes fewer bytes. Exporting at 90 percent JPG keeps the photo clean for sharing and printing at normal sizes, but the file will usually be larger than the HEIC original. That is the cost of compatibility.",
       },
     ],
-    related: ["convert-image", "compress-image", "resize-image"],
+    related: ["convert-image", "compress-image", "image-to-pdf"],
   },
   ...VIDEO_EDIT_TOOLS,
   ...IMAGE_EDIT_TOOLS,

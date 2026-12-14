@@ -17,11 +17,12 @@ export interface ChangelogEntry {
 export const CHANGELOG: ChangelogEntry[] = [
   {
     date: "2026-12-14",
-    title: "Three browsers, four fixes, and a measured result for every main tool",
+    title: "Three browsers, six fixes, and a measured result for every main tool",
     summary:
       "Ran 69 tools in Chrome, Firefox and WebKit, fixed the faults that turned up, and rewrote the main tool pages around the results.",
     added: [
       "A guide with measured sizes and times on 27 more tool pages.",
+      "A guide to cutting, cropping, resizing and reversing WebM files.",
       "A browser test table, and one list of the limits every tool shares, on the Benchmarks page.",
     ],
     changed: [
@@ -30,6 +31,8 @@ export const CHANGELOG: ChangelogEntry[] = [
       "AV1 is now listed as readable only by Compress video and Reverse video, with the way around it for the other tools.",
     ],
     fixed: [
+      "Screen and camera recordings saved as WebM by a browser could leave the video tools nearly frozen. They now finish normally.",
+      "Trim video refused a file whose length the browser could not read. Leave the end empty and it keeps the rest.",
       "Video to image could not save a JPG from a 1080p video. It can now.",
       "Video to image failed when the time was at the very end of a clip. It now saves the last picture.",
       "Remove silence could drop short pauses and quiet bits of speech when part of each pause was kept. It now cuts only inside the pauses.",
@@ -37,6 +40,7 @@ export const CHANGELOG: ChangelogEntry[] = [
     ],
     links: [
       { to: "/benchmarks", label: "Browser tests and shared limits" },
+      { to: "/guides/edit-webm-video", label: "Edit a WebM video" },
       { to: "/tools/remove-silence", label: "Remove silence" },
       { to: "/tools/remove-photo-metadata", label: "Remove photo metadata" },
     ],

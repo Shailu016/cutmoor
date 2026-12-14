@@ -114,7 +114,7 @@ export const AUDIO_TOOLS: ToolDef[] = [
           "Mono mixes the left and right channels into one, which halves the data needed for the same quality. Voices sound the same; music loses its sense of space.",
       },
     ],
-    related: ["audio-converter", "remove-silence", "compress"],
+    related: ["audio-cutter", "remove-silence", "compress"],
   },
   {
     slug: "change-volume",
@@ -336,6 +336,6 @@ export const AUDIO_TOOLS: ToolDef[] = [
           "It is made for speech. Music with quiet passages can have those passages shortened, which changes the song. For music, use the MP3 cutter to trim silence at the start and end instead.",
       },
     ],
-    related: ["change-volume", "compress-audio", "audio-cutter"],
+    related: ["join-audio", "compress-audio", "audio-cutter"],
   },
 ];

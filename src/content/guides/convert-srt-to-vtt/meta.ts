@@ -12,5 +12,5 @@ export const meta: GuideMeta = {
   published: "2026-11-11",
   modified: "2026-12-02",
   readingMinutes: 5,
-  tools: ["captions"],
+  tools: ["captions", "auto-captions"],
 };

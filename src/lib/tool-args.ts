@@ -35,14 +35,15 @@ export interface TrimOptions {
   input: string;
   output: string;
   startSeconds: number;
-  lengthSeconds: number;
+  /** Left out to keep everything after the start. */
+  lengthSeconds?: number;
 }
 
 export function buildTrimArgs({ input, output, startSeconds, lengthSeconds }: TrimOptions): string[] {
   return [
     "-ss", String(startSeconds),
     "-i", input,
-    "-t", String(lengthSeconds),
+    ...(lengthSeconds === undefined ? [] : ["-t", String(lengthSeconds)]),
     "-c:v", "libx264", "-preset", "veryfast", "-crf", "22",
     "-c:a", "aac", "-b:a", "160k",
     "-movflags", "+faststart",
