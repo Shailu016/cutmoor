@@ -467,14 +467,14 @@ code {
   background-size: 56px 56px;
   mask-image: linear-gradient(to bottom, black, transparent 78%);
   pointer-events: none;
-}
+}
 
 .hero-actions {
   display: flex;
   flex-wrap: wrap;
   gap: var(--space-3);
   margin-top: var(--space-6);
-}
+}
 
 /* ---------- Sections ---------- */
 
@@ -753,7 +753,6 @@ code {
   height: 28px;
   border: 1px solid var(--line-strong);
   border-radius: 50%;
-  font-family: var(--font-mono);
   font-size: 15px;
   font-weight: 500;
   flex: none;
@@ -1697,7 +1696,7 @@ code {
 
 @keyframes spin {
   to { transform: rotate(360deg); }
-}
+}
 
 .image-meta-row,
 .meta-row {
@@ -2887,7 +2886,7 @@ h4 {
 .hero::before {
   background-image: linear-gradient(to right, rgba(11, 98, 113, 0.045) 1px, transparent 1px),
     linear-gradient(to bottom, rgba(11, 98, 113, 0.045) 1px, transparent 1px);
-}
+}
 
 /* ---------- Sections ---------- */
 .section {
@@ -3462,7 +3461,7 @@ h4 {
     flex-direction: column;
     align-items: flex-start;
   }
-}
+}
 
 .popular-list {
   display: flex;
@@ -3519,7 +3518,7 @@ h4 {
     opacity: 1;
     transform: none;
   }
-}
+}
 
 @media (prefers-reduced-motion: reduce) {
 

@@ -17,7 +17,7 @@ export function ContentSection({ section }: { section: GuideSection }) {
         </ul>
       )}
       {section.table && (
-        <div className="table-wrap">
+        <div className="table-wrap" tabIndex={0} role="group" aria-label={`Table: ${section.heading}`}>
           <table>
             <thead>
               <tr>

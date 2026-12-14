@@ -1,8 +1,18 @@
 /*
  * Horizon: the look of the whole site, loaded last. Change rules here; do not stack another layer on top.
  * Colour comes from one rendered landscape (public/scene), mixed as paint with spectral.js: ink, lake, seafoam, ember.
- * Type: Mona Sans (its width axis carries the headlines), Departure Mono for labels, Maple Mono for file facts.
+ * Type: Cutmoor Sans, a lighter copy of Mona Sans, see src/fonts (its width axis carries the headlines), Departure Mono for labels, Maple Mono for file facts.
  */
+
+@font-face {
+  font-family: "Cutmoor Sans";
+  font-display: swap;
+  font-weight: 400 900;
+  font-stretch: 100% 125%;
+  src: url("./fonts/cutmoor-sans-latin.woff2") format("woff2-variations");
+  unicode-range: U+0-FF, U+131, U+152-153, U+2BB-2BC, U+2C6, U+2DA, U+2DC, U+304, U+308, U+329, U+2000-206F, U+20AC, U+2122, U+2191, U+2193, U+2212, U+2215, U+FEFF, U+FFFD;
+}
+
 :root {
   --paper: #ffffff;
   --paper-2: #e9f4f3;
@@ -27,10 +37,10 @@
   --panel-2: #0b313b;
   --panel-3: #0f4450;
   --panel-muted: #a5c4c8;
-  --font-ui: "Mona Sans Variable", "Mona Sans", system-ui, sans-serif;
+  --font-ui: "Cutmoor Sans", "Mona Sans Variable", system-ui, sans-serif;
   --font-display: var(--font-ui);
   --font-mono: "Maple Mono", ui-monospace, Consolas, monospace;
-  --font-label: "Departure Mono", "Maple Mono", ui-monospace, monospace;
+  --font-label: "Departure Mono", ui-monospace, Consolas, monospace;
   --radius-sm: 10px;
   --radius: 14px;
   --radius-lg: 22px;
@@ -454,7 +464,7 @@ html:not([data-past-scene]) body:has([data-scene]) .site-header:not(:has(.mobile
   max-width: 7.6em;
   color: #fff;
   font-size: clamp(44px, 6.5vw, 104px);
-  font-stretch: calc(125% - var(--intro, 0) * 50%);
+  font-stretch: 125%;
   font-weight: 800;
   letter-spacing: -0.045em;
   line-height: 0.94;
@@ -506,41 +516,19 @@ html:not([data-past-scene]) body:has([data-scene]) .site-header:not(:has(.mobile
   box-shadow: 0 0 0 200vmax rgba(6, 35, 43, 0.62);
 }
 
-.ride-crop i {
+/* Four corners drawn on one box, so they follow the crop without moving anything in the layout. */
+.ride-crop::before {
+  content: "";
   position: absolute;
-  width: 26px;
-  height: 26px;
+  inset: 0;
   border: 4px solid #fff;
+  mask: conic-gradient(at 26px 26px, transparent 75%, #000 0) border-box 0 0 / calc(100% - 26px) calc(100% - 26px);
   opacity: 0;
   transition: opacity 250ms;
 }
 
-.ride[data-step="0"] .ride-crop i {
+.ride[data-step="0"] .ride-crop::before {
   opacity: 1;
-}
-
-.ride-crop i:nth-child(1) {
-  top: 0;
-  left: 0;
-  border-width: 4px 0 0 4px;
-}
-
-.ride-crop i:nth-child(2) {
-  top: 0;
-  right: 0;
-  border-width: 4px 4px 0 0;
-}
-
-.ride-crop i:nth-child(3) {
-  bottom: 0;
-  left: 0;
-  border-width: 0 0 4px 4px;
-}
-
-.ride-crop i:nth-child(4) {
-  right: 0;
-  bottom: 0;
-  border-width: 0 4px 4px 0;
 }
 
 .ride-caption {
@@ -553,6 +541,10 @@ html:not([data-past-scene]) body:has([data-scene]) .site-header:not(:has(.mobile
   line-height: 1.05;
   text-align: center;
   text-shadow: 0 2px 14px rgba(6, 35, 43, 0.75), 0 0 2px var(--ink);
+}
+
+.ride:is([data-words="0"], :not([data-words])) .ride-caption {
+  display: none;
 }
 
 .ride-caption span {
@@ -617,12 +609,15 @@ html:not([data-past-scene]) body:has([data-scene]) .site-header:not(:has(.mobile
 }
 
 .ride-steps {
-  display: grid;
-  grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
-  gap: 32px;
   width: min(var(--shell), 100% - 48px);
   margin-inline: auto;
   padding-block: 64px;
+}
+
+.ride-steps ol {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
+  gap: 32px;
 }
 
 .ride-steps h2 {
@@ -630,7 +625,7 @@ html:not([data-past-scene]) body:has([data-scene]) .site-header:not(:has(.mobile
   font-size: 32px;
 }
 
-.ride-steps p {
+.ride-detail p {
   margin: 12px 0 18px;
   color: #c9e0e1;
 }
@@ -644,42 +639,110 @@ html:not([data-past-scene]) body:has([data-scene]) .site-header:not(:has(.mobile
   font-weight: 640;
 }
 
+.ride-journey {
+  margin-bottom: 18px;
+  color: #ffc97f;
+  font: 14px var(--font-label);
+}
+
+/* The whole journey stays on screen: the step being shown is open, the ones behind it are ticked. */
 .ride[data-live] .ride-steps {
   position: absolute;
   inset: 0;
-  display: block;
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
   padding: 0;
   pointer-events: none;
+  transition: opacity 260ms, visibility 260ms;
 }
 
-.ride[data-live] .ride-steps li {
-  position: absolute;
-  top: 50%;
-  width: min(36%, 430px);
+.ride[data-step="-1"][data-live] .ride-steps {
   opacity: 0;
-  translate: 0 calc(-50% + 34px);
   visibility: hidden;
-  transition: opacity 260ms, translate 520ms var(--ease), visibility 260ms;
 }
 
-.ride[data-live] .ride-steps h2 {
-  font-size: clamp(44px, 5.6vw, 88px);
-  letter-spacing: -0.045em;
+/* Names move and grow with transforms only, so opening a step never shifts the layout. */
+.ride[data-live] ol {
+  display: block;
+  width: min(36%, 430px);
+  height: 408px;
 }
 
-.ride[data-live] .ride-steps p {
-  margin: 20px 0 24px;
-  font-size: 20px;
+.ride[data-live] li {
+  position: relative;
+  height: 52px;
+  transition: translate 420ms var(--ease);
+}
+
+.ride-steps button {
+  display: flex;
+  align-items: center;
+  gap: 0.3em;
+  height: 52px;
+  padding: 0;
+  background: none;
+  border: 0;
+  color: #9dbcbf;
+  font: inherit;
+  font-size: clamp(44px, 5.2vw, 80px);
+  letter-spacing: inherit;
+  white-space: nowrap;
+  pointer-events: auto;
+  transform-origin: 0 50%;
+  scale: 0.4;
+  transition: scale 420ms var(--ease), color 260ms;
+}
+
+.ride-steps button svg {
+  width: 0.6em;
+  height: 0.6em;
+  color: #8fe0d6;
+  opacity: 0;
+}
+
+.ride[data-live] .ride-detail {
+  display: none;
+}
+
+.ride:is([data-step="1"], [data-step="2"], [data-step="3"]) li[data-index="0"] button svg,
+.ride:is([data-step="2"], [data-step="3"]) li[data-index="1"] button svg,
+.ride[data-step="3"] li[data-index="2"] button svg {
+  opacity: 1;
+}
+
+.ride[data-step="0"] li:nth-child(n + 2),
+.ride[data-step="1"] li:nth-child(n + 3),
+.ride[data-step="2"] li:nth-child(n + 4) {
+  translate: 0 200px;
 }
 
 .ride[data-step="0"] li[data-index="0"],
 .ride[data-step="1"] li[data-index="1"],
 .ride[data-step="2"] li[data-index="2"],
 .ride[data-step="3"] li[data-index="3"] {
-  opacity: 1 !important;
-  pointer-events: auto;
-  translate: 0 -50% !important;
-  visibility: visible !important;
+  translate: 0 16px;
+
+  & button {
+    color: #fff;
+    scale: 1;
+  }
+
+  & .ride-detail {
+    position: absolute;
+    inset: 74px 0 auto;
+    display: block;
+    font-size: 19px;
+    pointer-events: auto;
+    animation: step-in 420ms var(--ease);
+  }
+}
+
+@keyframes step-in {
+  from {
+    opacity: 0;
+    translate: 0 14px;
+  }
 }
 
 /* ---------- Home sections ---------- */
@@ -1106,7 +1169,7 @@ html:not([data-past-scene]) body:has([data-scene]) .site-header:not(:has(.mobile
 @media (min-width: 1000px) {
   /* Until a file is in, the drop area and the result panel are one short row, so the whole job is in view. */
   .tool-workbench:has(> .tool-input > .dropzone:only-child) :is(.dropzone, .job-panel) {
-    height: 420px;
+    height: 488px;
   }
 }
 
@@ -1229,9 +1292,13 @@ html:not([data-past-scene]) body:has([data-scene]) .site-header:not(:has(.mobile
     width: calc(100% - 40px);
   }
 
+  .ride-crop {
+    container-type: inline-size;
+  }
+
   .ride-caption {
     bottom: 7%;
-    font-size: 25px;
+    font-size: clamp(16px, 15cqw, 25px);
   }
 
   .ride-intro h1 {
@@ -1246,24 +1313,57 @@ html:not([data-past-scene]) body:has([data-scene]) .site-header:not(:has(.mobile
     font-size: 12px;
   }
 
-  .ride[data-live] .ride-steps li {
-    top: auto;
-    bottom: 20px;
+  .ride[data-live] .ride-steps {
+    justify-content: end;
+    padding-bottom: 20px;
+  }
+
+  .ride-journey {
+    margin-bottom: 4px;
+    font-size: 12px;
+  }
+
+  /* Four names in a row, with the open step's text under them. */
+  .ride[data-live] ol {
+    position: relative;
+    display: flex;
+    gap: 6px;
+    justify-content: space-between;
     width: 100%;
-    translate: 0 24px;
+    height: 172px;
   }
 
-  .ride[data-live] .ride-steps h2 {
-    font-size: clamp(34px, 10.5vw, 56px);
+  .ride[data-step] li[data-index] {
+    position: static;
+    translate: none;
   }
 
-  .ride[data-live] .ride-steps p {
-    margin: 6px 0 8px;
+  .ride[data-step] li[data-index] button {
+    height: 48px;
     font-size: 16px;
+    scale: 1;
+
+    & svg {
+      display: none;
+    }
   }
 
-  .ride:not([data-step="-1"]) .ride-steps li {
-    translate: 0 0 !important;
+  .ride[data-step="0"] li[data-index="0"] button,
+  .ride[data-step="1"] li[data-index="1"] button,
+  .ride[data-step="2"] li[data-index="2"] button,
+  .ride[data-step="3"] li[data-index="3"] button {
+    box-shadow: inset 0 -3px 0 #ffc97f;
+  }
+
+  .ride[data-step] li[data-index] .ride-detail {
+    position: absolute;
+    inset: 56px 0 auto;
+    padding: 0;
+    font-size: 17px;
+
+    & p {
+      margin: 4px 0 8px;
+    }
   }
 
   .jobs {
@@ -1306,12 +1406,12 @@ html:not([data-past-scene]) body:has([data-scene]) .site-header:not(:has(.mobile
 
 /* A short phone screen has no room for the sentence of a step (SHORT in lib/scroll-stage.ts). */
 @media (max-width: 899px) and (max-height: 620px) {
-  .ride[data-live] .ride-steps p {
+  .ride-detail p {
     display: none;
   }
 
-  .ride-caption {
-    font-size: 19px;
+  .ride[data-live] ol {
+    height: 108px;
   }
 }
 
@@ -1320,4 +1420,9 @@ html:not([data-past-scene]) body:has([data-scene]) .site-header:not(:has(.mobile
   .jobs a:hover .act-bars i {
     animation: none;
   }
+}
+
+/* The label font the page already has, so a visit to the home page does not fetch a third one for two words. */
+.fm caption {
+  font-family: var(--font-label);
 }

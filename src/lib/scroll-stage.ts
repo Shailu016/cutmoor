@@ -10,7 +10,7 @@ const ASPECT = 1.6; // the rendered landscape
 const FOCUS = 0.655; // where the balloon hangs, as a share of the landscape's width
 const PHONE = 900;
 
-/** Under this height a phone shows only the heading and link of a step; horizon.css hides its sentence at the same height. */
+/** Under this height a phone shows only the names and link of a step; horizon.css hides its sentence at the same height. */
 const SHORT = 620;
 
 const clamp = (value: number) => Math.min(1, Math.max(0, value));
@@ -35,7 +35,7 @@ export function frameAt(p: number, vw: number, vh: number) {
   const full: Rect = { x: 0, y: 0, w: vw, h: vh };
 
   // Height of the screen on a phone: half the view, or less so the strip, its labels and the step text fit underneath.
-  const room = Math.min(vh * 0.5, Math.max(150, vh - (vh <= SHORT ? 320 : 400)));
+  const room = Math.min(vh * 0.5, Math.max(150, vh - (vh <= SHORT ? 342 : 412)));
 
   // The editor screen, 16:9. On a phone it sits at the top; on a desktop it takes the right-hand side.
   const wideW = phone ? vw - 40 : Math.min(vw * 0.54, (vh - 250) * (16 / 9), 980);

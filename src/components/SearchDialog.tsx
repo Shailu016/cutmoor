@@ -45,7 +45,7 @@ export function SearchDialog() {
 
   return (
     <>
-      <button type="button" className="header-search" onClick={show} aria-haspopup="dialog">
+      <button type="button" className="header-search" aria-label={`Search ${TOOLS.length} tools`} onClick={show} aria-haspopup="dialog">
         <Search size={16} aria-hidden="true" />
         <span className="header-search-label">Search {TOOLS.length} tools</span>
         <kbd aria-hidden="true">Ctrl K</kbd>

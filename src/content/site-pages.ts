@@ -494,7 +494,7 @@ export const SITE_PAGES: SitePage[] = [
       {
         heading: "Fonts",
         paragraphs: [
-          "Mona Sans, Departure Mono, Maple Mono and Geist are served through Fontsource and are licensed under the SIL Open Font License 1.1. The fonts are self-hosted with the site, not fetched from a third-party font service.",
+          "Cutmoor Sans is our lighter copy of Mona Sans, with fewer weights and widths, under the same license. Mona Sans, Departure Mono, Maple Mono and Geist are served through Fontsource and are licensed under the SIL Open Font License 1.1. The fonts are self-hosted with the site, not fetched from a third-party font service.",
         ],
         links: [
           { label: "Geist", href: "https://github.com/vercel/geist-font", description: "OFL-1.1." },

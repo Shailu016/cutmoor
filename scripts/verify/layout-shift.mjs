@@ -1,156 +1,116 @@
 /**
- * Checks that the homepage demo never moves the page.
+ * Checks the home page's scroll stage: one video that is cropped, trimmed, captioned and shrunk as the visitor scrolls.
  *
- * Steps through every tab and every state (still preview, loading, ready, working,
- * done, before/after, reset), measuring the demo's size, the headline's
- * position and the browser's own layout-shift score at each step.
+ * Scrolls through the stage in small steps, down and back up, then presses each step's button. At every stop it looks
+ * for text on top of other text, text outside the window and sideways scrolling, and it keeps the browser's own
+ * layout-shift score for the whole run, page load included.
  *
  *   node scripts/verify/layout-shift.mjs <base-url> [desktop|mobile]
  *
- * Exits non-zero if the demo changes height, the headline moves, a control row
- * overflows, or the layout-shift score is above the limit.
+ * Exits non-zero if any check fails.
  */
 import puppeteer from "puppeteer-core";
-import { serveCoreLocally } from "./local-core.mjs";
 
 const BASE = process.argv[2] || "http://localhost:5174";
 const device = process.argv[3] || "desktop";
-const CLS_LIMIT = 0.02;
-const TOLERANCE_PX = 0.6;
+// Google calls 0.1 good for a whole visit.
+const CLS_LIMIT = 0.05;
+const STEPS = ["Crop it", "Trim it", "Caption it", "Shrink it"];
+const SIZES =
+  device === "mobile"
+    ? [[390, 844], [390, 664], [375, 553], [320, 568], [360, 640]].map(([width, height]) => ({ width, height, isMobile: true, hasTouch: true, deviceScaleFactor: 2 }))
+    : [[1280, 900], [1280, 640], [1000, 700], [1890, 910]].map(([width, height]) => ({ width, height }));
 
 const browser = await puppeteer.launch({
   executablePath: process.env.CHROME_PATH ?? "C:/Program Files/Google/Chrome/Application/chrome.exe",
   headless: true,
   args: process.env.CI ? ["--no-sandbox"] : [],
-  protocolTimeout: 900_000,
+  protocolTimeout: 300_000,
 });
-const page = await browser.newPage();
-await serveCoreLocally(page);
-await page.setViewport(device === "mobile" ? { width: 390, height: 844, isMobile: true, deviceScaleFactor: 2 } : { width: 1280, height: 900 });
+const wait = (ms) => new Promise((resolve) => setTimeout(resolve, ms));
 
-const consoleErrors = [];
-let currentStep = "page load";
-page.on("pageerror", (error) => consoleErrors.push(`[${currentStep}] pageerror: ${error.message}`));
-page.on("console", (message) => {
-  if (message.type() === "error") consoleErrors.push(`[${currentStep}] ${message.text().slice(0, 90)} ${message.location().url?.slice(0, 80) ?? ""}`);
-});
-
-await page.evaluateOnNewDocument(() => {
-  window.__cls = 0;
-  new PerformanceObserver((list) => {
-    for (const entry of list.getEntries()) if (!entry.hadRecentInput) window.__cls += entry.value;
-  }).observe({ type: "layout-shift", buffered: true });
-});
-
-await page.goto(`${BASE}/`, { waitUntil: "networkidle0" });
-// Let fonts and the first paint settle, then forget the page-load shifts: this checks the demo.
-await new Promise((resolve) => setTimeout(resolve, 1500));
-await page.evaluate(() => {
-  window.__cls = 0;
-});
-
-const snaps = [];
-const snap = async (label) => {
-  currentStep = `after ${label}`;
-  const data = await page.evaluate((labelText) => {
-    const demo = document.querySelector(".demo");
-    const rect = demo.getBoundingClientRect();
-    const controls = demo.querySelector(".demo-controls");
-    const screen = demo.querySelector(".demo-screen");
-    const rows = [...controls.children];
-    return {
-      label: labelText,
-      demoHeight: Math.round(rect.height * 10) / 10,
-      demoWidth: Math.round(rect.width * 10) / 10,
-      screenHeight: Math.round(screen.getBoundingClientRect().height * 10) / 10,
-      headlineTop: Math.round((document.querySelector("main h1").getBoundingClientRect().top + window.scrollY) * 10) / 10,
-      demoTop: Math.round((rect.top + window.scrollY) * 10) / 10,
-      pageHeight: document.documentElement.scrollHeight,
-      overflowing: rows.filter((row) => row.scrollWidth > row.clientWidth + 1 && getComputedStyle(row).overflowX === "visible").length + (controls.scrollHeight > controls.clientHeight + 1 ? 1 : 0),
-      phase: demo.dataset.phase,
-      mode: demo.dataset.mode,
-    };
-  }, label);
-  snaps.push(data);
-  return data;
+/** Runs in the page: every problem with the text on screen right now. */
+const look = () => {
+  const stage = document.querySelector(".ride");
+  const seen = (element) => {
+    let opacity = 1;
+    for (let node = element; node; node = node.parentElement) opacity *= Number(getComputedStyle(node).opacity);
+    return opacity > 0.25 && getComputedStyle(element).visibility !== "hidden" && element.getClientRects().length > 0;
+  };
+  const texts = [...stage.querySelectorAll("h1, p, button, a, .ride-strip span")]
+    .filter((element) => element.innerText?.trim() && !element.closest(".ride-crop") && !element.matches(".ride-strip p") && seen(element))
+    .map((element) => ({ name: element.innerText.trim().slice(0, 24), box: element.getBoundingClientRect() }))
+    .filter(({ box }) => box.bottom > 0 && box.top < innerHeight);
+  const problems = [];
+  texts.forEach(({ name, box }, index) => {
+    if (box.left < -1 || box.right > innerWidth + 1) problems.push(`"${name}" runs off the side`);
+    for (const other of texts.slice(index + 1)) {
+      const across = Math.min(box.right, other.box.right) - Math.max(box.left, other.box.left);
+      const down = Math.min(box.bottom, other.box.bottom) - Math.max(box.top, other.box.top);
+      if (across > 3 && down > 3) problems.push(`"${name}" overlaps "${other.name}"`);
+    }
+  });
+  if (document.documentElement.scrollWidth > innerWidth) problems.push("the page scrolls sideways");
+  if (stage.querySelector(".ride-pin").scrollLeft) problems.push("the stage is shifted sideways");
+  return { step: Number(stage.dataset.step), problems };
 };
 
-const click = (selector, text) =>
-  page.evaluate(
-    ({ selectorText, labelText }) => {
-      const els = [...document.querySelectorAll(selectorText)];
-      const el = labelText ? els.find((e) => e.innerText.trim().toLowerCase().includes(labelText.toLowerCase())) : els[0];
-      if (!el) throw new Error(`nothing to click: ${selectorText} ${labelText ?? ""}`);
-      el.click();
-    },
-    { selectorText: selector, labelText: text },
-  );
-const waitPhase = (phase, timeout = 300_000) =>
-  page.waitForFunction((p) => document.querySelector(".demo")?.dataset.phase === p, { timeout }, phase);
-
-const tabs = await page.evaluate(() => [...document.querySelectorAll(".demo-tab")].map((t) => t.id.replace("demo-tab-", "")));
-await snap("initial (preview, compress)");
-
-const summary = [];
-for (const id of tabs) {
-  await click(`#demo-tab-${id}`);
-  await snap(`${id}: tab (preview)`);
-  await click(".demo-controls .button-primary", "Try it live");
-  await page.waitForFunction(() => ["ready", "error"].includes(document.querySelector(".demo")?.dataset.phase), { timeout: 60_000 });
-  await snap(`${id}: ready`);
-  await click(".demo-controls .button-primary", "Run");
-  await page.waitForFunction(() => document.querySelector(".demo")?.dataset.phase === "working", { timeout: 30_000 });
-  const t0 = Date.now();
-  // Sample the working state a few times: progress, elapsed time and percentages all change here.
-  for (let i = 0; i < 4; i += 1) {
-    await new Promise((resolve) => setTimeout(resolve, 700));
-    const phase = await page.evaluate(() => document.querySelector(".demo")?.dataset.phase);
-    if (phase !== "working") break;
-    await snap(`${id}: working #${i + 1}`);
-  }
-  await page.waitForFunction(() => ["done", "error"].includes(document.querySelector(".demo")?.dataset.phase), { timeout: 300_000 });
-  const done = await snap(`${id}: done`);
-  const text = await page.evaluate(() => document.querySelector(".demo-info")?.innerText.replace(/\s+/g, " ").trim() ?? "");
-  summary.push({ id, phase: done.phase, seconds: Math.round((Date.now() - t0) / 100) / 10, result: text.slice(0, 120) });
-  if (done.phase === "done") {
-    await click(".demo-switch button", "Before");
-    await snap(`${id}: before`);
-    await click(".demo-switch button", "After");
-    await snap(`${id}: after`);
-    // Change the option and run again: a second result must not move anything either.
-    await page.evaluate(() => {
-      const chips = [...document.querySelectorAll(".demo .chip")];
-      (chips.find((c) => c.getAttribute("aria-pressed") === "false") ?? chips[0]).click();
-    });
-    await snap(`${id}: option changed`);
-  }
-  await click(".demo-controls .button-ghost", "Reset");
-  await snap(`${id}: reset (preview)`);
-}
-
-const cls = await page.evaluate(() => window.__cls);
-const heights = [...new Set(snaps.map((s) => s.demoHeight))];
-const spread = (key) => Math.max(...snaps.map((s) => s[key])) - Math.min(...snaps.map((s) => s[key]));
-const checks = [
-  ["demo height never changed", spread("demoHeight") <= TOLERANCE_PX, `${heights.join(", ")} px`],
-  ["demo width never changed", spread("demoWidth") <= TOLERANCE_PX, `spread ${spread("demoWidth").toFixed(1)} px`],
-  ["screen height never changed", spread("screenHeight") <= TOLERANCE_PX, `spread ${spread("screenHeight").toFixed(1)} px`],
-  ["headline never moved", spread("headlineTop") <= TOLERANCE_PX, `spread ${spread("headlineTop").toFixed(1)} px`],
-  ["demo never moved", spread("demoTop") <= TOLERANCE_PX, `spread ${spread("demoTop").toFixed(1)} px`],
-  ["page height never changed", spread("pageHeight") <= 1, `spread ${spread("pageHeight")} px`],
-  ["no control row overflowed", snaps.every((s) => s.overflowing === 0), `${snaps.filter((s) => s.overflowing).map((s) => s.label).join("; ") || "none"}`],
-  [`layout-shift score under ${CLS_LIMIT}`, cls < CLS_LIMIT, cls.toFixed(4)],
-  ["every tab finished a real run", summary.every((s) => s.phase === "done"), summary.map((s) => `${s.id}:${s.phase}`).join(" ")],
-  ["no console errors", consoleErrors.length === 0, consoleErrors.join(" | ").slice(0, 200) || "none"],
-];
-
-console.log(`\nDevice: ${device}, ${snaps.length} measurements across ${tabs.length} tabs\n`);
-for (const row of summary) console.log(`  ${row.id.padEnd(9)} ${row.phase.padEnd(6)} ${String(row.seconds).padStart(5)} s  ${row.result}`);
-console.log("");
 let failed = 0;
-for (const [name, pass, detail] of checks) {
-  if (!pass) failed += 1;
-  console.log(`${pass ? "PASS" : "FAIL"}  ${name}  (${detail})`);
+for (const viewport of SIZES) {
+  const page = await browser.newPage();
+  await page.setViewport(viewport);
+  const problems = new Set();
+  page.on("pageerror", (error) => problems.add(`page error: ${error.message}`));
+  page.on("console", (message) => {
+    if (message.type() === "error") problems.add(`console: ${message.text().slice(0, 120)}`);
+  });
+  await page.evaluateOnNewDocument(() => {
+    window.__cls = 0;
+    new PerformanceObserver((list) => {
+      for (const entry of list.getEntries()) if (!entry.hadRecentInput) window.__cls += entry.value;
+    }).observe({ type: "layout-shift", buffered: true });
+  });
+  await page.goto(`${BASE}/`, { waitUntil: "networkidle0" });
+  await wait(1200);
+
+  const length = await page.evaluate(() => {
+    const stage = document.querySelector(".ride[data-live]");
+    return stage ? stage.offsetHeight - stage.querySelector(".ride-pin").offsetHeight : 0;
+  });
+  if (length < viewport.height) problems.add("the scroll stage did not start");
+
+  const reached = new Set();
+  const stops = Array.from({ length: 41 }, (_, index) => Math.round((length * index) / 40));
+  for (const top of [...stops, ...stops.toReversed().filter((_, index) => index % 4 === 0)]) {
+    await page.evaluate((y) => window.scrollTo({ top: y, behavior: "instant" }), top);
+    await wait(60);
+    // Moving on to the next step fades for a moment, so a problem counts only if it is still there afterwards.
+    let state = await page.evaluate(look);
+    if (state.problems.length) {
+      await wait(600);
+      state = await page.evaluate(look);
+    }
+    reached.add(state.step);
+    for (const problem of state.problems) problems.add(`${problem} (${Math.round((top / length) * 100)}% down)`);
+  }
+  if (reached.size !== 5) problems.add(`only ${reached.size} of 5 states were reached`);
+
+  await page.evaluate((y) => window.scrollTo({ top: y, behavior: "instant" }), length * 0.3);
+  await wait(500);
+  for (const [index, name] of STEPS.entries()) {
+    await page.evaluate((label) => [...document.querySelectorAll(".ride-steps button")].find((button) => button.innerText.trim() === label)?.click(), name);
+    await wait(1600);
+    const state = await page.evaluate(look);
+    if (state.step !== index) problems.add(`pressing "${name}" opened step ${state.step + 1}`);
+    for (const problem of state.problems) problems.add(`${problem} (after pressing "${name}")`);
+  }
+
+  const cls = await page.evaluate(() => window.__cls);
+  if (cls >= CLS_LIMIT) problems.add(`layout-shift score ${cls.toFixed(4)} is not under ${CLS_LIMIT}`);
+  console.log(`${problems.size ? "FAIL" : "PASS"}  ${viewport.width} x ${viewport.height}  layout shift ${cls.toFixed(4)}`);
+  for (const problem of [...problems].slice(0, 8)) console.log(`      ${problem}`);
+  if (problems.size) failed += 1;
+  await page.close();
 }
 await browser.close();
 process.exit(failed ? 1 : 0);

@@ -10,7 +10,7 @@ export const body: ToolBody = {
         "The model is the part that understands speech. It is downloaded once, kept by your browser, and can be deleted from the tool at any time.",
       ],
       table: {
-        headers: ["", "Standard", "High accuracy"],
+        headers: ["Model", "Standard", "High accuracy"],
         rows: [
           ["Download", "About 160 MB", "About 800 MB"],
           ["Best for", "One clear voice, a quick first pass", "Fast speech, accents, noise, several people"],

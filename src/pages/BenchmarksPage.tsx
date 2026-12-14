@@ -70,7 +70,7 @@ export function BenchmarksPage() {
             On {TESTED_SETUP.date} we opened {BROWSER_RUNS.tools} tools one after another in three browsers on a Windows computer, gave each one a real
             file through its own page, pressed its button, then opened every file it produced to make sure the picture or sound was really there.
           </p>
-          <div className="table-wrap">
+          <div className="table-wrap" tabIndex={0} role="group" aria-label="Table: browsers we ran">
             <table>
               <thead>
                 <tr>
@@ -113,7 +113,7 @@ export function BenchmarksPage() {
             the output files were produced by the tools, and the byte counts are stored with the generated card data.
             That run did not store processing time or SSIM/VMAF, so neither is claimed here.
           </p>
-          <div className="table-wrap">
+          <div className="table-wrap" tabIndex={0} role="group" aria-label="Table: sample files and results">
             <table>
               <thead>
                 <tr>

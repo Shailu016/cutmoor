@@ -1,5 +1,5 @@
-import { useEffect, useRef } from "react";
-import { ArrowDown, ArrowRight } from "lucide-react";
+import { useEffect, useRef, useState } from "react";
+import { ArrowDown, ArrowRight, Check } from "lucide-react";
 import { Link } from "../Link";
 import { openSearch } from "../SearchDialog";
 import { TOOLS } from "../../lib/tools";
@@ -7,11 +7,14 @@ import { frameAt, type Rect } from "../../lib/scroll-stage";
 
 const art = `${import.meta.env.BASE_URL}scene/`;
 
-/** One plane of the landscape. The small file goes to phones, so they never download the desktop one. */
+const PHONE = "(max-width: 760px)";
+const NOTHING = "data:image/gif;base64,R0lGODlhAQABAAAAACwAAAAAAQABAAA=";
+
+/** One plane of the landscape. A phone gets the whole landscape as one small picture in the first plane and nothing in the others. */
 function Plane({ name, depth, first = false }: { name: string; depth: string; first?: boolean }) {
   return (
     <picture className="plane" data-depth={depth}>
-      <source media="(max-width: 760px)" srcSet={`${art}${name}-m.webp`} />
+      <source media={PHONE} srcSet={first ? `${art}phone.webp` : NOTHING} />
       <img src={`${art}${name}.webp`} width={2000} height={1250} alt="" decoding="async" fetchPriority={first ? "high" : "auto"} />
     </picture>
   );
@@ -23,6 +26,9 @@ const STEPS = [
   { title: "Caption it", text: "Word-timed captions, made on your device.", to: "/tools/auto-captions", link: "Add captions" },
   { title: "Shrink it", text: "Name a size. The encoder works out the rest.", to: "/tools/compress", link: "Compress a video" },
 ];
+
+/** Scroll progress at which each step is fully on screen. */
+const STOPS = [0.37, 0.55, 0.74, 0.93];
 
 const CAPTION = ["Edited", "here.", "Uploaded", "nowhere."];
 
@@ -45,6 +51,7 @@ export function ScrollStage() {
   const strip = useRef<HTMLDivElement>(null);
   const size = useRef<HTMLSpanElement>(null);
   const time = useRef<HTMLSpanElement>(null);
+  const [live, setLive] = useState(false);
 
   useEffect(() => {
     const root = stage.current;
@@ -52,6 +59,7 @@ export function ScrollStage() {
     const calm = window.matchMedia("(prefers-reduced-motion: reduce)");
     if (calm.matches) return;
     root.dataset.live = "";
+    setLive(true);
     let queued = 0;
 
     const draw = () => {
@@ -94,8 +102,17 @@ export function ScrollStage() {
       window.removeEventListener("scroll", queue);
       window.removeEventListener("resize", queue);
       delete root.dataset.live;
+      setLive(false);
     };
   }, []);
+
+  const jump = (index: number) => {
+    const root = stage.current;
+    if (!root) return;
+    const view = root.firstElementChild?.clientHeight || window.innerHeight;
+    const top = root.getBoundingClientRect().top + window.scrollY;
+    window.scrollTo({ top: top + STOPS[index] * (root.offsetHeight - view), behavior: "smooth" });
+  };
 
   return (
     <section className="ride" ref={stage} data-scene="" data-step="-1">
@@ -104,13 +121,15 @@ export function ScrollStage() {
           <div className="ride-scene" ref={scene}>
             <Plane name="sky" depth="0" first />
             <Plane name="far" depth="1" />
-            <Plane name="mid" depth="2" first />
-            <img className="balloon" src={`${art}balloon.webp`} width={376} height={550} alt="" decoding="async" />
+            <Plane name="mid" depth="2" />
+            <picture>
+              <source media={PHONE} srcSet={`${art}balloon-m.webp`} />
+              <img className="balloon" src={`${art}balloon.webp`} width={376} height={550} alt="" decoding="async" />
+            </picture>
             <Plane name="near0" depth="3" />
             <Plane name="near1" depth="4" />
           </div>
           <div className="ride-crop" ref={crop} aria-hidden="true">
-            <i /><i /><i /><i />
             <p className="ride-caption">
               {CAPTION.map((word) => (
                 <span key={word}>{word} </span>
@@ -149,17 +168,30 @@ export function ScrollStage() {
           </p>
         </div>
 
-        <ol className="ride-steps">
-          {STEPS.map((step, index) => (
-            <li key={step.title} data-index={index}>
-              <h2>{step.title}</h2>
-              <p>{step.text}</p>
-              <Link to={step.to}>
-                {step.link} <ArrowRight size={16} aria-hidden="true" />
-              </Link>
-            </li>
-          ))}
-        </ol>
+        <div className="ride-steps">
+          <p className="ride-journey">One video, four edits</p>
+          <ol>
+            {STEPS.map((step, index) => (
+              <li key={step.title} data-index={index}>
+                <h2>
+                  {live ? (
+                    <button type="button" onClick={() => jump(index)}>
+                      {step.title} <Check size={20} aria-hidden="true" />
+                    </button>
+                  ) : (
+                    step.title
+                  )}
+                </h2>
+                <div className="ride-detail">
+                  <p>{step.text}</p>
+                  <Link to={step.to}>
+                    {step.link} <ArrowRight size={16} aria-hidden="true" />
+                  </Link>
+                </div>
+              </li>
+            ))}
+          </ol>
+        </div>
       </div>
     </section>
   );

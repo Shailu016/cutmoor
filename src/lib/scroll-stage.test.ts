@@ -32,7 +32,7 @@ describe.each(SCREENS)("scroll stage on a %s", (_name, vw, vh) => {
 
 describe("short phones", () => {
   it("leaves room under the strip for the step text", () => {
-    for (const [width, height, text] of [[390, 664, 195], [375, 553, 125], [412, 839, 195], [360, 640, 195]]) {
+    for (const [width, height, text] of [[390, 664, 215], [375, 553, 150], [412, 839, 215], [360, 640, 215]]) {
       for (const progress of [0.25, 0.35, 0.5, 0.7, 0.9]) {
         const { strip } = frameAt(progress, width, height);
         expect(strip.y + strip.h + 30 + text).toBeLessThanOrEqual(height);
