@@ -379,6 +379,12 @@ describe("RemoveMetadataTool output guard", () => {
     const webp = riff([["VP8 ", [1, 2, 3, 4]]]);
     expect(() => assertCleanImage(Uint8Array.from([...webp, 1, 2, 3]))).toThrow(/privacy check/);
   });
+  it("accepts a redrawn JPEG once the profile the browser adds has been cleaned off", () => {
+    const fromCanvas = jpeg({ exif: false, icc: "sRGB" });
+    expect(() => assertCleanImage(fromCanvas)).toThrow(/privacy check/);
+    expect(() => assertCleanImage(stripMetadata(fromCanvas)!)).not.toThrow();
+  });
+
   it("rejects retained ICC profiles and private WebP chunks", () => {
     expect(() => assertCleanImage(jpeg({ exif: false, icc: "Owner: Asha" }))).toThrow(/privacy check/);
     const png = Uint8Array.from([

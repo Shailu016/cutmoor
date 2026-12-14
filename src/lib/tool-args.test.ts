@@ -80,6 +80,7 @@ describe("buildFrameArgs", () => {
 
   it("adds a quality flag for JPG only", () => {
     expect(buildFrameArgs({ input: "i", output: "f.jpg", seconds: 1, format: "jpg" })).toContain("-q:v");
+    expect(buildFrameArgs({ input: "i", output: "f.jpg", seconds: 1, format: "jpg" }).join(" ")).toContain("-huffman default");
     expect(buildFrameArgs({ input: "i", output: "f.png", seconds: 1, format: "png" })).not.toContain("-q:v");
   });
 });

@@ -69,11 +69,13 @@ export function RemoveMetadataTool() {
       // Damaged JPEG/PNG/WebP and formats such as GIF, HEIC, AVIF, BMP and SVG are redrawn instead of returned half-cleaned.
       const format: ImageFormat = meta.hasAlpha ? "png" : "jpeg";
       const blob = await renderImage(loaded, { width: meta.width, height: meta.height, fit: "stretch", format, quality: 0.95, background: format === "jpeg" ? "#ffffff" : null });
-      const redrawn = new Uint8Array(await blob.arrayBuffer());
+      // Chrome writes its own standard colour profile into every picture it saves, so the new file is cleaned like any other.
+      const encoded = new Uint8Array(await blob.arrayBuffer());
+      const redrawn = stripMetadata(encoded) ?? encoded;
       assertCleanImage(redrawn);
       onProgress(1);
       return {
-        blob,
+        blob: new Blob([redrawn.slice().buffer], { type: blob.type }),
         name: `${baseName(file.name)}-clean.${formatExtension(format)}`,
         width: meta.width,
         height: meta.height,
@@ -133,6 +135,9 @@ export function RemoveMetadataTool() {
               Common metadata, private WebP chunks and identifying ICC colour profiles are removed. A JPEG keeps only its display orientation.
               Colours may look different without the source profile. Damaged containers are redrawn instead.
             </p>
+            {inspection?.kind === "other" && (
+              <p className="settings-note">This type is saved as a new JPG or PNG. An animated GIF becomes one still picture, and an SVG becomes pixels.</p>
+            )}
             <p className="settings-note">This checks common metadata; it does not claim to find every possible kind of hidden data.</p>
             <RunButton working={busy} idleLabel="Remove hidden data" workingLabel="Cleaning…" onClick={run} />
             <p className="settings-footnote">The clean copy is a new file; your original is not changed.</p>

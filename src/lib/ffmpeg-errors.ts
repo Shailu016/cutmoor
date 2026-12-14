@@ -14,6 +14,8 @@ export function unsupportedVideoMessage(logLines: string[]): string {
 
 const OUT_OF_MEMORY = /out of memory|cannot allocate|memory access out of bounds|array buffer allocation|allocation failed|\boom\b|quota.*exceeded/i;
 const COULD_NOT_LOAD = /failed to fetch|dynamically imported module|importing a module script failed|load failed/i;
+/** The encoder ended without an error but wrote no file, and the browser build has only this to say about it. */
+const NOTHING_WRITTEN = /\bFS error\b/i;
 const UNREADABLE_FILE =/file could not be read|notreadable|requested file could not be read/i;
 
 /** What to show for a failed job. Low-level browser and encoder errors become a sentence a person can act on. */
@@ -27,6 +29,9 @@ export function describeJobError(error: unknown): string {
   }
   if (UNREADABLE_FILE.test(message)) {
     return "The browser could not read this file. Choose it again, and if it still fails, copy it to your device first.";
+  }
+  if (NOTHING_WRITTEN.test(message)) {
+    return "The job ended without making a file. The time you chose may be past the end, or the file may be damaged.";
   }
   return message || "The encoder failed. Try a smaller file or a different format.";
 }

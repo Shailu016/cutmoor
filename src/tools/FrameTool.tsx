@@ -24,7 +24,10 @@ export function FrameTool() {
 
   const run = () => {
     if (!job.file || !valid) return;
-    job.run(outputName, (input) => buildFrameArgs({ input, output: outputName, seconds, format }));
+    // Asking for the very end finds no picture, so step back to one that exists.
+    const length = job.meta?.duration ?? 0;
+    const at = length > 0 ? Math.min(seconds, Math.max(0, length - 0.25)) : seconds;
+    job.run(outputName, (input) => buildFrameArgs({ input, output: outputName, seconds: at, format }));
   };
 
   return (
