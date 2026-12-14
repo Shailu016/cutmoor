@@ -1,3 +1,4 @@
+import { inputsWithoutRate, lacksRate, withSteadyRate } from "./steady-rate";
 import { makeZip } from "./zip";
 import { FFmpeg, type FFFSType } from "@ffmpeg/ffmpeg";
 import { explainFailure, isUnsupportedDecodeError, unsupportedVideoMessage } from "./ffmpeg-errors";
@@ -454,6 +455,22 @@ async function execUnlessUndecodable(ffmpeg: FFmpeg, command: string[], recentLo
   }
 }
 
+/** Reads the header of any input that may state no frame rate, and steadies the command if one does not. See steady-rate.ts. */
+async function steadied(ffmpeg: FFmpeg, command: string[], signal?: AbortSignal): Promise<string[]> {
+  for (const input of inputsWithoutRate(command)) {
+    const lines: string[] = [];
+    const stop = onFFmpegLog((message) => lines.push(message));
+    try {
+      throwIfAborted(signal);
+      await abortable(ffmpeg.exec(["-hide_banner", "-i", input]), signal);
+    } finally {
+      stop();
+    }
+    if (lacksRate(lines)) return withSteadyRate(command);
+  }
+  return command;
+}
+
 /** Discard only the worker owned by the currently leased job. */
 function discardFFmpeg(ffmpeg: FFmpeg): void {
   if (pendingLoad?.ffmpeg === ffmpeg) cancelPendingLoad(pendingLoad, cancelled());
@@ -489,7 +506,9 @@ export async function runFFmpeg({ file, outputName, args, onTimings, onLog, onPr
       const mounted = await mountInputs(ffmpeg, [file], [inputFileName("input", file.name)], lease.signal);
       release = mounted.release;
       throwIfAborted(lease.signal);
-      const exitCode = await execUnlessUndecodable(ffmpeg, args(mounted.paths[0]), recentLog, lease.signal);
+      const command = await steadied(ffmpeg, args(mounted.paths[0]), lease.signal);
+      recentLog.length = 0;
+      const exitCode = await execUnlessUndecodable(ffmpeg, command, recentLog, lease.signal);
       if (exitCode !== 0) {
         throw new Error(
           explainFailure(recentLog) ??
@@ -624,9 +643,9 @@ export async function runFFmpegJob({ inputs, inputNames, outputName, probe = fal
           stopInspect();
         }
       }
-      recentLog.length = 0;
       throwIfAborted(lease.signal);
-      const command = build({ names, infos, inspected });
+      const command = await steadied(ffmpeg, build({ names, infos, inspected }), lease.signal);
+      recentLog.length = 0;
       const exitCode = await execUnlessUndecodable(ffmpeg, command, recentLog, lease.signal);
       if (exitCode !== 0) {
         throw new Error(

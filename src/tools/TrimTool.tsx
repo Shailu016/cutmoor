@@ -14,17 +14,18 @@ export function TrimTool() {
   const [cut, setCut] = useState<{ keptSeconds: number; totalSeconds: number }>();
 
   useEffect(() => {
-    if (job.meta && job.meta.duration > 0) {
-      setStart("0:00");
-      setEnd(formatDuration(job.meta.duration));
-    }
+    if (!job.meta) return;
+    setStart("0:00");
+    // Some browsers cannot tell the length of a recording. An empty end then keeps everything after the start.
+    setEnd(job.meta.duration > 0 ? formatDuration(job.meta.duration) : "");
   }, [job.meta]);
 
   const startSeconds = parseTimecode(start);
-  const endSeconds = end.trim() ? parseTimecode(end) : job.meta?.duration ?? 0;
+  const toTheEnd = !end.trim() && !(job.meta && job.meta.duration > 0);
+  const endSeconds = end.trim() ? parseTimecode(end) : toTheEnd ? Infinity : job.meta?.duration ?? 0;
   const valid =
     Number.isFinite(startSeconds) &&
-    Number.isFinite(endSeconds) &&
+    (toTheEnd || Number.isFinite(endSeconds)) &&
     startSeconds >= 0 &&
     endSeconds > startSeconds;
   const length = valid ? endSeconds - startSeconds : 0;
@@ -34,7 +35,7 @@ export function TrimTool() {
     if (!job.file || !valid) return;
     const total = job.meta?.duration ?? 0;
     setCut(total > 0 ? { keptSeconds: Math.min(length, total - startSeconds), totalSeconds: total } : undefined);
-    job.run(outputName, (input) => buildTrimArgs({ input, output: outputName, startSeconds, lengthSeconds: length }));
+    job.run(outputName, (input) => buildTrimArgs({ input, output: outputName, startSeconds, lengthSeconds: toTheEnd ? undefined : length }));
   };
 
   return (
@@ -99,7 +100,7 @@ export function TrimTool() {
               <div className="range-preview">
                 <Scissors size={16} />
                 <span>
-                  Keeping <strong>{formatDuration(length)}</strong> of the clip.
+                  {toTheEnd ? "Keeping everything after the start." : <>Keeping <strong>{formatDuration(length)}</strong> of the clip.</>}
                 </span>
               </div>
             )}

@@ -21,6 +21,7 @@ describe("buildResizeArgs", () => {
 
 describe("buildTrimArgs", () => {
   it("seeks before the input and limits the length", () => {
+    expect(buildTrimArgs({ input: "in.webm", output: "out.mp4", startSeconds: 2 })).not.toContain("-t");
     expect(buildTrimArgs({ input: "in.mp4", output: "out.mp4", startSeconds: 1.5, lengthSeconds: 2 })).toEqual([
       "-ss", "1.5", "-i", "in.mp4", "-t", "2",
       "-c:v", "libx264", "-preset", "veryfast", "-crf", "22",

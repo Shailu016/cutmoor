@@ -210,7 +210,7 @@ export const VIDEO_EDIT_TOOLS: ToolDef[] = [
         answer: "No. MP4 has no transparency, so transparent areas become black. Use a PNG or WebM with alpha if you need see-through video.",
       },
     ],
-    related: ["compress-gif", "convert", "loop-video"],
+    related: ["compress-gif", "convert", "gif-maker"],
   },
   {
     slug: "compress-gif",
@@ -243,7 +243,7 @@ export const VIDEO_EDIT_TOOLS: ToolDef[] = [
         answer: "A GIF is never made wider than it already is, but a re-encode can occasionally end up a little larger than a tiny original. In that case keep the original.",
       },
     ],
-    related: ["gif-to-mp4", "resize-gif", "compress"],
+    related: ["gif-to-mp4", "gif-maker", "compress"],
   },
   {
     slug: "resize-gif",
@@ -309,7 +309,7 @@ export const VIDEO_EDIT_TOOLS: ToolDef[] = [
         answer: "Every clip is held in your browser's memory while it is joined. Ten keeps the job reliable on ordinary laptops. For more, merge in two rounds.",
       },
     ],
-    related: ["trim", "compress", "slideshow-maker"],
+    related: ["trim", "compress", "join-audio"],
   },
   {
     slug: "watermark-video",
@@ -408,6 +408,6 @@ export const VIDEO_EDIT_TOOLS: ToolDef[] = [
         answer: "Up to 30. Each is prepared in your browser first, so a very large set of big photos takes longer on a phone.",
       },
     ],
-    related: ["add-audio-to-video", "convert-image", "compress"],
+    related: ["add-audio-to-video", "convert-image", "gif-maker"],
   },
 ];
