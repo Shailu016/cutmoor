@@ -51,15 +51,15 @@ export function ScrollStage() {
   const strip = useRef<HTMLDivElement>(null);
   const size = useRef<HTMLSpanElement>(null);
   const time = useRef<HTMLSpanElement>(null);
+  const intro = useRef<HTMLDivElement>(null);
+  const bigSize = useRef<HTMLElement>(null);
   const [live, setLive] = useState(false);
 
   useEffect(() => {
     const root = stage.current;
     if (!root || typeof window.matchMedia !== "function") return;
-    const calm = window.matchMedia("(prefers-reduced-motion: reduce)");
-    if (calm.matches) return;
-    root.dataset.live = "";
-    setLive(true);
+    // A phone held sideways is too low for the stage, so it gets the same still version as a visitor who prefers less motion.
+    const still = window.matchMedia("(prefers-reduced-motion: reduce), (orientation: landscape) and (max-height: 480px)");
     let queued = 0;
 
     const draw = () => {
@@ -68,6 +68,8 @@ export function ScrollStage() {
       const vw = document.documentElement.clientWidth;
       const vh = root.firstElementChild?.clientHeight || window.innerHeight;
       if (box.bottom < -50) return;
+      // The opening text is as tall as the screen with the browser's bars showing. Under this height a phone drops the sentence of a step.
+      root.toggleAttribute("data-short", (intro.current?.clientHeight ?? vh) <= 620);
       const progress = Math.min(1, Math.max(0, -box.top / Math.max(1, box.height - vh)));
       const f = frameAt(progress, vw, vh);
       if (clip.current) {
@@ -84,25 +86,47 @@ export function ScrollStage() {
       root.style.setProperty("--intro", String(f.intro));
       root.style.setProperty("--drift", String(progress));
       root.style.setProperty("--crop", String(f.cropping));
+      root.style.setProperty("--corners", String(f.corners));
+      root.style.setProperty("--rise", String(f.rise));
+      root.style.setProperty("--climb", String(f.climb));
       root.style.setProperty("--trim", String(f.trim));
       root.style.setProperty("--cut", String(f.shrink));
       root.dataset.step = String(f.step);
       root.dataset.words = String(f.words);
-      if (size.current) size.current.textContent = `${f.megabytes.toFixed(1)} MB`;
+      const megabytes = `${f.megabytes.toFixed(1)} MB`;
+      if (size.current) size.current.textContent = megabytes;
+      if (bigSize.current) bigSize.current.textContent = megabytes;
       if (time.current) time.current.textContent = `0:${f.seconds.toFixed(1).padStart(4, "0")}`;
     };
     const queue = () => {
       if (!queued) queued = requestAnimationFrame(draw);
     };
-    draw();
-    window.addEventListener("scroll", queue, { passive: true });
-    window.addEventListener("resize", queue);
-    return () => {
+    const stop = () => {
       cancelAnimationFrame(queued);
+      queued = 0;
       window.removeEventListener("scroll", queue);
       window.removeEventListener("resize", queue);
       delete root.dataset.live;
+      root.dataset.step = "-1";
+      root.removeAttribute("style");
+      clip.current?.removeAttribute("style");
+      scene.current?.removeAttribute("style");
       setLive(false);
+    };
+    const start = () => {
+      stop();
+      if (still.matches) return;
+      root.dataset.live = "";
+      setLive(true);
+      draw();
+      window.addEventListener("scroll", queue, { passive: true });
+      window.addEventListener("resize", queue);
+    };
+    start();
+    still.addEventListener?.("change", start);
+    return () => {
+      still.removeEventListener?.("change", start);
+      stop();
     };
   }, []);
 
@@ -138,7 +162,7 @@ export function ScrollStage() {
           </div>
         </div>
 
-        <div className="ride-intro">
+        <div className="ride-intro" ref={intro}>
           <h1>
             Edit video &amp; photos. <span>Never upload a thing.</span>
           </h1>
@@ -168,6 +192,10 @@ export function ScrollStage() {
           </p>
         </div>
 
+        <p className="ride-size" aria-hidden="true">
+          <b ref={bigSize}>84.0 MB</b> <span>from 84.0 MB</span>
+        </p>
+
         <div className="ride-steps">
           <p className="ride-journey">One video, four edits</p>
           <ol>
@@ -183,6 +211,7 @@ export function ScrollStage() {
                   )}
                 </h2>
                 <div className="ride-detail">
+                  <strong aria-hidden="true">{step.title}</strong>
                   <p>{step.text}</p>
                   <Link to={step.to}>
                     {step.link} <ArrowRight size={16} aria-hidden="true" />

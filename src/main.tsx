@@ -1,5 +1,4 @@
 import "@fontsource-variable/geist";
-import "@fontsource-variable/mona-sans/wdth.css";
 import "@fontsource/departure-mono/latin-400.css";
 import "@fontsource/maple-mono/latin-400.css";
 import { StrictMode } from "react";

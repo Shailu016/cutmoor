@@ -37,7 +37,7 @@ const look = () => {
     for (let node = element; node; node = node.parentElement) opacity *= Number(getComputedStyle(node).opacity);
     return opacity > 0.25 && getComputedStyle(element).visibility !== "hidden" && element.getClientRects().length > 0;
   };
-  const texts = [...stage.querySelectorAll("h1, p, button, a, .ride-strip span")]
+  const texts = [...stage.querySelectorAll("h1, p, strong, button, a, .ride-strip span")]
     .filter((element) => element.innerText?.trim() && !element.closest(".ride-crop") && !element.matches(".ride-strip p") && seen(element))
     .map((element) => ({ name: element.innerText.trim().slice(0, 24), box: element.getBoundingClientRect() }))
     .filter(({ box }) => box.bottom > 0 && box.top < innerHeight);

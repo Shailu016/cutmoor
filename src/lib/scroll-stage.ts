@@ -9,9 +9,11 @@ export interface Rect {
 const ASPECT = 1.6; // the rendered landscape
 const FOCUS = 0.655; // where the balloon hangs, as a share of the landscape's width
 const PHONE = 900;
-
-/** Under this height a phone shows only the names and link of a step; horizon.css hides its sentence at the same height. */
-const SHORT = 620;
+const PHONE_BALLOON = 0.42; // the balloon's top on a phone, as a share of the landscape's height (horizon.css)
+const UNDER_NAMES = 118; // px, just below the header and the four step names
+/** Scroll progress at which each step opens. A phone opens the first one sooner, so no screen is ever without text. */
+const DESKTOP_STEPS = [0.17, 0.4, 0.57, 0.75];
+const PHONE_STEPS = [0.065, 0.4, 0.57, 0.75];
 
 const clamp = (value: number) => Math.min(1, Math.max(0, value));
 /** How far through [from, to] we are, eased at both ends. */
@@ -31,31 +33,29 @@ function cover(box: Rect, focus: number): Rect {
 }
 
 export function frameAt(p: number, vw: number, vh: number) {
-  const phone = vw < PHONE;
+  const phone = vw <= PHONE;
   const full: Rect = { x: 0, y: 0, w: vw, h: vh };
 
-  // Height of the screen on a phone: half the view, or less so the strip, its labels and the step text fit underneath.
-  const room = Math.min(vh * 0.5, Math.max(150, vh - (vh <= SHORT ? 342 : 412)));
-
-  // The editor screen, 16:9. On a phone it sits at the top; on a desktop it takes the right-hand side.
-  const wideW = phone ? vw - 40 : Math.min(vw * 0.54, (vh - 250) * (16 / 9), 980);
+  // The editor screen, 16:9. On a phone it runs edge to edge between the step names and the text; on a desktop it takes the right-hand side.
+  const wideW = phone ? vw : Math.min(vw * 0.54, (vh - 250) * (16 / 9), 980);
   const right = Math.max(24, (vw - 1200) / 2);
-  const wide: Rect = { x: phone ? 20 : vw - right - wideW, y: 0, w: wideW, h: wideW * (9 / 16) };
-  wide.y = phone ? 88 + (room - wide.h) / 2 : (vh - wide.h) / 2 - 24;
+  const wide: Rect = { x: phone ? 0 : vw - right - wideW, y: 0, w: wideW, h: wideW * (9 / 16) };
+  wide.y = phone ? Math.max(120, 120 + (vh - 350 - wide.h) / 2) : (vh - wide.h) / 2 - 24;
 
-  // The same screen after the crop, 9:16.
-  const tallH = phone ? room : Math.min(vh - 230, 660);
+  // The same screen after the crop, 9:16. A phone already has that shape, so there the cropped video fills it.
+  const tallH = Math.min(vh - 230, 660);
   const tallW = tallH * (9 / 16);
-  const tall: Rect = { x: wide.x + (wide.w - tallW) / 2, y: phone ? 84 : (vh - tallH) / 2 - 24, w: tallW, h: tallH };
+  const tall: Rect = phone ? full : { x: wide.x + (wide.w - tallW) / 2, y: (vh - tallH) / 2 - 24, w: tallW, h: tallH };
 
-  const open = span(p, 0.02, 0.19);
-  const select = span(p, 0.21, 0.29);
+  const open = phone ? span(p, 0.05, 0.16) : span(p, 0.02, 0.19);
+  const select = phone ? span(p, 0.17, 0.25) : span(p, 0.21, 0.29);
   const zoom = span(p, 0.3, 0.38);
+  const steps = phone ? PHONE_STEPS : DESKTOP_STEPS;
 
   const wideScene = cover(wide, 0.5);
   // The crop window on the wide picture: full height, centred on the balloon.
-  const cropW = wide.h * (9 / 16);
-  const target: Rect = { x: wideScene.x + wideScene.w * FOCUS - cropW / 2, y: wide.y, w: cropW, h: wide.h };
+  const cropW = wide.h * (tall.w / tall.h);
+  const target: Rect = { x: Math.min(wideScene.x + wideScene.w * FOCUS - cropW / 2, wide.x + wide.w - cropW), y: wide.y, w: cropW, h: wide.h };
   const tallScale = tall.h / wide.h;
   const tallScene: Rect = {
     x: tall.x - (target.x - wideScene.x) * tallScale,
@@ -74,21 +74,24 @@ export function frameAt(p: number, vw: number, vh: number) {
 
   const trim = span(p, 0.42, 0.53);
   const shrink = span(p, 0.77, 0.89);
-  const stripW = phone ? vw - 40 : wide.w;
-  const stripY = phone ? 84 + room + 16 : Math.max(wide.y + wide.h, tall.y + tall.h) + 20;
 
   return {
     scene: { ...scene, w: start.w, h: start.h, scale: scene.w / start.w },
     clip: shown,
     crop,
-    radius: lerp(0, 14, open),
-    strip: { x: phone ? 20 : wide.x, y: stripY, w: stripW, h: 48 },
-    intro: span(p, 0.01, 0.1),
+    radius: phone ? 0 : lerp(0, 14, open),
+    strip: { x: wide.x, y: Math.max(wide.y + wide.h, tall.y + tall.h) + 20, w: wide.w, h: 48 },
+    intro: phone ? span(p, 0, 0.06) : span(p, 0.01, 0.1),
     cropping: select,
+    /** The four corners of the crop. On a phone they leave once the video has grown to the edges of the screen. */
+    corners: phone ? select * (1 - span(p, 0.33, 0.38)) : select,
     trim,
     shrink,
+    /** On a phone the balloon climbs above the place where the caption is about to appear. */
+    rise: span(p, 0.38, 0.6),
+    climb: (tallScene.y + tallScene.h * PHONE_BALLOON - UNDER_NAMES) * (start.h / tallScene.h),
     words: p < 0.6 ? 0 : Math.min(4, 1 + Math.floor((p - 0.6) / 0.032)),
-    step: p < 0.17 ? -1 : p < 0.4 ? 0 : p < 0.57 ? 1 : p < 0.75 ? 2 : 3,
+    step: steps.filter((from) => p >= from).length - 1,
     seconds: lerp(24, 9, trim),
     megabytes: lerp(84, 31.5, trim) - shrink * 15.5,
   };

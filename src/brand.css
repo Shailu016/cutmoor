@@ -13,8 +13,6 @@
 
   /* Graphite ink + text */
   --ink: #0b0f17;
-  --ink-2: #121826;
-  --ink-3: #1c2434;
   --text: #121722;
   --muted: #566070;
   --muted-2: #6b7586;
@@ -38,7 +36,6 @@
 
   --danger: #c42b1c;
   --danger-soft: #fdecea;
-  --success: #0e8a5f;
   --success-soft: #e3f5ee;
   --warning: #8a5a00;
   --warning-soft: #fbf0d4;
@@ -46,18 +43,12 @@
   /* Dark panels */
   --panel: #0b0f17;
   --panel-2: #121826;
-  --panel-3: #1c2434;
   --panel-line: rgba(255, 255, 255, 0.1);
   --panel-text: #f3f5f8;
   --panel-muted: #98a2b3;
 
   /* Tool tints */
   --sky: #e3ecff;
-  --peach: #ffe6dc;
-  --violet: #ece8fb;
-  --gold: #fdf0d6;
-  --rose: #fde4e6;
-  --mint: #dff4ec;
 
   /* Fontsource registers the variable fonts as "Geist Variable" / "Geist Mono Variable". */
   --font-ui: "Geist Variable", "Geist", system-ui, -apple-system, "Segoe UI", sans-serif;
@@ -74,7 +65,6 @@
   --shadow-accent: 0 1px 2px rgba(16, 24, 40, 0.12), 0 6px 16px rgba(11, 98, 113, 0.28);
 
   /* Display gradient for one highlighted phrase on dark backgrounds. */
-  --grad: linear-gradient(100deg, #9aabff 0%, #ff9a6b 100%);
   /* Solid fill used where the old theme used gradients behind white text (6.2:1). */
   --grad-strong: linear-gradient(0deg, #0b6271, #0b6271);
 }
@@ -147,6 +137,18 @@ kbd {
   border-color: var(--accent);
   color: var(--accent);
 }
+
+
+
+
+
+
+
+
+
+
+
+
 
 /* Sections */
 .mono-label {
@@ -246,6 +248,12 @@ kbd {
 .site-footer {
   background: var(--ink);
 }
+
+
+
+
+
+
 
 /* ---------- Tool card icons: vivid gradients, white glyph ---------- */
 .tool-card-icon {
@@ -632,6 +640,8 @@ main#main {
 
 
 
+
+
 /* ---------- Formats and limits ---------- */
 .format-compat,
 .format-summary {
@@ -797,40 +807,13 @@ main#main {
   text-align: left;
 }
 
-.demo-tab {
-  flex: none;
-  height: 34px;
-  padding: 0 11px;
-  border: 1px solid rgba(255, 255, 255, 0.18);
-  border-radius: var(--radius-pill);
-  background: rgba(255, 255, 255, 0.05);
-  color: #d6dbe4;
-  font: inherit;
-  font-size: 13px;
-  font-weight: 600;
-  cursor: pointer;
-  transition: background-color 0.15s ease, border-color 0.15s ease;
-}
 
-.demo-tab:hover {
-  background: rgba(255, 255, 255, 0.12);
-}
 
-.demo-tab.active {
-  border-color: var(--accent);
-  background: var(--accent);
-  color: #fff;
-}
 
-.demo-screen {
-  position: relative;
-  aspect-ratio: 16 / 9;
-  container-type: inline-size;
-  overflow: hidden;
-  border: 1px solid var(--panel-line);
-  border-radius: var(--radius);
-  background: #03181f;
-}
+
+
+
+
 
 .demo-media {
   position: absolute;
@@ -840,6 +823,7 @@ main#main {
   object-fit: contain;
   background: #03181f;
 }
+
 
 .demo-badge,
 .demo-switch {
@@ -932,6 +916,12 @@ main#main {
   line-height: 1.35;
 }
 
+
+
+
+
+
+
 .demo-progress {
   height: max(5px, 0.9cqw);
   overflow: hidden;
@@ -962,12 +952,10 @@ main#main {
 }
 
 /* Fixed height: every state fits in two rows, so switching state never moves the page. */
-.demo-controls {
-  display: grid;
-  grid-template-rows: 44px 44px;
-  gap: 8px;
-  height: 96px;
-}
+
+
+
+
 
 .demo .chip {
   flex: none;
@@ -995,11 +983,14 @@ main#main {
   color: #e3e7ee;
 }
 
+
+
 @media (max-width: 480px) {
   .demo {
     padding: 10px;
     border-radius: 18px;
   }
+
 }
 
 @media (prefers-reduced-motion: reduce) {
@@ -1109,7 +1100,6 @@ main#main {
 
   /* Tool cards become rows (icon, name, one line), so every tool fits in about two screens. */
   .tool-grid,
-  .tool-grid-small,
   .tool-grid-wide {
     gap: 10px;
   }

@@ -11,18 +11,24 @@
   initial-value: 50%;
 }
 
-.sc-pill-before {
-  left: 10px;
-}
 
-.sc-pill-after {
-  right: 10px;
-  background: var(--accent);
-}
 
-.sc-pill-after b {
-  color: #e3e8ff;
-}
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
 
 
 
@@ -170,13 +176,12 @@
 /* Phones: the plain tool cards elsewhere become one-line rows; the showcase cards keep their picture on top. */
 @media (max-width: 560px) {
 
-  .sc-pill-before {
-    left: 8px;
-  }
 
-  .sc-pill-after {
-    right: 8px;
-  }
+
+
+
+
+
 }
 
 /* Printing and PDF export: no scroll-driven or looping animation, so nothing below the fold comes out blank. */

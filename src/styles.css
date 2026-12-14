@@ -6,8 +6,6 @@
 /* ---------- Tokens ---------- */
 :root {
   /* Colour and font tokens live in brand.css. */
-
-  --text-xs: 12px;
   --text-sm: 13.5px;
   --text-base: 16px;
   --text-md: 18px;
@@ -15,8 +13,6 @@
   --text-xl: 26px;
   --text-2xl: 32px;
   --text-3xl: 42px;
-  --text-4xl: 56px;
-  --text-5xl: 76px;
 
   --space-1: 4px;
   --space-2: 8px;
@@ -31,7 +27,6 @@
   --space-11: 64px;
   --space-12: 80px;
   --space-13: 96px;
-  --space-14: 120px;
 
   --radius-xs: 5px;
   --radius-sm: 8px;
@@ -179,11 +174,6 @@ code {
   color: var(--ink);
 }
 
-.eyebrow-peach { background: var(--peach); border-color: var(--peach); }
-.eyebrow-violet { background: var(--violet); border-color: var(--violet); }
-.eyebrow-gold { background: var(--gold); border-color: var(--gold); }
-.eyebrow-rose { background: var(--rose); border-color: var(--rose); }
-.eyebrow-mint { background: var(--mint); border-color: var(--mint); }
 
 .skip-link {
   position: fixed;
@@ -455,19 +445,8 @@ code {
 }
 
 /* ---------- Hero / home ---------- */
-.hero {
-  position: relative;
-  overflow: hidden;
-}
 
-.hero::before {
-  content: "";
-  position: absolute;
-  inset: 0;
-  background-size: 56px 56px;
-  mask-image: linear-gradient(to bottom, black, transparent 78%);
-  pointer-events: none;
-}
+
 
 .hero-actions {
   display: flex;
@@ -475,6 +454,20 @@ code {
   gap: var(--space-3);
   margin-top: var(--space-6);
 }
+
+
+
+
+
+
+
+
+
+
+
+
+
+
 
 /* ---------- Sections ---------- */
 
@@ -536,9 +529,6 @@ code {
   grid-template-columns: repeat(4, minmax(0, 1fr));
 }
 
-.tool-grid-small {
-  grid-template-columns: repeat(3, minmax(0, 1fr));
-}
 
 .tool-card {
   position: relative;
@@ -1698,6 +1688,16 @@ code {
   to { transform: rotate(360deg); }
 }
 
+
+
+
+
+
+
+
+
+
+
 .image-meta-row,
 .meta-row {
   display: flex;
@@ -2595,9 +2595,6 @@ html.page-anim main {
 
 @media (max-width: 720px) {
 
-  .hero h1 {
-    font-size: clamp(38px, 11vw, 56px);
-  }
 
   .section-head {
     margin-bottom: var(--space-6);
@@ -2670,9 +2667,6 @@ html.page-anim main {
 }
 
 @media (max-width: 480px) {
-  .hero {
-    padding-top: var(--space-7);
-  }
 
   .hero-actions {
     flex-direction: column;
@@ -2879,14 +2873,18 @@ h4 {
 }
 
 /* ---------- Hero ---------- */
-.hero {
-  padding: 96px 0 80px;
-}
 
-.hero::before {
-  background-image: linear-gradient(to right, rgba(11, 98, 113, 0.045) 1px, transparent 1px),
-    linear-gradient(to bottom, rgba(11, 98, 113, 0.045) 1px, transparent 1px);
-}
+
+
+
+
+
+
+
+
+
+
+
 
 /* ---------- Sections ---------- */
 .section {
@@ -3241,16 +3239,12 @@ h4 {
 
 /* ---------- Responsive refinements ---------- */
 @media (max-width: 1024px) {
-  .hero {
-    padding: 72px 0 64px;
-  }
 
   .section {
     padding: 72px 0;
   }
 
   .tool-grid,
-  .tool-grid-small,
   .tool-grid-wide {
     grid-template-columns: repeat(2, minmax(0, 1fr));
   }
@@ -3269,9 +3263,6 @@ h4 {
     width: min(var(--shell), calc(100% - 32px));
   }
 
-  .hero {
-    padding: 56px 0 48px;
-  }
 
   .hero-actions .button {
     width: 100%;
@@ -3287,7 +3278,6 @@ h4 {
   }
 
   .tool-grid,
-  .tool-grid-small,
   .tool-grid-wide {
     grid-template-columns: 1fr;
   }
@@ -3309,9 +3299,6 @@ h4 {
 
 /* ---------- Redesign responsive reset ---------- */
 @media (max-width: 960px) {
-  .hero {
-    padding: 72px 0 64px;
-  }
 
   .section {
     padding: 72px 0;
@@ -3324,8 +3311,7 @@ h4 {
   }
 
   .tool-grid,
-  .tool-grid-wide,
-  .tool-grid-small {
+  .tool-grid-wide {
     grid-template-columns: repeat(2, minmax(0, 1fr));
   }
 
@@ -3425,12 +3411,8 @@ h4 {
     width: min(var(--shell), calc(100% - 32px));
   }
 
-  .hero {
-    padding: 56px 0 48px;
-  }
 
   .tool-grid,
-  .tool-grid-small,
   .tool-grid-wide {
     grid-template-columns: 1fr;
   }
@@ -3462,6 +3444,8 @@ h4 {
     align-items: flex-start;
   }
 }
+
+
 
 .popular-list {
   display: flex;
@@ -3509,16 +3493,9 @@ h4 {
   box-shadow: var(--shadow);
 }
 
-@keyframes cutmoor-rise {
-  from {
-    opacity: 0;
-    transform: translateY(14px);
-  }
-  to {
-    opacity: 1;
-    transform: none;
-  }
-}
+
+
+
 
 @media (prefers-reduced-motion: reduce) {
 
