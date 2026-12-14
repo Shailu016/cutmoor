@@ -5,11 +5,9 @@ import { ArrowRight, ChevronRight, Lock, ShieldCheck, Zap } from "lucide-react";
 import { AdSlot } from "../components/AdSlot";
 import { ContentFaqs, ContentSection } from "../components/ContentSection";
 import { hasToolBody, toolFaqs, useToolArticle } from "../content/tool-content";
-import { isAdFreePath } from "../lib/ad-free";
 import { hasMoreTool, MoreTool } from "../tools/more/registry";
 import { FormatCompat } from "../components/FormatCompat";
 import { Seo } from "../components/Seo";
-import { ToolIcon } from "../components/ToolIcon";
 import { CompressTool } from "../tools/CompressTool";
 import { ResizeTool } from "../tools/ResizeTool";
 import { TrimTool } from "../tools/TrimTool";
@@ -24,27 +22,10 @@ import { HeicTool } from "../tools/HeicTool";
 import { guidesForTool } from "../content/guide-helpers";
 import { GUIDES } from "../content/guides";
 import { usePageText } from "../content/tool-pages";
-import { toolBySlug, toolsInCategory, TOOL_CATEGORIES, TOOLS } from "../lib/tools";
+import { MEASURED } from "../content/measured";
+import { isMinorTool } from "../lib/tool-tiers";
+import { toolBySlug, TOOL_CATEGORIES, type ToolDef } from "../lib/tools";
 import { NotFoundPage } from "./NotFoundPage";
-
-const IMAGE_GUIDES: Record<string, { to: string; label: string }> = {
-  "compress-image": {
-    to: "/guides/compress-image-without-visible-quality-loss",
-    label: "How to compress an image without visible quality loss",
-  },
-  "resize-image": {
-    to: "/guides/social-media-image-sizes",
-    label: "Social media image sizes, in one place",
-  },
-  "convert-image": {
-    to: "/guides/png-vs-jpg-vs-webp",
-    label: "PNG vs JPG vs WebP: which one to use",
-  },
-  "heic-to-jpg": {
-    to: "/guides/heic-to-jpg-guide",
-    label: "HEIC to JPG: why iPhone photos need converting",
-  },
-};
 
 // The captions tool (editor, preview, job logic) is large and used by one page, so it loads only there instead of
 // adding to every visitor's first download. The placeholder keeps the page the same height until it arrives.
@@ -85,16 +66,21 @@ export function ToolPage() {
 
   const hasLongForm = hasToolBody(slug);
   const faqs = toolFaqs(slug, tool.faqs);
-  const related = tool.related.map((item) => TOOLS.find((entry) => entry.slug === item)).filter(Boolean);
   const toolGuides = guidesForTool(tool.slug, GUIDES);
-  // Plain links to the rest of this tool's group, so every tool is reachable from its neighbours and not only from three picks.
+  // The tools picked by hand for this one, then the rest of its group. A plain list of names keeps the page about this tool.
   const category = TOOL_CATEGORIES.find((entry) => entry.slugs.includes(tool.slug));
-  const moreInGroup = category ? toolsInCategory(category).filter((entry) => entry.slug !== tool.slug && !tool.related.includes(entry.slug)) : [];
+  const neighbours = [...new Set([...tool.related, ...(category?.slugs ?? [])])]
+    .filter((item) => item !== tool.slug)
+    .map(toolBySlug)
+    .filter((entry): entry is ToolDef => Boolean(entry))
+    .filter((entry) => tool.related.includes(entry.slug) || !isMinorTool(entry.slug));
+  const measured = MEASURED[tool.slug];
 
   return (
     <>
       <Seo path={`/tools/${tool.slug}`} refresh={hasLongForm ? Boolean(body) : tool.pages ? textReady : undefined} />
-      <div className="shell page">
+      <div className="tool-band" data-scene="" data-kind={tool.kind}>
+        <div className="shell">
         <nav className="breadcrumb" aria-label="Breadcrumb">
           <Link to="/">Home</Link>
           <ChevronRight size={14} />
@@ -120,12 +106,14 @@ export function ToolPage() {
             </ul>
           </div>
         </header>
-
+        </div>
+      </div>
+      <div className="shell page tool-page">
         <ToolRenderer slug={tool.slug} />
 
         <div className="tool-lower">
           <section className="tool-steps">
-            <h2>{tool.pages === "record" ? "From record to download, with no upload" : "From file to download, with no upload bar"}</h2>
+            <h2>How to use {tool.name}</h2>
             <ol className="steps">
               {tool.steps.map((step, index) => (
                 <li key={step.name} id={`step-${index + 1}`}>
@@ -139,39 +127,15 @@ export function ToolPage() {
             </ol>
           </section>
 
-          <aside className="tool-side-card" aria-label="Good to know">
-            <h3>Good to know</h3>
-            {tool.pages === "record" ? (
-              <p>
-                Your browser's own recorder makes the file and holds it in this tab's memory. This page shows no ads.
-                Download the recording before you close the tab.
-              </p>
-            ) : tool.kind === "image" ? (
-              <p>
-                Image work happens in a canvas in this tab. Photos above 16.7 megapixels are capped for browser safety,
-                JPG cannot store transparency, and the first HEIC conversion may download a one-time local decoder. Keep
-                the original file until you have checked the preview.
-              </p>
-            ) : tool.kind === "audio" ? (
-              <p>
-                Sound is processed by FFmpeg running in this tab, so the file stays on your device. Most jobs take a few
-                seconds per minute of sound on a laptop and longer on a phone. Keep the original until you have listened to
-                the result.
-              </p>
-            ) : (
-              <p>
-                Browser encoding uses your device's memory. Close other heavy tabs, keep the original file, and prefer a
-                desktop for large files.
-              </p>
-            )}
-            <Link
-              className="text-link"
-              to={IMAGE_GUIDES[tool.slug]?.to ?? (tool.kind === "audio" ? "/tools/audio" : "/guides/reduce-video-file-size-without-losing-quality")}
-            >
-              {IMAGE_GUIDES[tool.slug]?.label ?? (tool.kind === "audio" ? "Need the sound from a video? Extract it" : "How to reduce size without losing quality")}{" "}
-              <ArrowRight size={15} />
-            </Link>
-          </aside>
+          {measured && (
+            <aside className="tool-side-card" aria-label="Measured result">
+              <h3>What we measured</h3>
+              <p>{measured.text}</p>
+              <Link className="text-link" to="/benchmarks/#browser-tests">
+                How this was tested <ArrowRight size={15} />
+              </Link>
+            </aside>
+          )}
         </div>
 
         {hasLongForm && articleStatus === "loading" && (
@@ -192,7 +156,6 @@ export function ToolPage() {
         {body && (
           <section className="tool-content" aria-labelledby="tool-guide-title">
             <header className="tool-content-head">
-              <span className="eyebrow eyebrow-sky">Practical guide</span>
               <h2 id="tool-guide-title">{body.title}</h2>
               <p>{body.intro}</p>
             </header>
@@ -204,7 +167,7 @@ export function ToolPage() {
 
         <FormatCompat slug={tool.slug} toolName={tool.name} />
 
-        {!isAdFreePath(`/tools/${tool.slug}`) && <AdSlot slot={import.meta.env.VITE_ADSENSE_SLOT_ARTICLE} className="ad-inline" />}
+        <AdSlot slot={import.meta.env.VITE_ADSENSE_SLOT_ARTICLE} className="ad-inline" />
 
         <ContentFaqs faqs={faqs} heading={`${tool.name}: common questions`} />
 
@@ -226,35 +189,11 @@ export function ToolPage() {
           </section>
         )}
 
-        {related.length > 0 && (
+        {neighbours.length > 0 && (
           <section className="related-section">
-            <h2>Related tools</h2>
-            <div className="tool-grid tool-grid-small">
-              {related.map((item) =>
-                item ? (
-                  <Link key={item.slug} className="tool-card" to={`/tools/${item.slug}`}>
-                    <span className={`tool-card-icon icon-${item.accent}`}>
-                      <ToolIcon icon={item.icon} />
-                    </span>
-                    <strong>{item.name}</strong>
-                    <p>{item.short}</p>
-                    <span className="tool-card-link">
-                      Open tool <ArrowRight size={14} />
-                    </span>
-                  </Link>
-                ) : null,
-              )}
-            </div>
-          </section>
-        )}
-
-        {category && moreInGroup.length > 0 && (
-          <section className="related-section">
-            <h2>
-              More {category.kind} tools: {category.label}
-            </h2>
+            <h2>Use it with</h2>
             <ul className="popular-list">
-              {moreInGroup.map((entry) => (
+              {neighbours.map((entry) => (
                 <li key={entry.slug}>
                   <Link to={`/tools/${entry.slug}`}>
                     {entry.name} <ArrowRight size={14} />

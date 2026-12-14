@@ -13,7 +13,7 @@ export const VIDEO_EDIT_TOOLS: ToolDef[] = [
     title: "Mute a video online: remove the sound, no upload",
     description: "Remove the audio track from an MP4, MOV, or WebM video in your browser. The picture is kept, the sound is gone, and the file never leaves your device.",
     intro:
-      "Strip the sound from a video without opening an editor. Cutmoor keeps every frame and writes a new MP4 with no audio track at all, so there is nothing left to un-mute. It runs in your browser: the video is read from your disk and written back, never uploaded.",
+      "Strip the sound from a video without opening an editor. Cutmoor drops the sound and saves the picture again as a new MP4 with no audio track at all, so there is nothing left to un-mute. It runs in your browser: your original stays as it is, and nothing is uploaded.",
     icon: "mute",
     accent: "sky",
     keywords: ["mute video", "remove audio from video", "video without sound", "remove sound from video online"],
@@ -26,7 +26,7 @@ export const VIDEO_EDIT_TOOLS: ToolDef[] = [
       {
         question: "Does muting a video lower its quality?",
         answer:
-          "The picture is re-encoded once with a high-quality H.264 setting, so there is a very small generation loss, usually not visible. The sound is removed completely rather than turned down.",
+          "A little. The picture is saved again as H.264 at a high-quality setting, and the file usually gets smaller because of it. The change is hard to see at normal size. If you need the picture untouched, a desktop tool such as FFmpeg can drop the sound and copy the picture as it is.",
       },
       {
         question: "Can I mute only part of a video?",

@@ -65,7 +65,6 @@ describe("format compatibility table", () => {
 
   it("has the documentation fields every tool needs", () => {
     for (const [slug, compat] of Object.entries(TOOL_COMPAT)) {
-      expect(compat.maxTested, slug).toBeTruthy();
       expect(compat.resolutions, slug).toBeTruthy();
       expect(compat.codecs, slug).toBeTruthy();
       expect(compat.metadata, slug).toBeTruthy();

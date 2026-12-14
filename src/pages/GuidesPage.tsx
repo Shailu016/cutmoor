@@ -13,7 +13,8 @@ export function GuidesPage() {
   return (
     <>
       <Seo path="/guides" />
-      <div className="shell page">
+      <div className="tool-band index-band" data-scene="">
+        <div className="shell">
         <header className="page-hero">
           <span className="eyebrow eyebrow-sky">Guides</span>
           <h1>Sizes, limits, and settings that actually matter.</h1>
@@ -22,6 +23,9 @@ export function GuidesPage() {
             the settings that make a clean export. No filler, no invented benchmarks.
           </p>
         </header>
+        </div>
+      </div>
+      <div className="shell page index-page">
 
         <div className="toolbar">
           <div className="chips" role="group" aria-label="Filter guides by category">

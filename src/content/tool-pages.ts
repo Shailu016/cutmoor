@@ -1,6 +1,6 @@
 import { useEffect, useState } from "react";
 import { TOOLS, type PageGroup, type ToolFaq } from "../lib/tools";
-import { BROWSER_NOTES, TOOL_COMPAT, type ToolCompat } from "../lib/formats";
+import { TOOL_COMPAT, type ToolCompat } from "../lib/formats";
 
 /**
  * The long text of the later tools (page title, description, introduction, steps, questions, format table). The catalogue in lib/tools.ts
@@ -14,7 +14,6 @@ export interface ToolPageText {
   steps: { name: string; text: string }[];
   faqs: ToolFaq[];
   compat: ToolCompat;
-  browser: string;
 }
 
 export type PageGroupText = Record<string, ToolPageText>;
@@ -28,7 +27,6 @@ export function applyPageText(group: PageGroup, pages: PageGroupText): void {
     if (!tool) continue;
     Object.assign(tool, { title: text.title, description: text.description, intro: text.intro, steps: text.steps, faqs: text.faqs });
     TOOL_COMPAT[slug] = text.compat;
-    BROWSER_NOTES[slug] = text.browser;
   }
   loaded.add(group);
 }

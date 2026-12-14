@@ -30,7 +30,7 @@ const PRIVACY_UPDATED = "2026-12-05";
 /** The About page was revised for native video processing, Add captions, and the public methodology. */
 const CAPTIONS_UPDATED = "2026-11-30";
 /** The Licences page was revised when the second speech model shipped. */
-const LICENCES_UPDATED = "2026-11-17";
+const LICENCES_UPDATED = "2026-12-14";
 
 export const SITE_PAGES: SitePage[] = [
   {
@@ -494,11 +494,13 @@ export const SITE_PAGES: SitePage[] = [
       {
         heading: "Fonts",
         paragraphs: [
-          "Geist and Geist Mono are served through Fontsource and are licensed under the SIL Open Font License 1.1. The fonts are self-hosted with the site, not fetched from a third-party font service.",
+          "Mona Sans, Departure Mono, Maple Mono and Geist are served through Fontsource and are licensed under the SIL Open Font License 1.1. The fonts are self-hosted with the site, not fetched from a third-party font service.",
         ],
         links: [
           { label: "Geist", href: "https://github.com/vercel/geist-font", description: "OFL-1.1." },
-          { label: "Geist Mono", href: "https://github.com/vercel/geist-font", description: "OFL-1.1." },
+          { label: "Mona Sans", href: "https://github.com/github/mona-sans", description: "OFL-1.1." },
+          { label: "Departure Mono", href: "https://github.com/rektdeckard/departure-mono", description: "OFL-1.1." },
+          { label: "Maple Mono", href: "https://github.com/subframe7536/maple-font", description: "OFL-1.1." },
           { label: "Fontsource", href: "https://github.com/fontsource/fontsource", description: "MIT packaging." },
         ],
       },

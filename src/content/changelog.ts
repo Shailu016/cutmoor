@@ -16,6 +16,32 @@ export interface ChangelogEntry {
 /** Selected verified milestones. Older changes may not be listed. */
 export const CHANGELOG: ChangelogEntry[] = [
   {
+    date: "2026-12-14",
+    title: "Three browsers, four fixes, and a measured result for every main tool",
+    summary:
+      "Ran 69 tools in Chrome, Firefox and WebKit, fixed the faults that turned up, and rewrote the main tool pages around the results.",
+    added: [
+      "A guide with measured sizes and times on 27 more tool pages.",
+      "A browser test table, and one list of the limits every tool shares, on the Benchmarks page.",
+    ],
+    changed: [
+      "The new look: a calmer header, larger tool panels, and a home page that starts with the job you came for.",
+      "Tool pages no longer repeat the same paragraphs about privacy, memory and encoding.",
+      "AV1 is now listed as readable only by Compress video and Reverse video, with the way around it for the other tools.",
+    ],
+    fixed: [
+      "Video to image could not save a JPG from a 1080p video. It can now.",
+      "Video to image failed when the time was at the very end of a clip. It now saves the last picture.",
+      "Remove silence could drop short pauses and quiet bits of speech when part of each pause was kept. It now cuts only inside the pauses.",
+      "Remove photo metadata refused HEIC, AVIF, GIF, BMP and SVG pictures in Chrome. They are now redrawn and cleaned.",
+    ],
+    links: [
+      { to: "/benchmarks", label: "Browser tests and shared limits" },
+      { to: "/tools/remove-silence", label: "Remove silence" },
+      { to: "/tools/remove-photo-metadata", label: "Remove photo metadata" },
+    ],
+  },
+  {
     date: "2026-11-30",
     title: "Content, reliability, and test-quality pass",
     summary:

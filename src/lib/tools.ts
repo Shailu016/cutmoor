@@ -128,7 +128,7 @@ export const TOOLS: ToolDef[] = [
       {
         question: "How large a file can it handle?",
         answer:
-          "There is no upload quota. Native compression reads supported files in pieces and can write large results to private browser storage, so free disk space matters alongside memory. The large-file harness uses a sparse 2.9 GiB MP4 for large-offset and storage testing, not a completed 2.9 GB MKV benchmark. A 1.3 GB 4K AV1 planner case is unverified without a raw run report. Phones and older laptops may still run out of space or memory.",
+          "There is no upload quota. In Chrome and Edge the video is read in pieces and a large result is written to the browser's private storage, so free disk space matters as well as memory. We have not published a finished run on a file above 1 GB, so treat anything that size as something to try, not a promise, and keep the original. Phones and older laptops run out of room sooner.",
       },
     ],
     related: ["resize", "trim", "convert"],
@@ -480,7 +480,7 @@ export const TOOLS: ToolDef[] = [
       {
         question: "Which files and devices work?",
         answer:
-          "Common video and audio files work when your browser can decode them. Long videos are processed in parts, but they take a while, and phones are slower than computers. So far the tool has been verified only in desktop Chrome on Windows; other browsers and phones have not been tested. Phones may run out of memory with High accuracy. Burning captions into an MP4 needs a browser with video encoding support, such as current Chrome or Edge on a computer. SRT and VTT export work in any browser that runs the tool.",
+          "Common video and audio files work when your browser can decode them. Long videos are processed in parts, but they take a while, and phones are slower than computers. We run it in Chrome on a Windows computer, which is the setup we recommend; a phone can run out of memory with High accuracy. Burning captions into an MP4 needs a browser with video encoding support, such as current Chrome or Edge on a computer. SRT and VTT export work in any browser that runs the tool.",
       },
       {
         question: "Can I use the captions on YouTube or Instagram?",

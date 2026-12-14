@@ -1,18 +1,14 @@
 import { ok, page } from "../page-kit";
 import type { PageGroupText } from "../tool-pages";
 
-const TESTED = "ordinary photos and small test pictures";
 const PICTURES = ok("JPG", "PNG", "WebP");
 const SAVE = ok("JPG", "PNG", "WebP");
-const BROWSER = "A current desktop or mobile browser. Checked in desktop Chrome on Windows; other browsers and phones are not tested yet.";
 const CANVAS = "Drawn on the browser's canvas. Saving again as JPG or WebP loses a little detail.";
 const LARGE = "Very large results are scaled down to 16 megapixels, the most every browser can draw.";
-const BASE = { inputs: PICTURES, outputs: SAVE, codecs: CANVAS, maxTested: TESTED, resolutions: LARGE, metadata: "Camera and location details are not copied into the new picture." };
+const BASE = { inputs: PICTURES, outputs: SAVE, codecs: CANVAS, resolutions: LARGE, metadata: "Camera and location details are not copied into the new picture." };
 
 export const pages: PageGroupText = {
   "image-to-pdf": page({
-    thing: "picture",
-    browser: BROWSER,
     title: "Image to PDF converter: JPG and PNG, no upload",
     description: "Turn JPG, PNG or HEIC pictures into one PDF. Set the order, page size and margin. Made in your browser, so your photos are never uploaded.",
     intro: "Put photos, scans, or screenshots into a single PDF that is easy to send or print. Arrange the order, choose A4, US Letter, or a page that matches each picture, and set a margin. Everything is assembled on your own device.",
@@ -25,8 +21,6 @@ export const pages: PageGroupText = {
     compat: { ...BASE, outputs: ok("PDF"), codecs: "Each picture is stored as a JPG inside the PDF. See-through areas become white.", resolutions: "Pictures wider or taller than 4000 pixels are scaled down." },
   }),
   "collage-maker": page({
-    thing: "picture",
-    browser: BROWSER,
     title: "Collage maker: free photo grid, no upload",
     description: "Make a photo collage from two to nine pictures. Choose columns, cell shape, spacing and border colour. Built in your browser, no watermark.",
     intro: "Gather up to nine photos into one tidy grid for a card, a post, or a print. Pick how many columns, the shape of each cell, and the space and colour between them, and watch the preview change. No watermark, all on your device.",
@@ -39,8 +33,6 @@ export const pages: PageGroupText = {
     compat: BASE,
   }),
   "combine-images": page({
-    thing: "picture",
-    browser: BROWSER,
     title: "Combine images side by side or vertically",
     description: "Join two or more pictures into one, left to right or top to bottom, with optional spacing. Done in your browser without uploading.",
     intro: "Stick screenshots into one long image or place two photos next to each other for a before and after. Pictures are scaled to share one height or width, nothing is cropped, and the joining happens on your own device.",
@@ -53,8 +45,6 @@ export const pages: PageGroupText = {
     compat: BASE,
   }),
   "meme-maker": page({
-    thing: "picture",
-    browser: BROWSER,
     title: "Meme maker with top and bottom text, free",
     description: "Make a meme from your own picture with bold top and bottom lines. Live preview, no watermark, no sign-up. Your picture is never uploaded.",
     intro: "Add the classic bold white lines with a black edge to your own picture. Type the top and bottom text, choose the letter size, and watch the meme appear as you type. No watermark is added and the picture stays on your device.",
@@ -67,8 +57,6 @@ export const pages: PageGroupText = {
     compat: BASE,
   }),
   "add-text-to-photo": page({
-    thing: "picture",
-    browser: BROWSER,
     title: "Add text to a photo online, no watermark",
     description: "Write on a picture: choose the words, position, size and colour, with outline or shaded box. Works with many languages, in your browser.",
     intro: "Label a photo, add a date or a greeting, or write a price on a product shot. Move the words across and down with two sliders, set size and colour, and add an outline or shaded box so they stay readable. All on your device.",
@@ -81,8 +69,6 @@ export const pages: PageGroupText = {
     compat: BASE,
   }),
   "round-corners": page({
-    thing: "picture",
-    browser: BROWSER,
     title: "Round the corners of an image, or make a circle",
     description: "Give a picture soft rounded corners or cut it into a circle, saved as PNG or WebP with see-through edges. Runs in your browser.",
     intro: "Soften the corners of a screenshot or turn a portrait into a round profile picture. Slide to choose how round, cut to a square first for a perfect circle, and save with see-through corners. The picture stays on your device.",
@@ -95,8 +81,6 @@ export const pages: PageGroupText = {
     compat: { ...BASE, outputs: ok("PNG", "WebP") },
   }),
   "image-filters": page({
-    thing: "picture",
-    browser: BROWSER,
     title: "Brighten a photo and add filters online",
     description: "Change brightness, contrast and colour strength, or make a photo black and white or sepia, with a live preview. No upload.",
     intro: "Lift a dull or dark photo in a few seconds. Move the brightness, contrast, and colour sliders or switch to black and white or sepia, with a live preview. The picture is changed on your own device and saved as a new file.",
@@ -109,8 +93,6 @@ export const pages: PageGroupText = {
     compat: BASE,
   }),
   "favicon-generator": page({
-    thing: "logo",
-    browser: BROWSER,
     title: "Favicon generator: ICO and PNG icons from a logo",
     description: "Make favicon.ico, Apple touch icon, Android icons, a manifest and the HTML to paste, all from one logo. Done in your browser.",
     intro: "Get the set of icons a website needs from a single logo: favicon.ico, small PNG sizes, the Apple touch icon, two large app icons, a web manifest, and the lines of HTML to add. They arrive in one ZIP, built on your device.",
@@ -123,8 +105,6 @@ export const pages: PageGroupText = {
     compat: { ...BASE, outputs: ok("ICO and PNG icons in a ZIP"), resolutions: "16, 32, 48, 180, 192, and 512 pixels." },
   }),
   "split-image-for-instagram": page({
-    thing: "picture",
-    browser: BROWSER,
     title: "Instagram grid maker: split one image into posts",
     description: "Cut one picture into 3, 6, 9 or 12 posts that join up on a profile grid. Files are numbered in posting order. No upload to us.",
     intro: "Turn one wide or tall picture into a mosaic across your profile. Choose how many rows of three, frame the area, and download numbered tiles. Post them in order and they join up. The cutting is done on your own device.",
@@ -137,8 +117,6 @@ export const pages: PageGroupText = {
     compat: { ...BASE, outputs: ok("JPG tiles in a ZIP"), resolutions: "Each tile is 1080 pixels wide." },
   }),
   "passport-photo": page({
-    thing: "photo",
-    browser: BROWSER,
     title: "Passport photo maker: crop to print size, free",
     description: "Crop a photo to passport or ID size at 300 dpi, or lay several on a 4 x 6 inch print sheet. Runs in your browser, photo never uploaded.",
     intro: "Size a photo you already have for a passport, visa, or ID print. Choose 35 × 45 mm, 2 × 2 inches, or another common size, frame your face, and save one photo or a 4 × 6 inch sheet to print. Your face stays on your device.",
@@ -151,8 +129,6 @@ export const pages: PageGroupText = {
     compat: { ...BASE, outputs: ok("JPG at 300 dpi"), resolutions: "The chosen photo size at 300 dots per inch, or a 1800 × 1200 sheet." },
   }),
   "color-picker": page({
-    thing: "picture",
-    browser: BROWSER,
     title: "Colour picker from image: HEX, RGB and HSL",
     description: "Click any point of a picture to get its HEX, RGB and HSL codes, and see the main colours. Works in your browser with no upload.",
     intro: "Match a brand colour from a logo or borrow a palette from a photo. Open the picture, click any point, and copy its HEX, RGB, or HSL code. The six most common colours are listed too. The picture is only read on your device.",
@@ -165,8 +141,6 @@ export const pages: PageGroupText = {
     compat: { ...BASE, outputs: ok("HEX, RGB, and HSL codes"), codecs: "Colours are read from the browser's decoded pixels.", resolutions: "Pictures over 1600 pixels are scaled down for display and reading." },
   }),
   "image-to-base64": page({
-    thing: "picture",
-    browser: BROWSER,
     title: "Image to Base64 converter and data URL maker",
     description: "Turn an image into a Base64 data URL, an HTML img tag or CSS, ready to copy. Done in your browser, so the picture is never uploaded.",
     intro: "Embed a small icon or logo straight into HTML, CSS, or JSON without a separate file. Drop the image and copy its data URL, an image tag, or a CSS line, or download the text. The conversion happens on your own device.",

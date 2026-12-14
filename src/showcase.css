@@ -9,124 +9,7 @@
   syntax: "<percentage>";
   inherits: true;
   initial-value: 50%;
-}
-
-.showcase-card,
-.tool-grid-showcase > .showcase-card {
-  display: flex;
-  flex-direction: column;
-  grid-template-areas: none;
-  align-items: stretch;
-  text-align: left;
-  min-height: 0;
-  padding: 0;
-  gap: 0;
-  overflow: hidden;
-}
-
-.showcase-card .sc-body {
-  display: flex;
-  flex-direction: column;
-  gap: 6px;
-  flex: 1;
-  padding: 16px 18px 18px;
-}
-
-.showcase-card .sc-body p {
-  margin: 0;
-  flex: 1;
-}
-
-.showcase-card .sc-caption {
-  color: var(--text);
-  font-size: 14px;
-  font-weight: 600;
-  line-height: 1.5;
-}
-
-.sc-art {
-  position: relative;
-  width: 100%;
-  aspect-ratio: 16 / 10;
-  overflow: hidden;
-  border-bottom: 1px solid var(--line);
-  background: #fff radial-gradient(#e6e6e6 1px, transparent 1.2px) 0 0 / 14px 14px;
-}
-
-.sc-art stick-scene {
-  position: absolute;
-  inset: 0;
-  height: 100%;
-}
-
-.sc-divider {
-  position: absolute;
-  top: 0;
-  bottom: 0;
-  left: var(--split);
-  width: 0;
-  pointer-events: none;
-}
-
-.sc-divider::before {
-  content: "";
-  position: absolute;
-  inset: 0 -1px;
-  background: rgba(255, 255, 255, 0.9);
-  box-shadow: 0 0 14px rgba(0, 0, 0, 0.45);
-}
-
-.sc-divider i {
-  position: absolute;
-  top: 50%;
-  left: 0;
-  width: 28px;
-  height: 28px;
-  margin: -14px 0 0 -14px;
-  border-radius: 50%;
-  background: rgba(11, 15, 23, 0.55);
-  -webkit-backdrop-filter: blur(8px);
-  backdrop-filter: blur(8px);
-  border: 1px solid rgba(255, 255, 255, 0.45);
-  box-shadow: 0 4px 14px rgba(0, 0, 0, 0.35);
-}
-
-.sc-divider i::before,
-.sc-divider i::after {
-  content: "";
-  position: absolute;
-  top: 50%;
-  width: 5px;
-  height: 5px;
-  margin-top: -3px;
-  border-top: 1.5px solid #fff;
-  border-left: 1.5px solid #fff;
-}
-
-.sc-divider i::before {
-  left: 7px;
-  transform: rotate(-45deg);
-}
-
-.sc-divider i::after {
-  right: 7px;
-  transform: rotate(135deg);
-}
-
-.sc-pill {
-  position: absolute;
-  top: 10px;
-  z-index: 2;
-  display: inline-flex;
-  align-items: baseline;
-  gap: 6px;
-  max-width: 62%;
-  padding: 5px 11px;
-  border-radius: 999px;
-  background: rgba(11, 15, 23, 0.78);
-  color: #fff;
-  pointer-events: none;
-}
+}
 
 .sc-pill-before {
   left: 10px;
@@ -135,45 +18,15 @@
 .sc-pill-after {
   right: 10px;
   background: var(--accent);
-}
-
-.sc-pill b {
-  font: 600 12px var(--font-ui);
-  color: #c9d2ff;
-}
+}
 
 .sc-pill-after b {
   color: #e3e8ff;
-}
+}
 
-.sc-pill i {
-  font: 600 12px var(--font-ui);
-  font-style: normal;
-  font-variant-numeric: tabular-nums;
-  white-space: nowrap;
-}
 
-/* Home grids: three across on a laptop. */
-.tool-grid-showcase {
-  grid-template-columns: repeat(3, minmax(0, 1fr));
-}
 
-@media (max-width: 960px) {
-  .tool-grid-showcase {
-    grid-template-columns: repeat(2, minmax(0, 1fr));
-  }
-}
 
-@media (max-width: 600px) {
-  .tool-grid-showcase {
-    grid-template-columns: minmax(0, 1fr);
-  }
-
-  /* On a phone, three proofs per toolkit are enough; the link above the grid opens the rest. */
-  .tool-grid-showcase > .showcase-card:nth-child(n + 4) {
-    display: none;
-  }
-}
 
 /* ---------- Trust row ---------- */
 .trust-row {
@@ -315,30 +168,7 @@
 /* Chips pop in with a small spring and leave quickly. */
 
 /* Phones: the plain tool cards elsewhere become one-line rows; the showcase cards keep their picture on top. */
-@media (max-width: 560px) {
-  .showcase-card strong {
-    align-self: auto;
-    font-size: 17px;
-  }
-
-  .showcase-card p {
-    font-size: 13.5px;
-  }
-
-  .showcase-card .tool-card-link {
-    gap: 6px;
-    font-size: 12.5px;
-  }
-
-  .showcase-card .tool-card-link svg {
-    width: 14px;
-    height: 14px;
-  }
-
-  .sc-pill {
-    top: 8px;
-    padding: 4px 8px 5px;
-  }
+@media (max-width: 560px) {
 
   .sc-pill-before {
     left: 8px;

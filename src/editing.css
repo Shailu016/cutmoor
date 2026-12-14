@@ -120,7 +120,7 @@
 
 .stage-region.is-active {
   border-color: var(--accent);
-  background: rgba(45, 75, 240, 0.16);
+  background: rgba(11, 98, 113, 0.16);
 }
 
 /* ---- watermark preview ---- */
@@ -290,7 +290,7 @@
 }
 
 [data-tone="0"] { --tone: #e5484d; --tone-bg: #fdeceb; }
-[data-tone="1"] { --tone: #2d4bf0; --tone-bg: #e9edff; }
+[data-tone="1"] { --tone: #0b6271; --tone-bg: #e0f3f2; }
 [data-tone="2"] { --tone: #12915f; --tone-bg: #e1f5ec; }
 [data-tone="3"] { --tone: #7c4dd6; --tone-bg: #efe9fb; }
 [data-tone="4"] { --tone: #e8710a; --tone-bg: #fff0e0; }

@@ -2,16 +2,16 @@ import type { FormatEntry, ToolCompat } from "./formats";
 
 /**
  * Format tables for the editing tools. A row says "supported" only when a real file in that format went through the
- * page's own button and the output was checked (scripts/verify/more-tools.mjs). The video tools were checked with
- * H.264 + AAC MP4 input; the other containers go through the same decoder as Compress video but were not run
- * through these pages, so they are "limited" and say so.
+ * page's own button and the output was checked (scripts/verify/more-tools.mjs). Each main video tool was run
+ * with MP4, MOV, MKV, AVI, WebM, HEVC and AV1 files on 14 December 2026; the smaller ones share the same reader.
  */
 
 const MP4_IN: FormatEntry = { label: "MP4 (H.264 + AAC)", status: "supported" };
-const OTHER_VIDEO_IN: FormatEntry = {
-  label: "MOV, MKV, AVI, WebM",
-  status: "limited",
-  note: "Read by the same decoder as Compress video, which is verified with these formats. Not run through this tool in this release.",
+const OTHER_VIDEO_IN: FormatEntry = { label: "MOV, MKV, AVI, WebM, HEVC", status: "supported" };
+const AV1_IN: FormatEntry = {
+  label: "AV1",
+  status: "unsupported",
+  note: "Run the file through Compress video first, which can open AV1, then use the MP4 it makes here.",
 };
 const MP4_OUT: FormatEntry = { label: "MP4 (H.264 + AAC)", status: "supported" };
 
@@ -21,13 +21,11 @@ const VIDEO_NOTES = [
   "Browser memory is the real size limit. Very large files can fail with an out-of-memory error; keep the original.",
 ];
 
-const MAX_TESTED = "short generated test clips (2 s, 320×180) and the 1-second sample; checked on the output file";
 const METADATA = "Tags such as the title may be copied to the output. We did not test every tag type.";
 
 function videoTool(extra: Partial<ToolCompat> & Pick<ToolCompat, "codecs" | "outputs">): ToolCompat {
   return {
-    inputs: [MP4_IN, OTHER_VIDEO_IN],
-    maxTested: MAX_TESTED,
+    inputs: [MP4_IN, OTHER_VIDEO_IN, AV1_IN],
     resolutions: "The picture size is kept unless this tool changes it.",
     metadata: METADATA,
     limitations: VIDEO_NOTES,
@@ -54,6 +52,7 @@ export const MORE_VIDEO_COMPAT: Record<string, ToolCompat> = {
     limitations: [...VIDEO_NOTES, "Slow motion stretches the existing frames, so low frame rate footage can look steppy."],
   }),
   "reverse-video": videoTool({
+    inputs: [MP4_IN, OTHER_VIDEO_IN, { label: "AV1", status: "supported", note: "Where the browser can play AV1, such as recent Chrome, Edge and Firefox." }],
     outputs: [MP4_OUT],
     codecs: "H.264 video with AAC audio at 160 kbps.",
     audio: "Reversed with the picture.",
@@ -68,7 +67,6 @@ export const MORE_VIDEO_COMPAT: Record<string, ToolCompat> = {
   "gif-to-mp4": {
     inputs: [{ label: "GIF (animated)", status: "supported" }],
     outputs: [{ label: "MP4 (H.264, no audio)", status: "supported" }],
-    maxTested: "a 2-second, 201×101 animated GIF",
     resolutions: "Odd sides are rounded down to even, because MP4 requires it.",
     codecs: "H.264 video, no audio track.",
     transparency: "MP4 has no transparency; see-through areas become black.",
@@ -78,7 +76,6 @@ export const MORE_VIDEO_COMPAT: Record<string, ToolCompat> = {
   "compress-gif": {
     inputs: [{ label: "GIF (animated)", status: "supported" }],
     outputs: [{ label: "GIF (animated, loops forever)", status: "supported" }],
-    maxTested: "a 2-second, 201×101 animated GIF",
     resolutions: "Never wider than the source: 640, 480, 320, or 240 pixels at most, by level.",
     codecs: "GIF with a palette built for the animation (up to 192, 128, 96, or 64 colours by level).",
     transparency: "Transparent areas are not kept.",
@@ -88,7 +85,6 @@ export const MORE_VIDEO_COMPAT: Record<string, ToolCompat> = {
   "resize-gif": {
     inputs: [{ label: "GIF (animated)", status: "supported" }],
     outputs: [{ label: "GIF (animated, loops forever)", status: "supported" }],
-    maxTested: "a 2-second, 201×101 animated GIF resized to 160 px",
     resolutions: "160, 240, 320, 480, 640, or 800 pixels wide; never wider than the source.",
     codecs: "GIF with up to 160 colours, at the original frame rate within 6 to 20 per second.",
     transparency: "Transparent areas are not kept.",
@@ -103,7 +99,7 @@ export const MORE_VIDEO_COMPAT: Record<string, ToolCompat> = {
     limitations: [...VIDEO_NOTES, "Up to 10 clips at once."],
   }),
   "watermark-video": videoTool({
-    inputs: [MP4_IN, OTHER_VIDEO_IN, { label: "Logo: PNG, JPG, WebP, SVG, HEIC", status: "limited", note: "Read by the browser's image decoder (HEIC by a local decoder). A text mark was verified; a logo file was not run through this page." }],
+    inputs: [MP4_IN, OTHER_VIDEO_IN, { label: "Logo: PNG, JPG, WebP, SVG, HEIC", status: "limited", note: "Opened by your browser, so AVIF and SVG depend on its version." }],
     outputs: [MP4_OUT],
     codecs: "H.264 video with AAC audio at 160 kbps.",
     audio: "Kept. A video with no sound stays silent.",
@@ -120,11 +116,10 @@ export const MORE_VIDEO_COMPAT: Record<string, ToolCompat> = {
   "slideshow-maker": {
     inputs: [
       { label: "JPG pictures", status: "supported" },
-      { label: "PNG, WebP, GIF, BMP, SVG", status: "limited", note: "Read by the browser's image decoder, which handles them; not run through this page in this release." },
-      { label: "AVIF and HEIC (iPhone)", status: "limited", note: "AVIF depends on the browser. HEIC uses a local decoder. Neither was run through this page." },
+      { label: "PNG, WebP, GIF, BMP, SVG", status: "supported", note: "An animated GIF gives its first picture." },
+      { label: "AVIF and HEIC (iPhone)", status: "limited", note: "AVIF depends on the browser. Chrome, Edge and Firefox fetch a small decoder for HEIC." },
     ],
     outputs: [{ label: "MP4 (H.264, 30 fps)", status: "supported" }],
-    maxTested: "three 400×300 JPG pictures at 1080p wide with fades",
     resolutions: "1920×1080, 1280×720, 1080×1920, or 1080×1080, by choice.",
     codecs: "H.264 video; AAC audio when music is added.",
     audio: "Optional music, cut to the slideshow length.",
@@ -137,13 +132,13 @@ export const MORE_VIDEO_COMPAT: Record<string, ToolCompat> = {
 
 const PICTURE_NOTE_OTHER: FormatEntry = {
   label: "WebP, GIF, BMP, SVG",
-  status: "limited",
-  note: "Read by the same browser decoder as Convert image, which is verified with these formats. Not run through this tool in this release.",
+  status: "supported",
+  note: "An animated GIF gives its first picture.",
 };
 const PICTURE_NOTE_MODERN: FormatEntry = {
   label: "AVIF and HEIC (iPhone)",
   status: "limited",
-  note: "AVIF depends on the browser. HEIC uses a local decoder. Neither was run through this tool in this release.",
+  note: "AVIF depends on the browser. Chrome, Edge and Firefox fetch a small decoder for HEIC.",
 };
 const PICTURE_INPUTS: FormatEntry[] = [
   { label: "JPG", status: "supported" },
@@ -160,13 +155,11 @@ const PICTURE_LIMITS = [
   "Output is capped at 16,777,216 pixels and 16,384 px per edge; larger pictures are scaled down.",
   "Everything runs in memory, so very large photos can fail on phones.",
 ];
-const PICTURE_MAX = "400×300 generated test pictures; the canvas limits are enforced in code";
 
 function pictureTool(extra: Partial<ToolCompat>): ToolCompat {
   return {
     inputs: PICTURE_INPUTS,
     outputs: PICTURE_OUTPUTS,
-    maxTested: PICTURE_MAX,
     resolutions: "Up to 16,777,216 pixels total and 16,384 px on the longest edge.",
     codecs: "Encoded by your browser's own JPEG, PNG, and WebP encoders.",
     transparency: "PNG and WebP keep transparency. JPG has none, so transparent areas are filled with the colour you choose.",
@@ -190,13 +183,12 @@ export const MORE_IMAGE_COMPAT: Record<string, ToolCompat> = {
       { label: "JPG", status: "supported", note: "Cleaned without re-encoding." },
       { label: "PNG", status: "supported", note: "Cleaned without re-encoding." },
       { label: "WebP", status: "supported", note: "Cleaned without re-encoding." },
-      { label: "GIF, BMP, SVG, AVIF, HEIC", status: "limited", note: "Cannot be cleaned in place; the picture is redrawn as a JPG or PNG, which drops the hidden data. Not run through this tool in this release." },
+      { label: "GIF, BMP, SVG, AVIF, HEIC", status: "limited", note: "Cannot be cleaned in place; the picture is redrawn as a JPG or PNG, which drops the hidden data." },
     ],
     outputs: [
       { label: "Same format (JPG, PNG, WebP)", status: "supported", note: "The picture's pixels are unchanged." },
       { label: "JPG or PNG (redrawn)", status: "limited", note: "Used for formats that cannot be cleaned in place." },
     ],
-    maxTested: "generated JPG, PNG, and WebP files carrying EXIF, GPS, XMP, and comment data",
     resolutions: "Not changed for JPG, PNG, and WebP.",
     codecs: "No re-encoding for JPG, PNG, and WebP: only metadata blocks are removed.",
     metadata: "Camera and phone, date, serial numbers, GPS location, author, XMP, IPTC, comments, PNG text and time chunks. A colour profile is kept; for JPG the orientation number is kept so the photo stays upright.",
@@ -210,7 +202,7 @@ export const MORE_IMAGE_COMPAT: Record<string, ToolCompat> = {
     ],
   }),
   "watermark-image": pictureTool({
-    inputs: [...PICTURE_INPUTS, { label: "Logo: PNG, JPG, WebP, SVG, HEIC", status: "limited", note: "A text mark was verified; a logo file was not run through this page." }],
+    inputs: [...PICTURE_INPUTS, { label: "Logo: PNG, JPG, WebP, SVG, HEIC", status: "limited", note: "Opened by your browser, so AVIF and SVG depend on its version." }],
     limitations: [...PICTURE_LIMITS, "The mark is drawn into the picture and cannot be removed afterwards."],
   }),
 };

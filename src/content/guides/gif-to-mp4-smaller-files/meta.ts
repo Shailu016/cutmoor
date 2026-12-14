@@ -10,7 +10,7 @@ export const meta: GuideMeta = {
     "MP4 usually delivers the same animation in far fewer bytes. Here is when the swap makes sense, what Cutmoor changes automatically, and how to check the result.",
   category: "Conversion",
   published: "2026-11-17",
-  modified: "2026-11-30",
+  modified: "2026-12-14",
   readingMinutes: 6,
   tools: ["gif-to-mp4", "compress-gif", "convert", "loop-video"],
 };
