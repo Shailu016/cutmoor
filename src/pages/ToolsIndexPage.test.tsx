@@ -43,7 +43,7 @@ describe("ToolsIndexPage conversion search links", () => {
     ["WebP to JPG", "/tools/convert-image/?from=webp&to=jpg"],
     ["PNG to JPG", "/tools/convert-image/?from=png&to=jpg"],
     ["SVG to PNG", "/tools/convert-image/?from=svg&to=png"],
-    ["AVIF to JPG", "/tools/convert-image/?from=avif&to=jpg"],
+    ["AVIF to JPG", "/tools/avif-to-jpg/"],
   ])('preserves "%s" in the result href', async (query, href) => {
     await search(query);
     expect(convertImageHref()).toBe(href);

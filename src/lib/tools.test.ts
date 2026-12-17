@@ -28,7 +28,7 @@ describe("tool list", () => {
   });
 
   it("keeps common image conversions on the canonical hub", () => {
-    for (const slug of ["webp-to-jpg", "png-to-jpg", "jpg-to-png", "svg-to-png", "avif-to-jpg"]) {
+    for (const slug of ["webp-to-jpg", "png-to-jpg", "jpg-to-png", "svg-to-png"]) {
       expect(toolBySlug(slug), slug).toBeUndefined();
       expect(hasMoreTool(slug), slug).toBe(false);
     }
@@ -63,7 +63,7 @@ describe("every tool page has what search needs", () => {
 });
 
 describe("every tool has a page to show", () => {
-  const BUILT_IN = new Set(["compress", "resize", "trim", "convert", "audio", "frame", "captions", "auto-captions", "compress-image", "resize-image", "convert-image", "heic-to-jpg"]);
+  const BUILT_IN = new Set(["compress", "resize", "trim", "convert", "audio", "frame", "captions", "auto-captions", "compress-image", "resize-image", "convert-image", "heic-to-jpg", "avif-to-jpg"]);
   for (const tool of TOOLS) {
     it(`${tool.slug} is wired to a component`, () => {
       expect(BUILT_IN.has(tool.slug) || hasMoreTool(tool.slug), `${tool.slug} has no component`).toBe(true);

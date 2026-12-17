@@ -19,6 +19,7 @@ import { CompressImageTool } from "../tools/CompressImageTool";
 import { ResizeImageTool } from "../tools/ResizeImageTool";
 import { ConvertImageTool } from "../tools/ConvertImageTool";
 import { HeicTool } from "../tools/HeicTool";
+import { AvifTool } from "../tools/AvifTool";
 import { guidesForTool } from "../content/guide-helpers";
 import { GUIDES } from "../content/guides";
 import { usePageText } from "../content/tool-pages";
@@ -52,6 +53,7 @@ function ToolRenderer({ slug }: { slug: string }) {
   if (slug === "resize-image") return <ResizeImageTool />;
   if (slug === "convert-image") return <ConvertImageTool />;
   if (slug === "heic-to-jpg") return <HeicTool />;
+  if (slug === "avif-to-jpg") return <AvifTool />;
   if (hasMoreTool(slug)) return <MoreTool slug={slug} />;
   return null;
 }

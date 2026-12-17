@@ -14,9 +14,10 @@ describe("shared image conversion presets", () => {
       "/tools/convert-image/?from=png&to=jpg",
       "/tools/convert-image/?from=jpg&to=png",
       "/tools/convert-image/?from=svg&to=png",
-      "/tools/convert-image/?from=avif&to=jpg",
+      "/tools/avif-to-jpg/",
     ]);
     for (const conversion of POPULAR_IMAGE_CONVERSIONS) {
+      if (!conversion.href.includes("?")) continue;
       const search = conversion.href.slice(conversion.href.indexOf("?"));
       expect(parseImageConversionPreset(search)).not.toBeNull();
     }

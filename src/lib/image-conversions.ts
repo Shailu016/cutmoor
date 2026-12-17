@@ -81,7 +81,12 @@ export function parseImageConversionQuery(query: string): ImageConversionPreset 
   return null;
 }
 
+/** Conversions with a page of their own. The converter's address with a preset would compete with it in search. */
+const OWN_PAGES: Record<string, string> = { "avif>jpg": "/tools/avif-to-jpg/" };
+
 export function imageConversionHref(preset: ImageConversionPreset): string {
+  const own = OWN_PAGES[`${preset.from}>${preset.to}`];
+  if (own) return own;
   return `/tools/convert-image/?from=${encodeURIComponent(preset.from)}&to=${encodeURIComponent(preset.to)}`;
 }
 

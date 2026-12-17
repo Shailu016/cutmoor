@@ -11,6 +11,7 @@ import {
   ANY_IMAGE,
   parseImageConversionPreset,
   POPULAR_IMAGE_CONVERSIONS,
+  getImageConversionPreset,
   type ImageConversionPreset,
 } from "../lib/image-conversions";
 import {
@@ -32,9 +33,11 @@ const FORMATS: { value: ImageFormat; label: string; note: string }[] = [
 interface ConvertImageToolProps {
   defaultFormat?: ImageFormat;
   heicMode?: boolean;
+  /** A page for one conversion, such as AVIF to JPG. It accepts only that source and ignores the address bar. */
+  fixed?: { from: string; to: string };
 }
 
-export function ConvertImageTool({ defaultFormat = "jpeg", heicMode = false }: ConvertImageToolProps) {
+export function ConvertImageTool({ defaultFormat = "jpeg", heicMode = false, fixed }: ConvertImageToolProps) {
   const location = useLocation();
   const job = useImageJob();
   const support = useImageEncoderSupport();
@@ -48,7 +51,7 @@ export function ConvertImageTool({ defaultFormat = "jpeg", heicMode = false }: C
   // The server and first browser render must match the prerendered generic hub.
   // Read the URL only after mount, and again if client-side navigation changes it.
   useEffect(() => {
-    const next = heicMode ? null : parseImageConversionPreset(location.search);
+    const next = fixed ? getImageConversionPreset(fixed.from, fixed.to) : heicMode ? null : parseImageConversionPreset(location.search);
     const nextSource = next?.source ?? null;
     // A source change invalidates the loaded file and any result. Output-only changes keep the file.
     if (previousPresetSource.current !== undefined && previousPresetSource.current !== nextSource) {
@@ -58,7 +61,7 @@ export function ConvertImageTool({ defaultFormat = "jpeg", heicMode = false }: C
     previousPresetSource.current = nextSource;
     setPreset(next);
     setFormat(next?.output ?? defaultFormat);
-  }, [location.search, defaultFormat, heicMode, job.clear]);
+  }, [location.search, defaultFormat, heicMode, fixed?.from, fixed?.to, job.clear]);
 
   const clear = () => {
     job.clear();
@@ -70,7 +73,7 @@ export function ConvertImageTool({ defaultFormat = "jpeg", heicMode = false }: C
     if (preset && detected !== preset.source) {
       job.clear();
       setSelectionError(
-        `This preset accepts ${sourceLabel(preset.source)} files. The selected file was detected as ${sourceLabel(detected)}. Choose a ${sourceLabel(preset.source)} file or use the generic Convert image tool.`,
+        `This preset accepts ${sourceLabel(preset.source)} files. The selected file was detected as ${sourceLabel(detected)}. Choose an image in ${sourceLabel(preset.source)} format, or use the generic Convert image tool.`,
       );
       return;
     }
@@ -84,7 +87,7 @@ export function ConvertImageTool({ defaultFormat = "jpeg", heicMode = false }: C
 
   const effectiveFormat = format === "webp" && !support.webp ? "jpeg" : format;
   const outputSize = job.meta ? clampDimensions(job.meta.width, job.meta.height) : null;
-  const outputName = `${baseName(job.file?.name ?? "image")}${heicMode ? "" : "-converted"}.${formatExtension(effectiveFormat)}`;
+  const outputName = `${baseName(job.file?.name ?? "image")}${heicMode || fixed ? "" : "-converted"}.${formatExtension(effectiveFormat)}`;
   const pickerAccept = preset?.accept ?? ANY_IMAGE;
   const pickerHint = heicMode
     ? "HEIC or HEIF from an iPhone. Decoded locally; the photo is never uploaded."
@@ -140,7 +143,7 @@ export function ConvertImageTool({ defaultFormat = "jpeg", heicMode = false }: C
   return (
     <div className="tool-workbench">
       <section className="tool-input">
-        {!heicMode && (
+        {!heicMode && !fixed && (
           <nav className="popular-conversions" aria-label="Popular image conversions">
             <span className="mono-label">Popular conversions</span>
             <ul className="popular-list">
