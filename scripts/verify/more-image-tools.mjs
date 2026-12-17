@@ -232,7 +232,6 @@ const PRESET_QUERIES = {
   "png-to-jpg": "from=png&to=jpg",
   "jpg-to-png": "from=jpg&to=png",
   "svg-to-png": "from=svg&to=png",
-  "avif-to-jpg": "from=avif&to=jpg",
 };
 
 const flows = {

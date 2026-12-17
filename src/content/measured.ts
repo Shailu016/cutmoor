@@ -10,6 +10,7 @@ export const MEASURED: Record<string, { text: string }> = {
   "compress-image": { text: "A 4000 × 2500 photo of 2.1 MB, asked to fit 200 KB, came out at 193 KB with its full pixel size." },
   "resize-image": { text: "A 2.1 MB photo at 4000 × 2500 became a 198 KB Instagram post at 1080 × 1350." },
   "convert-image": { text: "A 4.7 MB PNG became a 609 KB JPG or a 474 KB WebP, both with the same 2400 × 1500 pixels." },
+  "avif-to-jpg": { text: "A 597 KB AVIF at 4000 × 2500 became a 1.6 MB JPG in Chrome with every pixel kept." },
   "heic-to-jpg": { text: "A 3.8 MB HEIC at 4032 × 2520 became a 1.7 MB JPG with every pixel kept." },
   "merge-videos": { text: "A 6-second and a 4-second clip of different sizes joined into one 10-second video in 23 seconds." },
   "mute-video": { text: "Our 6-second 720p sample came back with no sound track at all. It took 13 seconds on a laptop, because the whole picture is saved again." },

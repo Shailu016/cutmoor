@@ -10,7 +10,7 @@ describe("format compatibility table", () => {
 
   it("documents image conversions on the hub, not retired wrapper pages", () => {
     expect(compatForTool("convert-image")).toBeDefined();
-    for (const slug of ["webp-to-jpg", "png-to-jpg", "jpg-to-png", "svg-to-png", "avif-to-jpg"]) {
+    for (const slug of ["webp-to-jpg", "png-to-jpg", "jpg-to-png", "svg-to-png"]) {
       expect(compatForTool(slug), slug).toBeUndefined();
     }
   });

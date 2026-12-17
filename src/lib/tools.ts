@@ -784,7 +784,67 @@ export const TOOLS: ToolDef[] = [
           "A little. HEIC is more efficient, so the same visual quality takes fewer bytes. Exporting at 90 percent JPG keeps the photo clean for sharing and printing at normal sizes, but the file will usually be larger than the HEIC original. That is the cost of compatibility.",
       },
     ],
-    related: ["convert-image", "compress-image", "image-to-pdf"],
+    related: ["convert-image", "avif-to-jpg", "image-to-pdf"],
+  },
+  {
+    slug: "avif-to-jpg",
+    kind: "image",
+    name: "AVIF to JPG",
+    short: "Turn AVIF pictures saved from the web into JPGs that open anywhere.",
+    title: "AVIF to JPG converter — free, private, no upload",
+    description:
+      "Convert AVIF images to JPG in your browser. No upload, no account, no watermark. Choose PNG instead to keep a transparent background.",
+    intro:
+      "Many websites now send pictures as AVIF, so a saved image can end in .avif and refuse to open in older photo apps, editors and upload forms. Drop it here and Cutmoor turns it into a standard JPG on your device.",
+    icon: "image-convert",
+    accent: "gold",
+    keywords: ["avif to jpg", "convert avif to jpg", "avif to jpg converter", "avif to jpeg", "avif to png", "open avif file", "avif converter"],
+    steps: [
+      {
+        name: "Add the AVIF picture",
+        text: "Drop a .avif file, or choose one. It is read in this tab and never uploaded.",
+      },
+      {
+        name: "Keep JPG, or pick PNG",
+        text: "JPG opens everywhere. Pick PNG when the picture has a see-through background you want to keep.",
+      },
+      {
+        name: "Set the quality",
+        text: "90% is the default and looks the same as the original at normal sizes. Lower it for a smaller file.",
+      },
+      {
+        name: "Download the JPG",
+        text: "The new file keeps the same width and height as the AVIF.",
+      },
+    ],
+    faqs: [
+      {
+        question: "Why won't my AVIF picture open?",
+        answer:
+          "AVIF is a newer format. Current browsers show it, but many photo viewers, editing apps and upload forms still do not accept it. A JPG copy works in all of them.",
+      },
+      {
+        question: "Is my picture uploaded?",
+        answer:
+          "No. Your browser decodes the AVIF and saves the JPG itself, inside this tab. There is no upload step, and the page keeps working if you go offline after it has loaded.",
+      },
+      {
+        question: "Why is the JPG bigger than the AVIF?",
+        answer:
+          "AVIF packs the same picture into far fewer bytes than JPG can. The JPG is the price of opening everywhere. If you need it small, lower the quality or put the JPG through Compress image.",
+      },
+      {
+        question: "What happens to a transparent background?",
+        answer:
+          "JPG cannot store transparency, so the empty area is filled with the background colour you choose, white by default. Choose PNG to keep it see-through.",
+      },
+      {
+        question: "Which browsers can convert AVIF?",
+        answer:
+          "Any browser that can show AVIF: current Chrome, Edge, Firefox and Safari 16 or later. An older browser cannot read the file, and the page tells you so instead of saving a broken JPG.",
+      },
+    ],
+    related: ["convert-image", "compress-image", "heic-to-jpg"],
   },
   ...VIDEO_EDIT_TOOLS,
   ...IMAGE_EDIT_TOOLS,
@@ -818,7 +878,7 @@ export const TOOL_CATEGORIES: ToolCategory[] = [
   { id: "audio-record", kind: "audio", label: "Record", title: "Record from your microphone", slugs: ["voice-recorder"] },
   { id: "audio-sound", kind: "audio", label: "Volume, speed, and format", title: "Change how it sounds, or its format", slugs: ["audio-converter", "compress-audio", "change-volume", "audio-speed", "change-pitch"] },
   { id: "image-size", kind: "image", label: "Resize and edit", title: "Resize, crop, and turn pictures", slugs: ["compress-image", "resize-image", "crop-image", "rotate-image", "round-corners", "image-filters"] },
-  { id: "image-convert", kind: "image", label: "Convert", title: "Fix the file format", slugs: ["convert-image", "heic-to-jpg", "image-to-pdf", "favicon-generator", "image-to-base64", "color-picker"] },
+  { id: "image-convert", kind: "image", label: "Convert", title: "Fix the file format", slugs: ["convert-image", "heic-to-jpg", "avif-to-jpg", "image-to-pdf", "favicon-generator", "image-to-base64", "color-picker"] },
   { id: "image-create", kind: "image", label: "Create", title: "Make something from your pictures", slugs: ["collage-maker", "combine-images", "meme-maker", "add-text-to-photo", "split-image-for-instagram", "passport-photo"] },
   { id: "image-privacy", kind: "image", label: "Privacy and marks", title: "Hide details and add your mark", slugs: ["remove-photo-metadata", "blur-image", "watermark-image"] },
 ];

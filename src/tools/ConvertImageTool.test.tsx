@@ -184,7 +184,7 @@ describe("image conversion query presets", () => {
       ["PNG to JPG", "/tools/convert-image/?from=png&to=jpg"],
       ["JPG to PNG", "/tools/convert-image/?from=jpg&to=png"],
       ["SVG to PNG", "/tools/convert-image/?from=svg&to=png"],
-      ["AVIF to JPG", "/tools/convert-image/?from=avif&to=jpg"],
+      ["AVIF to JPG", "/tools/avif-to-jpg/"],
     ]);
   });
 });

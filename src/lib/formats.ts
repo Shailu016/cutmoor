@@ -276,6 +276,11 @@ TOOL_COMPAT["heic-to-jpg"] = {
   inputs: IMAGE_INPUTS.filter((entry) => entry.label.startsWith("HEIC") || entry.label === "JPG" || entry.label === "PNG"),
   outputs: [IMAGE_OUTPUTS[0], IMAGE_OUTPUTS[1]],
 };
+TOOL_COMPAT["avif-to-jpg"] = {
+  ...IMAGE_COMPAT_BASE,
+  inputs: [{ label: "AVIF", status: "supported", note: "Run with real files in Chrome and Firefox. Safari 16 or later can read AVIF, but has not been tested on a real Mac or iPhone." }],
+  outputs: IMAGE_OUTPUTS,
+};
 
 Object.assign(TOOL_COMPAT, MORE_VIDEO_COMPAT, MORE_IMAGE_COMPAT, AUDIO_COMPAT);
 

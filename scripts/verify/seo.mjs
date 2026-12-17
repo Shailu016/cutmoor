@@ -155,8 +155,6 @@ const expectedRedirects = new Map([
   ["/tools/jpg-to-png/", "/tools/convert-image/?from=jpg&to=png"],
   ["/tools/svg-to-png", "/tools/convert-image/?from=svg&to=png"],
   ["/tools/svg-to-png/", "/tools/convert-image/?from=svg&to=png"],
-  ["/tools/avif-to-jpg", "/tools/convert-image/?from=avif&to=jpg"],
-  ["/tools/avif-to-jpg/", "/tools/convert-image/?from=avif&to=jpg"],
   ["/guides/webp-to-jpg-or-png", "/guides/png-vs-jpg-vs-webp/"],
   ["/guides/webp-to-jpg-or-png/", "/guides/png-vs-jpg-vs-webp/"],
 ]);

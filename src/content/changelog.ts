@@ -16,6 +16,16 @@ export interface ChangelogEntry {
 /** Selected verified milestones. Older changes may not be listed. */
 export const CHANGELOG: ChangelogEntry[] = [
   {
+    date: "2026-12-17",
+    title: "AVIF to JPG has its own page again",
+    summary:
+      "AVIF to JPG was folded into Convert image on 30 November. It is back as a page of its own, with sizes measured in Chrome and Firefox.",
+    added: ["An AVIF to JPG page that starts on JPG and offers PNG for transparent pictures."],
+    changed: ["The AVIF to JPG link and search result on Convert image now open the new page."],
+    fixed: [],
+    links: [{ to: "/tools/avif-to-jpg", label: "AVIF to JPG" }],
+  },
+  {
     date: "2026-12-14",
     title: "Three browsers, six fixes, and a measured result for every main tool",
     summary:

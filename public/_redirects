@@ -8,8 +8,6 @@
 /tools/jpg-to-png/ /tools/convert-image/?from=jpg&to=png 301
 /tools/svg-to-png /tools/convert-image/?from=svg&to=png 301
 /tools/svg-to-png/ /tools/convert-image/?from=svg&to=png 301
-/tools/avif-to-jpg /tools/convert-image/?from=avif&to=jpg 301
-/tools/avif-to-jpg/ /tools/convert-image/?from=avif&to=jpg 301
 
 # The focused WebP conversion guide was merged into the stronger format guide.
 /guides/webp-to-jpg-or-png /guides/png-vs-jpg-vs-webp/ 301
