@@ -6,7 +6,8 @@ export const body: GuideBody = {
       "heading": "The short version",
       "paragraphs": [
         "Merging means playing clips back to back in one file. A player can only show one picture size, one frame rate, and one sound format per file, so every clip has to be brought to the same shape before it is joined. That is why a merge re-encodes, and why it takes longer than a copy.",
-        "Put the clips in order, pick the picture size, and export one MP4. If the clips came from the same phone in the same orientation, there is nothing else to decide."
+        "Put the clips in order, pick the picture size, and export one MP4. If the clips came from the same phone in the same orientation, there is nothing else to decide.",
+        "Photos cannot go into the list. Make a clip from them first with Photo slideshow video, and then add that clip like any other."
       ]
     },
     {
@@ -63,7 +64,8 @@ export const body: GuideBody = {
         "Use the arrows to put them in the order they should play.",
         "Pick the picture size: match the first clip, or choose 1080p, 720p, vertical, or square.",
         "Press Merge and wait. Long or high-resolution clips take longer because every frame is re-encoded.",
-        "Download the MP4. If it is too large to send, run it through Compress video."
+        "Download the MP4. If it is too large to send, run it through Compress video.",
+        "To put your name or a logo on the finished video, use Watermark video."
       ]
     },
     {

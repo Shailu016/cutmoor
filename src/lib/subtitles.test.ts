@@ -1,5 +1,8 @@
+import { readFileSync } from "node:fs";
+import { join } from "node:path";
 import { describe, expect, it } from "vitest";
 import {
+  decodeSubtitles,
   detectSubtitleFormat,
   looksLikeVtt,
   shiftSubtitles,
@@ -22,6 +25,34 @@ Hello there.
 
 00:00:05.500 --> 00:00:08.000
 Second line.`;
+
+describe("decodeSubtitles", () => {
+  const bytes = (...values: number[]) => new Uint8Array(values).buffer;
+  const utf8 = (text: string) => new TextEncoder().encode(text);
+
+  it("reads the old Windows file from the sample files page", () => {
+    const file = readFileSync(join(process.cwd(), "public", "samples", "test", "old-encoding.srt"));
+    const text = decodeSubtitles(new Uint8Array(file).buffer);
+    expect(text).toContain("Café, naïve, Straße");
+    expect(text).toContain("“Curly quotes” cost 5 €");
+    expect(srtToVtt(text)).toContain("00:00:01.000 --> 00:00:02.500\nCafé, naïve, Straße");
+  });
+
+  it("reads UTF-8, with or without its mark, in any alphabet", () => {
+    expect(decodeSubtitles(new Uint8Array(utf8("Café, नमस्ते, 字幕")).buffer)).toBe("Café, नमस्ते, 字幕");
+    expect(decodeSubtitles(new Uint8Array([0xef, 0xbb, 0xbf, ...utf8("1")]).buffer)).toBe("1");
+    expect(decodeSubtitles(bytes())).toBe("");
+  });
+
+  it("reads UTF-16 in both byte orders", () => {
+    expect(decodeSubtitles(bytes(0xff, 0xfe, 0xe9, 0x00, 0x31, 0x00))).toBe("é1");
+    expect(decodeSubtitles(bytes(0xfe, 0xff, 0x00, 0xe9, 0x00, 0x31))).toBe("é1");
+  });
+
+  it("does not take UTF-8 with one damaged letter for an old Windows file", () => {
+    expect(decodeSubtitles(new Uint8Array([...utf8("Café, naïve "), 0xe9]).buffer)).toBe("Café, naïve \uFFFD");
+  });
+});
 
 describe("srtToVtt", () => {
   it("adds the WEBVTT header and dot separators", () => {

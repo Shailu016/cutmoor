@@ -40,7 +40,7 @@ export const body: GuideBody = {
     {
       heading: "H.264 versus HEVC, as background",
       paragraphs: [
-        "H.264 trades some compression efficiency for broad playback support. HEVC can deliver similar quality with fewer bits, but older devices and editors may not decode it. That distinction explains why an HEVC MOV may be smaller than the H.264 MP4 you create for compatibility.",
+        "H.264 trades some compression efficiency for broad playback support. HEVC can deliver similar quality with fewer bits, but older devices and editors may not decode it. That distinction explains why an HEVC MOV may be smaller than the H.264 MP4 you create for compatibility. Browser codec test shows if your own browser can play HEVC.",
         "Cutmoor's MP4 output is H.264. You cannot choose HEVC in this converter, so the comparison is context for the trade-off rather than a setting you can apply in the tool.",
       ],
     },

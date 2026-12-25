@@ -76,7 +76,7 @@ export const body: GuideBody = {
       bullets: [
         "Put the hook in the upper-middle, not at the very top.",
         "Keep burned-in captions above the bottom 420 px.",
-        "Leave the lower-right corner clear of logos and calls to action.",
+        "Leave the lower-right corner clear of calls to action and of [your logo](/tools/watermark-video).",
         "Preview the export inside the app, not just in your editor.",
       ],
     },
@@ -91,7 +91,7 @@ export const body: GuideBody = {
         "Audio: AAC, 128-192 kbps, 48 kHz, stereo.",
         "Color: Rec. 709, full range off, standard gamma.",
         "Fast start enabled so playback begins before the full file downloads.",
-        "Captions: burned in for social, or a separate VTT for a web player.",
+        "Captions: burned in for social, or [a separate VTT](/tools/captions) for a web player.",
       ],
     },
     {

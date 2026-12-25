@@ -10,7 +10,7 @@ export const meta: GuideMeta = {
     "Dimensions decide file size more than the quality slider. Resize first, then compress. A 4000 px photo shown at 1200 px is mostly wasted bytes.",
   category: "Compression",
   published: "2026-11-11",
-  modified: "2026-11-11",
+  modified: "2026-12-25",
   readingMinutes: 7,
   tools: ["compress-image", "resize-image"],
 };

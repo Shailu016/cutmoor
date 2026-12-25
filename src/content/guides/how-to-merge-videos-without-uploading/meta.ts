@@ -10,7 +10,7 @@ export const meta: GuideMeta = {
     "Joining clips sounds simple until one is vertical, one is silent, and one is 4K. Here is what a merge really does and how to get a clean result.",
   category: "Editing",
   published: "2026-11-17",
-  modified: "2026-11-17",
+  modified: "2026-12-25",
   readingMinutes: 6,
   tools: ["merge-videos", "trim", "compress"],
 };

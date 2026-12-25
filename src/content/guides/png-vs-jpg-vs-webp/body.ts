@@ -87,7 +87,7 @@ export const body: GuideBody = {
       heading: "Transparency, metadata, and colour",
       paragraphs: [
         "PNG and WebP can carry an alpha channel; JPG cannot. A transparent logo exported to JPG gets a solid background and cannot blend cleanly onto a dark page unless you chose that background deliberately.",
-        "A canvas-based conversion such as Cutmoor's redraws the image and strips EXIF, GPS, camera, and most other metadata. Orientation is applied to the pixels, so the image stays upright, but copyright and colour-profile fields are not carried over. Keep the original if those fields matter.",
+        "A canvas-based conversion such as Cutmoor's redraws the image and strips EXIF, GPS, camera, and most other metadata. Orientation is applied to the pixels, so the image stays upright, but copyright and colour-profile fields are not carried over. Keep the original if those fields matter. To take out only the place and the camera details, and leave the pixels alone, see [how to remove location data](/guides/remove-location-data-from-photos).",
         "Browser conversion generally works in sRGB. For print or wide-gamut work where exact colour matters, keep the original and use a colour-managed editor rather than treating a quick format conversion as colour management.",
       ],
     },

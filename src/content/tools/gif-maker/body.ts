@@ -37,7 +37,7 @@ export const body: ToolBody = {
     {
       heading: "Prepare the pictures first",
       paragraphs: [
-        "A GIF holds at most 256 colours, shared by all the pictures. Photos with skies and skin show speckles; drawings, charts and screenshots look clean. If your photos come out rough, a slideshow video keeps every colour.",
+        "A GIF holds at most 256 colours, shared by all the pictures. Photos with skies and skin show speckles; drawings, charts and screenshots look clean. If your photos come out rough, [a slideshow video](/tools/slideshow-maker) keeps every colour.",
         "Give all the pictures the same shape before you start. Cut them to the same ratio in Crop image, and the animation will not jump or show empty bands. You can add between 2 and 100 pictures, but past twenty or so a video is almost always the smaller file.",
       ],
     },

@@ -10,7 +10,7 @@ export const meta: GuideMeta = {
     "Many editors will not open WebM. Here is the tool for each job, what the result looks like, what happens to transparency, and how screen recordings differ.",
   category: "Editing",
   published: "2026-12-14",
-  modified: "2026-12-14",
+  modified: "2026-12-25",
   readingMinutes: 4,
   tools: ["trim", "resize", "reverse-video", "mute-video", "convert", "rotate-video"],
 };

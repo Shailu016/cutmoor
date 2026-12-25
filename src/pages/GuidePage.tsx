@@ -9,6 +9,7 @@ import { Seo } from "../components/Seo";
 import { useGuideBody } from "../content/guide-content";
 import { relatedGuides, toolsForGuide } from "../content/guide-helpers";
 import { GUIDES, guideBySlug } from "../content/guides";
+import { linkTools } from "../lib/rich-text";
 import { slugify } from "../lib/slug";
 import { TOOLS } from "../lib/tools";
 import { NotFoundPage } from "./NotFoundPage";
@@ -17,7 +18,7 @@ export function GuidePage() {
   const { slug = "" } = useParams();
   const guide = guideBySlug(slug);
   const body = useGuideBody(slug);
-  const sections = body?.sections ?? [];
+  const sections = useMemo(() => linkTools(body?.sections ?? []), [body]);
   const faqs = body?.faqs ?? [];
   const articleRef = useRef<HTMLElement>(null);
   const [progress, setProgress] = useState(0);
@@ -86,62 +87,23 @@ export function GuidePage() {
           <span>{guide.category}</span>
         </nav>
 
-        <div className="article-layout">
-          <article className="article" ref={articleRef}>
-            <header className="article-head">
-              <span className="eyebrow eyebrow-sky">{guide.category}</span>
-              <h1>{guide.title}</h1>
-              <p className="article-excerpt">{guide.excerpt}</p>
-              <div className="article-meta">
-                <span>
-                  <Calendar size={14} /> Updated {guide.modified}
-                </span>
-                <span>
-                  <Clock size={14} /> {guide.readingMinutes} min read
-                </span>
-                <span>By the <Link to="/editorial">Cutmoor Team</Link></span>
-              </div>
-            </header>
-
-            {!body && <div className="article-loading" aria-busy="true" aria-label="Loading the article" />}
-
-            {sections.map((section) => (
-              <ContentSection key={section.heading} section={section} />
-            ))}
-
-            <GuideSources slug={guide.slug} />
-
-            <div className="article-cta">
-              <div>
-                <h2>Put this guide to work.</h2>
-                <p>Open the matching tool. Your file stays on your device.</p>
-              </div>
-              <div className="article-cta-actions">
-                {relatedTools.map((tool) => (
-                  <Link key={tool.slug} className="button button-primary" to={`/tools/${tool.slug}`}>
-                    {tool.name} <ArrowRight size={16} />
-                  </Link>
-                ))}
-              </div>
+        <article className="article-layout" ref={articleRef}>
+          <header className="article-head">
+            <span className="eyebrow eyebrow-sky">{guide.category}</span>
+            <h1>{guide.title}</h1>
+            <p className="article-excerpt">{guide.excerpt}</p>
+            <div className="article-meta">
+              <span>
+                <Calendar size={14} /> Updated {guide.modified}
+              </span>
+              <span>
+                <Clock size={14} /> {guide.readingMinutes} min read
+              </span>
+              <span>By the <Link to="/editorial">Cutmoor Team</Link></span>
             </div>
+          </header>
 
-            <ContentFaqs faqs={faqs} />
-
-            <div className="author-box">
-              <span className="author-mark">CK</span>
-              <div>
-                <strong>The Cutmoor Team</strong>
-                <p>
-                  We write and test the guides against the tools on this site. Read the{" "}
-                  <Link to="/editorial">editorial policy</Link> to see how limits and recommendations are checked.
-                </p>
-              </div>
-            </div>
-
-            <AdSlot slot={import.meta.env.VITE_ADSENSE_SLOT_ARTICLE} className="ad-inline" />
-          </article>
-
-          <aside className="article-aside">
+          <div className="article-aside">
             <div className="aside-card">
               <span className="mono-label">On this page</span>
               <nav aria-label="On this page">
@@ -162,13 +124,52 @@ export function GuidePage() {
             </div>
             <div className="aside-card aside-cta">
               <strong>{relatedTools[0] ? relatedTools[0].name : "No upload. No account."}</strong>
-              <p>{relatedTools[0] ? relatedTools[0].short : "Compress, resize, trim, and convert video and images in the browser."} Your file stays on your device.</p>
+              <p>{relatedTools[0] ? relatedTools[0].short : "Compress, resize, trim, and convert video and images in the browser."} Nothing is uploaded.</p>
               <Link className="button button-primary button-block" to={relatedTools[0] ? `/tools/${relatedTools[0].slug}` : "/tools"}>
                 {relatedTools[0] ? `Open ${relatedTools[0].name}` : "Open the toolkit"}
               </Link>
             </div>
-          </aside>
-        </div>
+          </div>
+
+          <div className="article">
+            {!body && <div className="article-loading" aria-busy="true" aria-label="Loading the article" />}
+
+            {sections.map((section) => (
+              <ContentSection key={section.heading} section={section} />
+            ))}
+
+            <GuideSources slug={guide.slug} />
+
+            <div className="article-cta">
+              <div>
+                <h2>Put this guide to work.</h2>
+                <p>Open the matching tool. Nothing is uploaded.</p>
+              </div>
+              <div className="article-cta-actions">
+                {relatedTools.map((tool) => (
+                  <Link key={tool.slug} className="button button-primary" to={`/tools/${tool.slug}`}>
+                    {tool.name} <ArrowRight size={16} />
+                  </Link>
+                ))}
+              </div>
+            </div>
+
+            <ContentFaqs faqs={faqs} />
+
+            <div className="author-box">
+              <span className="author-mark">C</span>
+              <div>
+                <strong>The Cutmoor Team</strong>
+                <p>
+                  We write and test the guides against the tools on this site. Read the{" "}
+                  <Link to="/editorial">editorial policy</Link> to see how limits and recommendations are checked.
+                </p>
+              </div>
+            </div>
+
+            <AdSlot slot={import.meta.env.VITE_ADSENSE_SLOT_ARTICLE} className="ad-inline" />
+          </div>
+        </article>
 
         {moreGuides.length > 0 && (
           <section className="related-section">

@@ -102,4 +102,22 @@ export const VIDEO_MORE_TOOLS: ToolDef[] = [
     keywords: ["freeze frame video", "pause frame in video", "still frame effect", "hold last frame"],
     related: ["frame", "video-speed", "loop-video"],
   }),
+  entry("video", "video", {
+    slug: "fix-webm",
+    name: "Repair WebM",
+    short: "Give a recording its missing length, so you can skip through it.",
+    icon: "repair",
+    accent: "lime",
+    keywords: ["fix webm", "webm duration", "webm not seekable", "repair webm", "webm no length", "recording shows no duration"],
+    related: ["convert", "codec-test", "screen-recorder"],
+  }),
+  entry("video", "video", {
+    slug: "codec-test",
+    name: "Browser codec test",
+    short: "See which video, sound and picture formats your browser can use.",
+    icon: "codec-test",
+    accent: "sky",
+    keywords: ["codec test", "browser codec support", "does my browser support av1", "hevc support test", "h.265 browser test", "webcodecs support"],
+    related: ["fix-webm", "convert", "compress"],
+  }),
 ];

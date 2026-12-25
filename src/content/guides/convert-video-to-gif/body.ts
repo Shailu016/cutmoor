@@ -32,6 +32,7 @@ export const body: GuideBody = {
       heading: "Step by step",
       paragraphs: [
         "Trim first, then convert. Converting a whole recording and trimming the GIF afterwards wastes time and gives the encoder more frames to squeeze.",
+        "No video, only photos? GIF maker turns them into a GIF directly.",
       ],
       bullets: [
         "Open Trim video and cut the clip down to the moment you need. Aim for 2 to 6 seconds.",
@@ -44,7 +45,7 @@ export const body: GuideBody = {
     {
       heading: "How big is too big?",
       paragraphs: [
-        "Limits change, but a few numbers are useful. Discord's current non-Nitro baseline is 20 MB per file; upload-limit experiments and Nitro plans can differ, so check the upload dialog. GitHub shows images in issues and READMEs comfortably below 10 MB. Slack and most email clients accept larger files, but a GIF over 5 MB loads slowly on mobile data and may not autoplay.",
+        "Limits change, but a few numbers are useful. Discord's current non-Nitro baseline is 20 MB per file; upload-limit experiments and Nitro plans can differ, so check the upload dialog. A video can be [made to fit that limit](/guides/compress-video-for-discord) as well. GitHub shows images in issues and READMEs comfortably below 10 MB. Slack and most email clients accept larger files, but a GIF over 5 MB loads slowly on mobile data and may not autoplay.",
         "As a rough guide, a 640 px GIF at 12 fps lands between 1 and 3 MB per second of footage, depending on how much the picture moves. Static backgrounds and screen recordings compress best; fast camera movement and confetti compress worst.",
       ],
     },

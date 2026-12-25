@@ -1,5 +1,6 @@
 import type { GuideFaq, GuideSection } from "../content/types";
 import { slugify } from "../lib/slug";
+import { RichText } from "./RichText";
 
 /** Shared article renderer for guide bodies and long-form tool pages. */
 export function ContentSection({ section }: { section: GuideSection }) {
@@ -7,12 +8,16 @@ export function ContentSection({ section }: { section: GuideSection }) {
     <section className="article-section" id={slugify(section.heading)}>
       <h2>{section.heading}</h2>
       {section.paragraphs.map((paragraph, index) => (
-        <p key={`${index}-${paragraph}`}>{paragraph}</p>
+        <p key={`${index}-${paragraph}`}>
+          <RichText text={paragraph} />
+        </p>
       ))}
       {section.bullets && section.bullets.length > 0 && (
         <ul className="article-list">
           {section.bullets.map((bullet, index) => (
-            <li key={`${index}-${bullet}`}>{bullet}</li>
+            <li key={`${index}-${bullet}`}>
+              <RichText text={bullet} />
+            </li>
           ))}
         </ul>
       )}
@@ -32,16 +37,26 @@ export function ContentSection({ section }: { section: GuideSection }) {
               {section.table.rows.map((row, rowIndex) => (
                 <tr key={`${rowIndex}-${row.join("|")}`}>
                   {row.map((cell, cellIndex) => (
-                    <td key={`${cellIndex}-${cell}`}>{cell}</td>
+                    <td key={`${cellIndex}-${cell}`}>
+                      <RichText text={cell} />
+                    </td>
                   ))}
                 </tr>
               ))}
             </tbody>
           </table>
-          {section.table.caption && <p className="table-caption">{section.table.caption}</p>}
+          {section.table.caption && (
+            <p className="table-caption">
+              <RichText text={section.table.caption} />
+            </p>
+          )}
         </div>
       )}
-      {section.callout && <div className="callout">{section.callout}</div>}
+      {section.callout && (
+        <div className="callout">
+          <RichText text={section.callout} />
+        </div>
+      )}
     </section>
   );
 }

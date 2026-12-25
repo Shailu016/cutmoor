@@ -28,7 +28,7 @@ export const body: ToolBody = {
       heading: "Ringtones, adverts and other common jobs",
       paragraphs: ["One pass keeps one piece, so a few jobs need a second step."],
       bullets: [
-        "Ringtone: keep 20 to 30 seconds, with a 1-second fade in and a 3-second fade out. iPhones need a further step in GarageBand or iTunes.",
+        "Ringtone: keep 20 to 30 seconds, with a 1-second fade in and a 3-second fade out. iPhones need [a further step](/guides/make-a-ringtone-from-a-song) in GarageBand or iTunes.",
         "Cutting something out of the middle: save the part before it, save the part after it, then put them together in Join audio.",
         "Removing every long pause: do not do it by hand. Remove silence finds them for you.",
         "Cover pictures are left out of the saved file.",

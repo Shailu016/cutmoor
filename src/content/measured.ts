@@ -12,6 +12,8 @@ export const MEASURED: Record<string, { text: string }> = {
   "convert-image": { text: "A 4.7 MB PNG became a 609 KB JPG or a 474 KB WebP, both with the same 2400 × 1500 pixels." },
   "avif-to-jpg": { text: "A 597 KB AVIF at 4000 × 2500 became a 1.6 MB JPG in Chrome with every pixel kept." },
   "heic-to-jpg": { text: "A 3.8 MB HEIC at 4032 × 2520 became a 1.7 MB JPG with every pixel kept." },
+  "photo-signature-resizer": { text: "A 1.3 MB test photo of a signature, 3000 × 1800, became 140 × 60 pixels at exactly 10 KB in a fifth of a second." },
+  "fix-webm": { text: "A 414 KB Chrome recording had its length and index back in under a tenth of a second, with the picture and sound untouched." },
   "merge-videos": { text: "A 6-second and a 4-second clip of different sizes joined into one 10-second video in 23 seconds." },
   "mute-video": { text: "Our 6-second 720p sample came back with no sound track at all. It took 13 seconds on a laptop, because the whole picture is saved again." },
   "rotate-video": { text: "A 1280 × 720 clip became 720 × 1280 in 13 seconds and kept its sound." },

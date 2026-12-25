@@ -2,6 +2,7 @@ import { useState } from "react";
 import { Check, Clipboard, Download, Sparkles } from "lucide-react";
 import { FileDrop } from "../components/FileDrop";
 import {
+  decodeSubtitles,
   detectSubtitleFormat,
   shiftSubtitles,
   srtToVtt,
@@ -80,7 +81,7 @@ export function CaptionsTool() {
   };
 
   const loadFile = async (file: File) => {
-    const text = await file.text();
+    const text = decodeSubtitles(await file.arrayBuffer());
     setInput(text);
     setOutput("");
     setError(null);

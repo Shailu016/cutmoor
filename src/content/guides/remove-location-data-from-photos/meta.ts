@@ -10,7 +10,7 @@ export const meta: GuideMeta = {
     "A photo of your living room can also say exactly where your living room is. Here is what cameras write into a file, who can read it, and how to strip it safely.",
   category: "Privacy",
   published: "2026-11-17",
-  modified: "2026-11-17",
+  modified: "2026-12-25",
   readingMinutes: 6,
   tools: ["remove-photo-metadata", "blur-image"],
 };

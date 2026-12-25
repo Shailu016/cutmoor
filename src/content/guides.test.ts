@@ -8,7 +8,7 @@ import { GUIDES_FULL, GUIDE_BODIES } from "./guides.server";
 
 describe("guide data", () => {
   it("has the consolidated guide count and no retired duplicate", () => {
-    expect(GUIDES).toHaveLength(25);
+    expect(GUIDES).toHaveLength(26);
     expect(GUIDES.map((guide) => guide.slug)).not.toContain("webp-to-jpg-or-png");
     expect(GUIDE_BODIES).not.toHaveProperty("webp-to-jpg-or-png");
     expect(GUIDES.map((guide) => guide.slug)).toContain("png-vs-jpg-vs-webp");
@@ -68,7 +68,13 @@ describe("guide data", () => {
         expect(tool.kind, `${slug} -> ${tool.slug}`).toBe("audio");
       }
     }
-    expect([...imageGuides, ...videoGuides, ...audioGuides].sort()).toEqual(GUIDES.map((guide) => guide.slug).sort());
+    // About video, pictures and sound at once, so its tools must be of more than one kind.
+    const mixedGuides = ["sample-files"];
+    for (const slug of mixedGuides) {
+      const kinds = toolsForGuide(GUIDES.find((item) => item.slug === slug)!, TOOLS).map((tool) => tool.kind);
+      expect(new Set(kinds).size, slug).toBeGreaterThan(1);
+    }
+    expect([...imageGuides, ...videoGuides, ...audioGuides, ...mixedGuides].sort()).toEqual(GUIDES.map((guide) => guide.slug).sort());
 
     for (const slug of imageGuides) {
       const guide = GUIDES.find((item) => item.slug === slug);

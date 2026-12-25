@@ -10,7 +10,7 @@ export const meta: GuideMeta = {
     "Most caption tools upload your video. This one downloads a speech model to your browser once and does the work on your device. Here is how the two models differ, how to style the captions, and where they still get things wrong.",
   category: "Subtitles",
   published: "2026-11-13",
-  modified: "2026-12-14",
+  modified: "2026-12-25",
   readingMinutes: 8,
   tools: ["auto-captions", "captions"],
 };

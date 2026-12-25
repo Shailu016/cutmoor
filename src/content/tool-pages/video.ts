@@ -6,6 +6,54 @@ const VIDEO_IN = ok("MP4 (H.264)", "WebM (VP8)");
 const BASE = { inputs: VIDEO_IN, outputs: ok("MP4 (H.264 + AAC)"), codecs: CODECS };
 
 export const pages: PageGroupText = {
+  "fix-webm": page({
+    title: "Fix WebM duration: repair files you cannot seek",
+    description: "Screen recording shows no length, or will not skip ahead? Add the missing duration and index to a WebM or MKV without re-encoding. Nothing is uploaded.",
+    intro: "Recordings made in a browser often do not say how long they are. The player shows no time, or a wrong one, and jumping ahead does not work. This tool copies the picture and sound into a new file that has its length and an index. Nothing is encoded again, so the quality stays exactly the same.",
+    steps: [
+      ["Choose the recording", "Drop a WebM or MKV file. The page shows the length, picture, and sound it finds inside."],
+      ["Repair the file", "Press the button. The picture and sound are copied across, and the length and index are written."],
+      ["Check it and download", "Jump to the middle in the preview, then save the new file."],
+    ],
+    faqs: [
+      ["Why does my WebM have no duration?", "The browser writes the file while it records, and the length belongs at the very start, before anyone knows how long the recording will be. Firefox never goes back to fill it in. Chrome and Edge do not when the recording site saves in small pieces."],
+      ["Does the repair lower the quality?", "No. The picture and sound are copied as they are. We compared 28 recordings from Chrome, Edge, and Firefox before and after, and every picture and every moment of sound was identical."],
+      ["Can it save a recording that stopped in a crash?", "Yes, if the beginning of the file is there. Everything up to the point where it stops is kept. A file with a missing beginning cannot be read by any tool like this one."],
+      ["Can I turn the recording into an MP4 instead?", "Use Convert video. It opens recordings without a length too, but it has to encode the picture again, which takes longer and costs a little quality."],
+    ],
+    compat: {
+      inputs: ok("WebM (VP8, VP9 or AV1)", "MKV (H.264)", "WebM with sound only"),
+      outputs: ok("WebM", "MKV, for H.264 video"),
+      codecs: "Nothing is encoded. The picture and sound are copied as they are.",
+      resolutions: "The picture size and the frame rate do not change.",
+      metadata: "Titles and tags are not copied.",
+      limitations: ["One picture track and one sound track are kept. Subtitles, chapters, and extra tracks are left out."],
+    },
+  }),
+  "codec-test": page({
+    title: "Browser codec test: AV1, HEVC, VP9, H.264 support",
+    description: "See which video, sound and picture formats your browser can play, make and record: AV1, HEVC, VP9, H.264, Opus, AAC, AVIF, HEIC and more. Instant results.",
+    intro: "Open this page in any browser to see what it can play, create, and record on the device in front of you. The answers come from the browser itself, at the moment you open the page, so they include your graphics chip and the formats your system adds. Copy the results to paste them into a bug report.",
+    steps: [
+      ["Open the page", "The test runs by itself and takes about a second. There is nothing to install and no file to choose."],
+      ["Read the tables", "Plays means the browser can show the format. Makes means a web page can create it. Records means your camera or screen can be saved in it."],
+      ["Copy the results", "Press the button to get everything as text, with the name and version of your browser."],
+    ],
+    faqs: [
+      ["What does Maybe mean?", "The browser knows the format, but it will not promise that a file plays until it has seen the file. In most cases it does play."],
+      ["Why does HEVC work in one browser and not in another?", "Browsers leave HEVC to the graphics chip or the operating system. The same version of Chrome can say Yes on one computer and No on another, so test the device you care about."],
+      ["Does Yes mean every file of that kind will play?", "No. The test asks about 1920 × 1080 at 30 pictures a second. A 4K, 10-bit, or damaged file can still fail in a browser that says Yes."],
+      ["Are my results sent anywhere?", "No. Your browser answers the questions and this page shows the answers. The copy button puts them on your clipboard and nowhere else."],
+    ],
+    compat: {
+      inputs: ok("No file needed"),
+      outputs: ok("Tables on the page", "Plain text to copy"),
+      codecs: "Nothing is encoded. The browser is asked what it supports.",
+      resolutions: "Video is asked about at 1920 × 1080 and 30 pictures a second.",
+      metadata: "The copied text names your browser and its version.",
+      limitations: ["Pictures are tested by opening a tiny real file of each kind. Video and sound answers are what the browser says about itself."],
+    },
+  }),
   "crop-video": page({
     title: "Crop a video online: cut the edges, no upload",
     description: "Drag a box over your video and cut away everything outside it. Remove black bars or zoom in on one part. Runs in your browser with no upload.",

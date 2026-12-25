@@ -10,6 +10,12 @@ import { formatBytes } from "../../lib/format";
 const VIDEO_TYPES = ["video/mp4;codecs=avc1.42E01E,mp4a.40.2", "video/webm;codecs=vp9,opus", "video/webm;codecs=vp8,opus", "video/webm", "video/mp4"];
 const AUDIO_TYPES = ["audio/mp4;codecs=mp4a.40.2", "audio/webm;codecs=opus", "audio/webm", "audio/mp4"];
 
+/** The first type this browser can record. A video without sound must not name a sound codec: Firefox would wait for the sound, save nothing, and never stop. */
+export function recorderType(kind: "video" | "audio", hasSound: boolean, supported: (type: string) => boolean): string | undefined {
+  const types = kind === "audio" ? AUDIO_TYPES : hasSound ? VIDEO_TYPES : VIDEO_TYPES.map((type) => type.split(",")[0]);
+  return types.find(supported);
+}
+
 interface Capture {
   stream: MediaStream;
   /** Frees every device that was opened, including ones mixed into the stream. */
@@ -38,6 +44,57 @@ function describe(error: unknown): string {
   return error instanceof Error && error.message ? error.message : "Recording could not start.";
 }
 
+let encoder: Promise<void> | undefined;
+
+/**
+ * In Chrome and Edge the first video recording stands still for up to a second, because the encoder only starts with the
+ * first picture. So it is started early, with a blank canvas, while the visitor answers the permission question. Phones
+ * and other browsers are left alone: they were not measured, and a phone may have only one encoder to give.
+ */
+function wakeEncoder(): Promise<void> {
+  if ((navigator as { userAgentData?: { mobile: boolean } }).userAgentData?.mobile !== false) return Promise.resolve();
+  encoder ??= new Promise<void>((resolve) => {
+    const canvas = document.createElement("canvas");
+    // Smaller pictures would go to another encoder.
+    canvas.width = 1280;
+    canvas.height = 720;
+    const context = canvas.getContext("2d")!;
+    const stream = canvas.captureStream(30);
+    const first = new MediaRecorder(stream, { mimeType: recorderType("video", false, (type) => MediaRecorder.isTypeSupported(type)) });
+    let turn = 0;
+    const paint = window.setInterval(() => {
+      context.fillStyle = (turn += 1) % 2 ? "#000" : "#111";
+      context.fillRect(0, 0, canvas.width, canvas.height);
+    }, 33);
+    const done = () => {
+      window.clearInterval(paint);
+      window.clearTimeout(limit);
+      if (first.state !== "inactive") first.stop();
+      stopAll(stream);
+      resolve();
+    };
+    const limit = window.setTimeout(done, 2500);
+    first.ondataavailable = (event) => event.data.size > 0 && done();
+    first.start(100);
+  }).catch(() => undefined);
+  return encoder;
+}
+
+const loadFixer = () => import("../../lib/recording-fix").catch(() => null);
+
+/** Writes in the length and index that a browser's recorder leaves out. If that fails, the recording is saved as it came. */
+async function finish(raw: Blob, kind: RecorderSpec["kind"], fixer: ReturnType<typeof loadFixer>): Promise<{ blob: Blob; extension: string }> {
+  const extension = raw.type.includes("mp4") ? (kind === "audio" ? "m4a" : "mp4") : raw.type.includes("matroska") ? "mkv" : "webm";
+  try {
+    const fixed = await (await fixer)!.fixRecording(raw);
+    // The same packets in a new file weigh almost the same. Much less would mean that something was lost.
+    if (fixed.blob.size > raw.size * 0.9) return { blob: fixed.blob, extension: fixed.extension === "mp4" ? extension : fixed.extension };
+  } catch {
+    // Keep the original.
+  }
+  return { blob: raw, extension };
+}
+
 const clock = (seconds: number) => `${Math.floor(seconds / 60)}:${String(Math.floor(seconds % 60)).padStart(2, "0")}`;
 
 function Recorder({ spec }: { spec: RecorderSpec }) {
@@ -45,7 +102,7 @@ function Recorder({ spec }: { spec: RecorderSpec }) {
     ...Object.fromEntries(spec.toggles.map((item) => [item.key, item.value])),
     ...(spec.choice ? { [spec.choice.key]: spec.choice.value } : {}),
   }));
-  const [phase, setPhase] = useState<"idle" | "starting" | "recording" | "paused" | "done">("idle");
+  const [phase, setPhase] = useState<"idle" | "starting" | "recording" | "paused" | "saving" | "done">("idle");
   const [error, setError] = useState<string | null>(null);
   const [seconds, setSeconds] = useState(0);
   const [bytes, setBytes] = useState(0);
@@ -84,7 +141,7 @@ function Recorder({ spec }: { spec: RecorderSpec }) {
 
   // Leaving would throw the recording away, so the browser asks first.
   useEffect(() => {
-    if (phase !== "recording" && phase !== "paused") return;
+    if (phase !== "recording" && phase !== "paused" && phase !== "saving") return;
     const warn = (event: BeforeUnloadEvent) => event.preventDefault();
     window.addEventListener("beforeunload", warn);
     return () => window.removeEventListener("beforeunload", warn);
@@ -101,27 +158,35 @@ function Recorder({ spec }: { spec: RecorderSpec }) {
     discard();
     setPhase("starting");
     try {
-      const opened = await spec.open(settings);
+      const opening = spec.open(settings);
+      const awake = spec.kind === "video" ? wakeEncoder() : undefined;
+      const opened = await opening;
       if (!alive.current) return opened.close();
       capture.current = opened;
-      const type = (spec.kind === "video" ? VIDEO_TYPES : AUDIO_TYPES).find((item) => MediaRecorder.isTypeSupported(item));
+      setLive(opened.stream);
+      await awake;
+      if (!alive.current) return;
+      const type = recorderType(spec.kind, opened.stream.getAudioTracks().length > 0, (item) => MediaRecorder.isTypeSupported(item));
       const next = new MediaRecorder(opened.stream, type ? { mimeType: type } : undefined);
       const parts: Blob[] = [];
+      // Fetched now, so that a connection lost while recording does not matter.
+      const fixer = loadFixer();
       next.ondataavailable = (event) => {
         if (!event.data.size) return;
         parts.push(event.data);
         setBytes((value) => value + event.data.size);
       };
-      next.onstop = () => {
-        const mime = next.mimeType || type || "";
-        const extension = mime.includes("mp4") ? (spec.kind === "audio" ? "m4a" : "mp4") : "webm";
-        const blob = new Blob(parts, { type: mime.split(";")[0] });
+      next.onstop = async () => {
+        const raw = new Blob(parts, { type: (next.mimeType || type || "").split(";")[0] });
         release();
-        if (!blob.size) {
+        if (!raw.size) {
           setPhase("idle");
           setError("Nothing was recorded. Try again and record for a little longer.");
           return;
         }
+        setPhase("saving");
+        const { blob, extension } = await finish(raw, spec.kind, fixer);
+        if (!alive.current) return;
         resultUrl.current = URL.createObjectURL(blob);
         setResult({ url: resultUrl.current, name: `${spec.prefix}.${extension}`, size: blob.size });
         setPhase("done");
@@ -132,13 +197,17 @@ function Recorder({ spec }: { spec: RecorderSpec }) {
       setSeconds(0);
       setBytes(0);
       next.start(1000);
-      setLive(opened.stream);
       setPhase("recording");
     } catch (reason) {
       release();
       setPhase("idle");
       setError(describe(reason));
     }
+  };
+
+  const stop = () => {
+    recorder.current?.stop();
+    setPhase("saving");
   };
 
   const pause = () => {
@@ -154,7 +223,8 @@ function Recorder({ spec }: { spec: RecorderSpec }) {
   };
 
   const active = phase === "recording" || phase === "paused";
-  const locked = active || phase === "starting";
+  const waiting = phase === "starting" || phase === "saving";
+  const locked = active || waiting;
   const media = { display: "block", width: "100%", maxHeight: 420, background: "#000" };
 
   return (
@@ -175,7 +245,7 @@ function Recorder({ spec }: { spec: RecorderSpec }) {
           {error && <FieldError>{error}</FieldError>}
           {active ? (
             <>
-              <button type="button" className="button button-primary button-block" onClick={() => recorder.current?.stop()}>
+              <button type="button" className="button button-primary button-block" onClick={stop}>
                 Stop recording
               </button>
               <button type="button" className="button button-ghost button-block" onClick={pause}>
@@ -183,8 +253,8 @@ function Recorder({ spec }: { spec: RecorderSpec }) {
               </button>
             </>
           ) : (
-            <button type="button" className="button button-primary button-block" disabled={!supported || phase === "starting"} onClick={() => void start()}>
-              {phase === "starting" ? "Waiting for permission…" : result ? "Record again" : spec.button}
+            <button type="button" className="button button-primary button-block" disabled={!supported || waiting} onClick={() => void start()}>
+              {phase === "starting" ? (live ? "Starting…" : "Waiting for permission…") : phase === "saving" ? "Saving…" : result ? "Record again" : spec.button}
             </button>
           )}
           <p className="settings-footnote">The recording stays in this tab until you save it. This page has no ads and never uploads your recording.</p>
@@ -193,7 +263,7 @@ function Recorder({ spec }: { spec: RecorderSpec }) {
       <div className="settings-card">
         <SettingsHead label={result ? "Your recording" : "Preview"} />
         <p className="settings-note" role="status">
-          {phase === "recording" ? "● Recording" : phase === "paused" ? "Paused" : result ? `Ready: ${result.name}, ${formatBytes(result.size)}` : "Nothing recorded yet."}
+          {phase === "recording" ? "● Recording" : phase === "paused" ? "Paused" : phase === "saving" ? "Saving your recording…" : result ? `Ready: ${result.name}, ${formatBytes(result.size)}` : "Nothing recorded yet."}
         </p>
         {live && spec.kind === "video" && (
           <video

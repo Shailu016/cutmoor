@@ -6,7 +6,7 @@ export const body: ToolBody = {
   sections: [
     {
       heading: "How long it will be",
-      paragraphs: ["Multiply photos by seconds, then take off the fades, because two photos share the screen during each one."],
+      paragraphs: ["Multiply photos by seconds, then take off the fades, because two photos share the screen during each one.", "For a short loop of a few pictures without music, GIF maker is quicker."],
       table: {
         headers: ["Photos", "Seconds each", "Fade", "Total length"],
         rows: [

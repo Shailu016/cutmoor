@@ -55,7 +55,7 @@ export const body: GuideBody = {
       "heading": "Remove it without touching the picture",
       "paragraphs": [
         "The safest way is to cut the data out of the file and leave the picture alone. For JPG, PNG, and WebP, Cutmoor does exactly that: the metadata blocks are removed and every pixel stays as it was, so there is no quality loss.",
-        "Two things are kept on purpose. The colour profile stays, so colours look the same. And for phone photos the orientation number stays, because phones often save a photo sideways and rely on that number to show it upright."
+        "Two things are kept on purpose. The colour profile stays, so colours look the same. And for phone photos the orientation number stays, because phones often save a photo sideways and rely on that number to show it upright. If a photo still arrives on its side, [turn it](/tools/rotate-image) and save it again."
       ],
       "bullets": [
         "Open Remove photo metadata and choose the photo.",
@@ -68,7 +68,7 @@ export const body: GuideBody = {
     {
       "heading": "What stripping does not hide",
       "paragraphs": [
-        "Metadata is only one way a photo gives away a place. A street sign, a shop front, a view from a window, or a reflection can do the same. Blur or black out those details before sharing.",
+        "Metadata is only one way a photo gives away a place. A street sign, a shop front, a view from a window, or a reflection can do the same. [Blur or black out those details](/tools/blur-image) before sharing.",
         "Turning off location for the camera app stops new photos from recording a position, but photos you already took keep theirs until you remove it."
       ]
     }

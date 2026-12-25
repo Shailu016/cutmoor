@@ -4,6 +4,15 @@ import { entry } from "./tool-entry";
 /** The later picture tools. Their titles and page text are in content/tool-pages/image.ts. */
 export const IMAGE_MORE_TOOLS: ToolDef[] = [
   entry("image", "image", {
+    slug: "photo-signature-resizer",
+    name: "Photo and signature resizer",
+    short: "Fit a photo or signature to a form's exact pixels and KB.",
+    icon: "signature",
+    accent: "sky",
+    keywords: ["photo and signature resizer", "signature resize 10 to 20 kb", "photo resize 20 to 50 kb", "resize photo for online form", "ssc signature size", "ibps photo size", "increase photo size in kb"],
+    related: ["compress-image", "resize-image", "passport-photo"],
+  }),
+  entry("image", "image", {
     slug: "image-to-pdf",
     name: "Image to PDF",
     short: "Turn pictures into one PDF.",
@@ -91,7 +100,7 @@ export const IMAGE_MORE_TOOLS: ToolDef[] = [
     icon: "person",
     accent: "sky",
     keywords: ["passport photo maker", "id photo size", "35x45 photo", "2x2 photo print"],
-    related: ["crop-image", "resize-image", "image-filters"],
+    related: ["photo-signature-resizer", "crop-image", "resize-image"],
   }),
   entry("image", "image", {
     slug: "color-picker",

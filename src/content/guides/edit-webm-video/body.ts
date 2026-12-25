@@ -8,13 +8,13 @@ export const body: GuideBody = {
         "You do not have to convert a WebM before you edit it. Each tool below opens a WebM as it is and gives you back an MP4, which phones, chat apps and most editors accept.",
       ],
       bullets: [
-        "Cut the start or the end: Trim video at /tools/trim. Type a start and an end time.",
-        "Cut away the edges: Crop video at /tools/crop-video. Drag the box over the part to keep.",
-        "Change the shape or size, such as upright for a phone: Resize video at /tools/resize.",
-        "Play it backwards, sound included: Reverse video at /tools/reverse-video.",
-        "Take the sound out: Mute video at /tools/mute-video.",
-        "Turn it the right way up: Rotate video at /tools/rotate-video.",
-        "Only change the format: Convert video at /tools/convert.",
+        "Cut the start or the end: [Trim video](/tools/trim). Type a start and an end time.",
+        "Cut away the edges: [Crop video](/tools/crop-video). Drag the box over the part to keep.",
+        "Change the shape or size, such as upright for a phone: [Resize video](/tools/resize).",
+        "Play it backwards, sound included: [Reverse video](/tools/reverse-video).",
+        "Take the sound out: [Mute video](/tools/mute-video).",
+        "Turn it the right way up: [Rotate video](/tools/rotate-video).",
+        "Only change the format: [Convert video](/tools/convert).",
       ],
       callout: "Several changes to make? Trim first. Every later step then has less video to work through.",
     },
@@ -42,6 +42,7 @@ export const body: GuideBody = {
       paragraphs: [
         "A recording made inside a browser, by a screen recorder or a meeting page for example, is usually a WebM that does not say how many pictures a second it holds. Some programs then guess wrong. The video seems to freeze, the progress bar hardly moves, or the length shows as zero.",
         "Our tools had this fault too, until December 2026. They now keep each picture at the moment it was recorded. A 12-second recording at 1280 × 720 went through Trim video in 21 seconds, kept all 342 of its pictures, and the sound stayed in step.",
+        "If nothing is wrong with a recording except its missing length, you do not need to save it again. Repair WebM writes the length back in and leaves the picture alone.",
       ],
     },
     {

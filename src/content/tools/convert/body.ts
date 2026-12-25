@@ -61,7 +61,7 @@ export const body: ToolBody = {
       heading: "Understand quality across the format choices",
       paragraphs: [
         "H.264 MP4, VP8 WebM, GIF, MP3, M4A, and decoded-then-PCM WAV all involve decoding the source. The lossy outputs also encode it again. WAV avoids a new lossy audio compression stage, but it cannot restore detail already lost in a compressed source track.",
-        "For normal video compatibility, MP4 is the safest default. WebM is a delivery choice for the web, not a space-saving alternative at similar quality. GIF trades temporal smoothness, colour depth, resolution, and audio for inline looping. Audio-only formats discard the picture by design.",
+        "For normal video compatibility, MP4 is the safest default. WebM is a delivery choice for the web, not a space-saving alternative at similar quality, and you can [edit a WebM](/guides/edit-webm-video) without converting it first. GIF trades temporal smoothness, colour depth, resolution, and audio for inline looping. Audio-only formats discard the picture by design.",
       ],
       table: {
         headers: ["Source", "Destination", "Quality expectation"],

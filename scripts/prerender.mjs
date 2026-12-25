@@ -197,7 +197,7 @@ const llmsFull = `# ${SITE_INFO.name}: full tool reference
 
 Every tool below runs in the visitor's browser. Files are not uploaded. All tools are free, need no account, and add no watermark.
 
-${fullTools}
+${fullTools.replaceAll("](/", `](${SITE_URL}/`)}
 
 ## Guides
 ${guideLines}

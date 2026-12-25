@@ -10,7 +10,7 @@ export const meta: GuideMeta = {
     "MOV is a container, not a codec. Learn what changes when Cutmoor converts it to MP4, what is chosen automatically, and what to check before sharing.",
   category: "Conversion",
   published: "2026-11-11",
-  modified: "2026-11-30",
+  modified: "2026-12-25",
   readingMinutes: 6,
   tools: ["convert", "compress"],
 };
