@@ -33,7 +33,7 @@ export const body: ToolBody = {
       bullets: [
         "You chose SRT to VTT, but the text already starts with WEBVTT. Pick the other direction.",
         "It is an ASS, SSA or SBV file. Those are different formats, and this page does not read them.",
-        "Accents show up as odd symbols. The file was saved in an older encoding: open it in a text editor, save it as UTF-8 and try again.",
+        "Letters show up as odd symbols. é, ß and € from older Windows programs are read correctly, but old encodings for other alphabets are not: open the file in a text editor, save it as UTF-8 and try again.",
         "Going from VTT to SRT drops colours and positions, because SRT has no place to keep them.",
       ],
     },

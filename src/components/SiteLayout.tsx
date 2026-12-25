@@ -30,6 +30,7 @@ const FOOTER = [
     links: [
       { to: "/tools/compress-image", label: "Compress image" },
       { to: "/tools/resize-image", label: "Resize image" },
+      { to: "/tools/photo-signature-resizer", label: "Photo and signature for forms" },
       { to: "/tools/convert-image", label: "Convert image" },
       { to: "/tools/heic-to-jpg", label: "HEIC to JPG" },
       { to: "/tools/crop-image", label: "Crop image" },
@@ -45,6 +46,7 @@ const FOOTER = [
       { to: "/benchmarks", label: "Benchmarks & methodology" },
       { to: "/guides/compress-video-for-whatsapp", label: "WhatsApp limits" },
       { to: "/guides/social-media-image-sizes", label: "Image sizes" },
+      { to: "/guides/sample-files", label: "Sample files" },
       { to: "/editorial", label: "Editorial policy" },
       { to: "/changelog", label: "Changelog" },
     ],

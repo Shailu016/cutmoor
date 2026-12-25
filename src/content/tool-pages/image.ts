@@ -8,6 +8,31 @@ const LARGE = "Very large results are scaled down to 16 megapixels, the most eve
 const BASE = { inputs: PICTURES, outputs: SAVE, codecs: CANVAS, resolutions: LARGE, metadata: "Camera and location details are not copied into the new picture." };
 
 export const pages: PageGroupText = {
+  "photo-signature-resizer": page({
+    title: "Photo and signature resizer: exact pixels and KB",
+    description: "Resize a photo or signature to the exact pixels and KB your form asks for: IBPS, SSC, UPSC, JEE, NEET, CUET and PAN. Free, and nothing is uploaded.",
+    intro: "Online forms turn away a photo or signature that is a few pixels or a few KB off. Choose your form, add a picture from your phone, and get a JPG with the right shape and a file size between the two limits. It is made on your own device, so your face and your signature are not sent anywhere.",
+    steps: [
+      ["Pick your form", "Choose IBPS, SSC, UPSC, JEE Main, NEET, CUET, or PAN, or type the numbers from any other form. Then say what the picture shows: you, your signature, your thumb print, or a written declaration."],
+      ["Add the picture", "A photo from your phone is fine. Move the box until it holds only the part you need, and turn the picture if it lies on its side."],
+      ["Save the JPG", "Press the button, look at the result, and download it. Grey paper behind a signature is made white for you."],
+    ],
+    faqs: [
+      ["How do I make a photo between 20 and 50 KB?", "Choose IBPS and bank jobs, or choose Another form and type 20 and 50 as the smallest and largest KB. The quality is lowered only as far as needed to get under 50 KB, and a file that is too small is filled up to 20 KB without changing the picture."],
+      ["What is the SSC signature size in pixels?", "The notices give it in centimetres: about 6.0 × 2.0 cm, as a JPG of 10 to 20 KB. At 300 DPI that is 709 × 236 pixels, which is what this tool makes."],
+      ["How do I put three signatures in one picture for UPSC?", "Sign three times on one plain white sheet, one below the other with a gap between them, and photograph them together. UPSC wants all three in a single file."],
+      ["My form is not in the list. Can I still use this?", "Yes. Choose Another form and type the width and height in pixels or centimetres, the DPI, and the smallest and largest KB. The numbers from the last form stay filled in, so you only change what is different."],
+      ["Are my photo and signature uploaded?", "No. Your own browser opens, cuts, and saves the picture. The code of this tool has no way to send a file out."],
+    ],
+    compat: {
+      inputs: ok("JPG", "PNG", "WebP", "HEIC", "AVIF"),
+      outputs: ok("JPG"),
+      codecs: "Saved by the browser as a standard JPG with the DPI written inside.",
+      resolutions: "Any size from 16 to 4000 pixels on each side. The result always has the exact size of your form.",
+      metadata: "Location, date, and camera details are not copied into the new picture.",
+      limitations: ["This tool sets the size, the shape, and the paper colour. It does not remove the background behind a person or judge if a photo will be accepted."],
+    },
+  }),
   "image-to-pdf": page({
     title: "Image to PDF converter: JPG and PNG, no upload",
     description: "Turn JPG, PNG or HEIC pictures into one PDF. Set the order, page size and margin. Made in your browser, so your photos are never uploaded.",

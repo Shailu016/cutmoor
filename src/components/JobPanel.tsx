@@ -14,7 +14,7 @@ const MIN_PROGRESS_FOR_ESTIMATE = 0.005;
 
 function previewKind(name: string): PreviewKind {
   const ext = name.split(".").pop()?.toLowerCase() ?? "";
-  if (["mp4", "webm", "mov", "m4v", "ogv"].includes(ext)) return "video";
+  if (["mp4", "webm", "mkv", "mov", "m4v", "ogv"].includes(ext)) return "video";
   if (["mp3", "wav", "m4a", "ogg", "opus", "aac"].includes(ext)) return "audio";
   if (["png", "jpg", "jpeg", "webp", "gif"].includes(ext)) return "image";
   return null;
@@ -31,11 +31,14 @@ export function JobPanel({
   idleHint,
   noEncoder,
   cut,
+  largerHint,
 }: {
   job: MediaJob;
   idleHint: string;
   noEncoder?: boolean;
   cut?: { keptSeconds: number; totalSeconds: number };
+  /** What to say when the result is larger, for a tool whose purpose is not a smaller file. */
+  largerHint?: string;
 }) {
   const { phase, progress, result, error, logs, file, meta, previewUrl, startedAt, wasCancelled, cancel, clear, status, outputBytes } = job;
   const loadingEncoder = phase === "working" && progress === 0 && !status;
@@ -204,6 +207,7 @@ export function JobPanel({
                 processMs={result.processMs}
                 engineLoadMs={result.engineLoadMs}
                 cut={cut}
+                largerHint={largerHint}
               />
             )}
             {result.note && <p className="job-note">{result.note}</p>}

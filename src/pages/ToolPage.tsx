@@ -1,4 +1,4 @@
-import { lazy, Suspense, useEffect, useState } from "react";
+import { lazy, Suspense, useEffect, useMemo, useState } from "react";
 import { useParams } from "react-router-dom";
 import { Link } from "../components/Link";
 import { ArrowRight, ChevronRight, Lock, ShieldCheck, Zap } from "lucide-react";
@@ -24,6 +24,7 @@ import { guidesForTool } from "../content/guide-helpers";
 import { GUIDES } from "../content/guides";
 import { usePageText } from "../content/tool-pages";
 import { MEASURED } from "../content/measured";
+import { linkTools } from "../lib/rich-text";
 import { isMinorTool } from "../lib/tool-tiers";
 import { toolBySlug, TOOL_CATEGORIES, type ToolDef } from "../lib/tools";
 import { NotFoundPage } from "./NotFoundPage";
@@ -63,6 +64,7 @@ export function ToolPage() {
   const tool = toolBySlug(slug);
   const { body, status: articleStatus } = useToolArticle(slug);
   const textReady = usePageText(slug);
+  const sections = useMemo(() => linkTools(body?.sections ?? [], slug), [body, slug]);
 
   if (!tool) return <NotFoundPage />;
 
@@ -161,7 +163,7 @@ export function ToolPage() {
               <h2 id="tool-guide-title">{body.title}</h2>
               <p>{body.intro}</p>
             </header>
-            {body.sections.map((section) => (
+            {sections.map((section) => (
               <ContentSection key={section.heading} section={section} />
             ))}
           </section>

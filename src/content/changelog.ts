@@ -16,6 +16,31 @@ export interface ChangelogEntry {
 /** Selected verified milestones. Older changes may not be listed. */
 export const CHANGELOG: ChangelogEntry[] = [
   {
+    date: "2026-12-25",
+    title: "Three new tools and 37 test files",
+    summary:
+      "Photos and signatures for application forms, browser recordings that have lost their length, a test of what your browser can play, and a set of awkward files to try things on.",
+    added: [
+      "Photo and signature resizer: exact pixels and a file size between two limits, for exam and job forms.",
+      "Repair WebM: gives a browser recording its length and index back without saving the picture again.",
+      "Browser codec test: what your browser can play, make, and record.",
+      "37 small sample files, each with one thing that trips up uploads, players, or converters.",
+      "Convert subtitles reads UTF-16 and older Western European Windows files, not only UTF-8.",
+    ],
+    changed: ["Tools and guides mentioned in an article are now links."],
+    fixed: [
+      "Recordings from the screen, webcam, and voice recorders could come out without a length, so players would not jump ahead. The length and an index are now written when you press Stop.",
+      "In Firefox, a screen or camera recording without sound was never saved. It is now.",
+      "In Chrome and Edge on a computer, the first video recording could stand still for up to a second near the start. It now runs smoothly from the first moment.",
+    ],
+    links: [
+      { to: "/tools/photo-signature-resizer", label: "Photo and signature resizer" },
+      { to: "/tools/fix-webm", label: "Repair WebM" },
+      { to: "/tools/codec-test", label: "Browser codec test" },
+      { to: "/guides/sample-files", label: "Sample files" },
+    ],
+  },
+  {
     date: "2026-12-17",
     title: "AVIF to JPG has its own page again",
     summary:

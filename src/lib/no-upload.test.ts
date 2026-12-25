@@ -1,7 +1,7 @@
 import { describe, expect, it } from "vitest";
 
 /** The later tools read a visitor's own files, so their code may not contain any way of sending data out. */
-const sources = import.meta.glob<string>(["../tools/{kit,more,audio}/*.{ts,tsx}", "./*-more-args.ts", "./zip.ts", "./pdf.ts", "./ico.ts"], {
+const sources = import.meta.glob<string>(["../tools/{kit,more,audio}/*.{ts,tsx}", "./*-more-args.ts", "./zip.ts", "./pdf.ts", "./ico.ts", "./form-photo.ts", "./recording-fix.ts", "./codec-test.ts"], {
   query: "?raw",
   import: "default",
   eager: true,

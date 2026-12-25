@@ -133,7 +133,7 @@ export const body: ToolBody = {
     {
       question: "When should I use Quality mode instead of Target size?",
       answer:
-        "Use Quality mode when there is no hard byte limit and you want predictable control over compression. Target size is better for forms and uploads with a strict ceiling.",
+        "Use Quality mode when there is no hard byte limit and you want predictable control over compression. Target size is better for forms and uploads with a strict ceiling. Exam forms that also set a smallest size and exact pixels have their own tool, Photo and signature resizer.",
     },
     {
       question: "Why did the tool reduce the image dimensions?",

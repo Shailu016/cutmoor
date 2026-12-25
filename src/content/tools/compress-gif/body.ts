@@ -32,7 +32,7 @@ export const body: ToolBody = {
     {
       heading: "When a smaller GIF is the wrong goal",
       paragraphs: [
-        "Ask whether it has to be a GIF at all. The same six seconds saved as an MP4 took 169 KB, less than Tiny, at the full 720 pixels and with all the colours. WhatsApp, Discord, Slack, X and most websites take an MP4. Use a GIF for email, and for places that accept only pictures.",
+        "Ask whether it has to be a GIF at all. The same six seconds saved as an MP4 took 169 KB, less than Tiny, at the full 720 pixels and with all the colours. WhatsApp, [Discord](/guides/compress-video-for-discord), Slack, X and most websites take an MP4. Use a GIF for email, and for places that accept only pictures.",
       ],
     },
   ],

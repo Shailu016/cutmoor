@@ -94,7 +94,7 @@ export const body: GuideBody = {
       ],
       bullets: [
         "Use VTT for web video players and most websites.",
-        "Use SRT for YouTube uploads, desktop editors, and older players. If you need to go from one to the other, the subtitle converter on this site does it.",
+        "Use SRT for YouTube uploads, desktop editors, and older players. If you need to go from one to the other, [the subtitle converter](/tools/captions) on this site does it.",
         "Burn in captions for short vertical videos, where viewers watch without sound and the platform's own caption styling would be missing or inconsistent. Fonts, colours, position and animation only apply to burned-in captions; SRT and VTT carry the text and timing, including the words-per-caption split.",
       ],
     },

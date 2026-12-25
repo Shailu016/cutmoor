@@ -65,6 +65,10 @@ jobs:
             *) echo "::error::VITE_FFMPEG_BASE_URL does not point at @ffmpeg/core@${installed}. Update it in this workflow."; exit 1 ;;
           esac
 
+      # Kept from before the deploy, so the last step can tell which pages changed.
+      - name: Save the live sitemap
+        run: curl -fsS --max-time 20 https://cutmoor.com/sitemap.xml -o "$RUNNER_TEMP/previous-sitemap.xml" || echo "The live sitemap could not be read."
+
       - name: Deploy
         env:
           CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
@@ -79,3 +83,8 @@ jobs:
           --branch master
           --commit-hash "$GITHUB_SHA"
           --commit-message "${COMMIT_MESSAGE%%$'\n'*}"
+
+      # Tells Bing and the other IndexNow engines which pages changed. It can never fail a deploy.
+      - name: Tell search engines what changed
+        continue-on-error: true
+        run: node scripts/indexnow.mjs --before "$RUNNER_TEMP/previous-sitemap.xml"

@@ -3,7 +3,10 @@ import { toolFaqs } from "../content/tool-content";
 import { GUIDES } from "../content/guides";
 import { GUIDE_SOURCES } from "../content/guide-sources";
 import { SITE_PAGES } from "../content/site-pages";
-import { TOOL_CATEGORIES, TOOLS, toolsInCategory } from "./tools";
+import type { GuideBody, GuideMeta } from "../content/types";
+import { splitLinks } from "./rich-text";
+import { slugify } from "./slug";
+import { TOOL_CATEGORIES, TOOLS, toolsInCategory, type ToolDef } from "./tools";
 import { isMinorTool } from "./tool-tiers";
 
 export const SITE = {
@@ -19,6 +22,8 @@ export const SITE = {
   themeColor: "#0b0f17",
   ogImage: "/og-image-2.png",
   ogImageAlt: "Cutmoor — edit video and photos in your browser, never upload a thing",
+  /** Cutmoor's own listings on other sites, so search engines can tell they describe the same thing. */
+  profiles: ["https://viberank.dev/apps/Cutmoor", "https://www.saashub.com/cutmoor"],
 };
 
 export type PageType = "website" | "article";
@@ -69,7 +74,7 @@ const changelog: PageMeta = {
   description:
     "User-facing changes to Cutmoor tools, supported formats, limits, privacy behavior, and editorial guidance.",
   path: "/changelog",
-  modified: "2026-12-14",
+  modified: "2026-12-25",
 };
 
 const notFound: PageMeta = {
@@ -78,6 +83,22 @@ const notFound: PageMeta = {
   path: "/404",
   noindex: true,
   nofollow: true,
+};
+
+/** Tool pages written or rewritten after 14 December 2026, the day the guides on all the main tool pages were last redone. */
+const TOOL_CHANGED: Record<string, string> = {
+  "avif-to-jpg": "2026-12-17",
+  "photo-signature-resizer": "2026-12-25",
+  "fix-webm": "2026-12-25",
+  "codec-test": "2026-12-25",
+  "compress-image": "2026-12-25",
+  captions: "2026-12-25",
+  "gif-maker": "2026-12-25",
+  "slideshow-maker": "2026-12-25",
+  "audio-cutter": "2026-12-25",
+  "add-audio-to-video": "2026-12-25",
+  convert: "2026-12-25",
+  "compress-gif": "2026-12-25",
 };
 
 // Read on use: the later tools get their title and description when their page text loads.
@@ -90,8 +111,7 @@ const toolPages: PageMeta[] = TOOLS.map((tool) => ({
   },
   path: `/tools/${tool.slug}`,
   noindex: isMinorTool(tool.slug) || undefined,
-  // The day the guides and measured results on the main tool pages were last rewritten.
-  modified: isMinorTool(tool.slug) ? undefined : "2026-12-14",
+  modified: isMinorTool(tool.slug) ? undefined : (TOOL_CHANGED[tool.slug] ?? "2026-12-14"),
 }));
 
 const MAIN_TOOLS = TOOLS.filter((tool) => !isMinorTool(tool.slug));
@@ -170,6 +190,7 @@ export function organizationJsonLd() {
     slogan: SITE.tagline,
     description: SITE.description,
     logo: { "@type": "ImageObject", url: absoluteUrl("/icon-512.png"), width: 512, height: 512 },
+    sameAs: SITE.profiles,
   };
 }
 
@@ -266,6 +287,42 @@ export function articleJsonLd(guide: {
   };
 }
 
+/** The files a guide gives away, as a data set, so that Google Dataset Search can list them. */
+function datasetJsonLd(guide: GuideMeta, body: GuideBody): Record<string, unknown> | undefined {
+  const url = canonicalFor(`/guides/${guide.slug}`);
+  const files = body.sections
+    .flatMap((section) => section.table?.rows ?? [])
+    .flatMap(([file, inside]) => {
+      const [link] = splitLinks(file);
+      if (typeof link !== "object" || !link.href.startsWith("/samples/")) return [];
+      return [{ "@type": "DataDownload", name: link.label, description: inside, contentUrl: absoluteUrl(link.href), encodingFormat: link.label.split(".").pop()!.toUpperCase() }];
+    });
+  if (!files.length) return undefined;
+  return {
+    "@type": "Dataset",
+    "@id": `${url}#files`,
+    name: guide.title,
+    description: guide.description,
+    url,
+    // The section that says what people may do with the files.
+    license: `${url}#${slugify(body.sections[0].heading)}`,
+    isAccessibleForFree: true,
+    creator: { "@id": `${SITE.url}/#organization` },
+    datePublished: guide.published,
+    dateModified: guide.modified,
+    distribution: files,
+  };
+}
+
+/** What a tool needs from the browser, by the engine it really runs on. */
+export function browserRequirements(tool: Pick<ToolDef, "slug" | "kind" | "pages">): string {
+  if (tool.pages === "record") return "Requires JavaScript, the MediaRecorder API, and your permission to use the screen, camera, or microphone.";
+  if (["captions", "fix-webm", "codec-test"].includes(tool.slug)) return "Requires JavaScript.";
+  if (tool.kind === "image") return "Requires JavaScript and the Canvas API.";
+  if (["compress", "reverse-video", "auto-captions"].includes(tool.slug)) return "Requires JavaScript and WebAssembly. Uses WebCodecs, where the browser has it, to work faster.";
+  return "Requires JavaScript and WebAssembly.";
+}
+
 export function jsonLdForPath(pathname: string): Record<string, unknown> {
   const path = normalizePath(pathname);
   const graph: Record<string, unknown>[] = [organizationJsonLd(), websiteJsonLd()];
@@ -316,9 +373,9 @@ export function jsonLdForPath(pathname: string): Record<string, unknown> {
         description: tool.description,
         alternateName: tool.name,
         applicationCategory: "MultimediaApplication",
-        applicationSubCategory: tool.kind === "video" ? "Video editing tool" : tool.kind === "audio" ? "Audio editing tool" : "Image editing tool",
+        applicationSubCategory: tool.slug === "codec-test" ? "Browser test" : tool.kind === "video" ? "Video editing tool" : tool.kind === "audio" ? "Audio editing tool" : "Image editing tool",
         operatingSystem: "Any modern browser",
-        browserRequirements: "Requires JavaScript, WebCodecs for native routes, and WebAssembly for FFmpeg fallback routes.",
+        browserRequirements: browserRequirements(tool),
         isAccessibleForFree: true,
         inLanguage: "en",
         keywords: tool.keywords.join(", "),
@@ -336,6 +393,7 @@ export function jsonLdForPath(pathname: string): Record<string, unknown> {
         name: tool.title,
         description: tool.description,
         inLanguage: "en",
+        dateModified: metaForPath(path).modified,
         isPartOf: { "@id": `${SITE.url}/#website` },
         about: { "@id": `${canonicalFor(path)}#app` },
         mainEntity: { "@id": `${canonicalFor(path)}#app` },
@@ -404,8 +462,10 @@ export function jsonLdForPath(pathname: string): Record<string, unknown> {
           { name: guide.title, path: `/guides/${guide.slug}` },
         ]),
       );
-      const faqs = getGuideBody(guide.slug)?.faqs ?? [];
-      if (faqs.length) graph.push(faqJsonLd(faqs));
+      const body = getGuideBody(guide.slug);
+      const files = body && datasetJsonLd(guide, body);
+      if (files) graph.push(files);
+      if (body?.faqs.length) graph.push(faqJsonLd(body.faqs));
     }
   }
 

@@ -77,7 +77,10 @@ export interface ToolDef {
     | "camera"
     | "mic"
     | "audio-join"
-    | "silence";
+    | "silence"
+    | "signature"
+    | "repair"
+    | "codec-test";
   accent: string;
   keywords: string[];
   steps: { name: string; text: string }[];
@@ -371,7 +374,7 @@ export const TOOLS: ToolDef[] = [
       {
         question: "Why do my subtitles show the wrong characters?",
         answer:
-          "The file is probably not UTF-8. Re-save it as UTF-8 in a text editor, then convert again. Cutmoor reads the text as UTF-8 in the browser.",
+          "The file is in an old encoding for another alphabet, such as Cyrillic or Arabic. Save it as UTF-8 in a text editor, then convert it again. Cutmoor reads UTF-8, UTF-16, and the Western European encoding of older Windows programs by itself.",
       },
       {
         question: "How do I shift subtitles?",
@@ -870,14 +873,14 @@ export const TOOL_CATEGORIES: ToolCategory[] = [
   { id: "video-compress", kind: "video", label: "Compress and cut", title: "Shrink, crop, and cut footage", slugs: ["compress", "resize", "trim", "crop-video"] },
   { id: "video-edit", kind: "video", label: "Edit", title: "Edit a clip", slugs: ["rotate-video", "video-speed", "reverse-video", "loop-video", "mute-video", "merge-videos", "watermark-video", "add-audio-to-video", "slideshow-maker"] },
   { id: "video-look", kind: "video", label: "Picture and timing", title: "Change what is on screen", slugs: ["add-text-to-video", "video-filters", "fade-video", "blur-video", "video-volume", "change-fps", "freeze-frame", "side-by-side-video", "picture-in-picture"] },
-  { id: "video-convert", kind: "video", label: "Convert and extract", title: "Change the format or take a part out", slugs: ["convert", "gif-to-mp4", "compress-gif", "resize-gif", "audio", "frame", "video-to-frames"] },
+  { id: "video-convert", kind: "video", label: "Convert and extract", title: "Change the format or take a part out", slugs: ["convert", "gif-to-mp4", "compress-gif", "resize-gif", "audio", "frame", "video-to-frames", "fix-webm", "codec-test"] },
   { id: "video-gif", kind: "video", label: "GIF and animation", title: "Make and edit animated pictures", slugs: ["gif-maker", "crop-gif", "rotate-gif", "reverse-gif", "gif-speed", "gif-text", "gif-to-frames", "animated-webp", "apng-converter"] },
   { id: "video-record", kind: "video", label: "Record", title: "Record your screen or camera", slugs: ["screen-recorder", "webcam-recorder"] },
   { id: "video-captions", kind: "video", label: "Captions", title: "Captions and subtitles", slugs: ["auto-captions", "captions"] },
   { id: "audio-edit", kind: "audio", label: "Cut and edit", title: "Cut, join, and tidy sound", slugs: ["audio-cutter", "join-audio", "remove-silence", "reverse-audio"] },
   { id: "audio-record", kind: "audio", label: "Record", title: "Record from your microphone", slugs: ["voice-recorder"] },
   { id: "audio-sound", kind: "audio", label: "Volume, speed, and format", title: "Change how it sounds, or its format", slugs: ["audio-converter", "compress-audio", "change-volume", "audio-speed", "change-pitch"] },
-  { id: "image-size", kind: "image", label: "Resize and edit", title: "Resize, crop, and turn pictures", slugs: ["compress-image", "resize-image", "crop-image", "rotate-image", "round-corners", "image-filters"] },
+  { id: "image-size", kind: "image", label: "Resize and edit", title: "Resize, crop, and turn pictures", slugs: ["compress-image", "resize-image", "photo-signature-resizer", "crop-image", "rotate-image", "round-corners", "image-filters"] },
   { id: "image-convert", kind: "image", label: "Convert", title: "Fix the file format", slugs: ["convert-image", "heic-to-jpg", "avif-to-jpg", "image-to-pdf", "favicon-generator", "image-to-base64", "color-picker"] },
   { id: "image-create", kind: "image", label: "Create", title: "Make something from your pictures", slugs: ["collage-maker", "combine-images", "meme-maker", "add-text-to-photo", "split-image-for-instagram", "passport-photo"] },
   { id: "image-privacy", kind: "image", label: "Privacy and marks", title: "Hide details and add your mark", slugs: ["remove-photo-metadata", "blur-image", "watermark-image"] },

@@ -58,7 +58,7 @@ export const body: GuideBody = {
     {
       heading: "Manual conversion, step by step",
       paragraphs: [
-        "A correct conversion is more than search and replace. Work through this order:",
+        "Convert subtitles writes the header, changes the timestamps, and saves the file as UTF-8. By hand, a correct conversion is more than search and replace. Work through this order:",
       ],
       bullets: [
         "Open the SRT in a plain-text editor, not a word processor.",

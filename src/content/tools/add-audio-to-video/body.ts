@@ -24,7 +24,7 @@ export const body: ToolBody = {
     {
       heading: "When the lengths do not match",
       paragraphs: [
-        "The video always keeps its length. A longer song is cut off at the end of the video. A shorter one starts again from the beginning when Repeat is ticked, or leaves silence when it is not.",
+        "The video always keeps its length. A longer song is cut off at the end of the video. A shorter one starts again from the beginning when Repeat is ticked, or leaves silence when it is not. To make the video fit the song instead, use Change video speed first.",
         "We put a 9-second track under our 6-second sample. Replace and Mix both gave a video of exactly 6 seconds, and each took about 13 seconds to make.",
       ],
     },

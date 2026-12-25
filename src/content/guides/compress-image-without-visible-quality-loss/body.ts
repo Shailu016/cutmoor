@@ -38,7 +38,7 @@ export const body: GuideBody = {
         "PNG is lossless, so the quality slider does not apply. A PNG can only reach a target by reducing dimensions or by using a palette. For photographs, converting to JPG or WebP is usually the better move.",
       ],
       bullets: [
-        "A 200 KB target is comfortable for a 1080 px photo.",
+        "A 200 KB target is comfortable for a 1080 px photo. If a form sets the pixels as well as the KB, use Photo and signature resizer.",
         "A 50 KB target at full resolution will show damage; reduce dimensions first.",
         "A 1 MB target is generous for a web hero image and usually easy to hit.",
         "If the result is still over target, the tool should say so, not silently label it as success.",

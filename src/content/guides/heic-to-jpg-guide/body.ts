@@ -20,7 +20,7 @@ export const body: GuideBody = {
       bullets: [
         "Windows may need the HEIF Image Extensions package, and even then app support varies.",
         "Android support depends on the manufacturer and the app, not just the OS version.",
-        "Many job portals, government forms, and email clients still accept only JPG or PNG.",
+        "Many job portals, government forms, and email clients still accept only JPG or PNG. If a form also sets the pixels and the KB, use Photo and signature resizer.",
         "Social platforms often accept HEIC from the iPhone app but reject it from a desktop browser.",
       ],
     },
@@ -58,7 +58,7 @@ export const body: GuideBody = {
     {
       heading: "Metadata, GPS, and orientation",
       paragraphs: [
-        "HEIC files can carry EXIF metadata including GPS coordinates, camera model, lens, exposure, and capture time. A canvas-based conversion redraws the image and re-encodes it, so most of that metadata is not copied. That is usually good for privacy: sharing a photo of your home should not also share its coordinates.",
+        "HEIC files can carry EXIF metadata including GPS coordinates, camera model, lens, exposure, and capture time. A canvas-based conversion redraws the image and re-encodes it, so most of that metadata is not copied. That is usually good for privacy: sharing a photo of your home should not also share its coordinates. For photos that are JPG, PNG, or WebP already, see [how to remove the location](/guides/remove-location-data-from-photos).",
         "Orientation is handled differently. The decoder applies the stored rotation to the pixels, so the JPG appears upright even though the metadata is gone. This is the correct behaviour; a file that relied on an orientation tag and then lost the tag would appear sideways.",
         "If you need to preserve metadata for an archive, do not use a quick web converter. Use an editor or a command-line tool that copies EXIF deliberately, and check the result before deleting the original.",
       ],
@@ -72,7 +72,7 @@ export const body: GuideBody = {
         "Live Photos contain a still image and a short video. Export the still as a separate JPEG from Photos.",
         "Burst photos are a group of images; select the frame you want and export it individually.",
         "Some 10-bit HDR or ProRAW-adjacent files use profiles that a browser decoder may not handle.",
-        "A file with a .heic extension can actually be AVIF or another ISO media format. Check the file header if a converter rejects it.",
+        "A file with a .heic extension can actually be [AVIF](/tools/avif-to-jpg) or another ISO media format. Check the file header if a converter rejects it.",
         "If the browser runs out of memory, close other tabs and try one photo at a time.",
       ],
       callout:

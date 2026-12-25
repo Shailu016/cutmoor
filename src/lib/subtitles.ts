@@ -27,6 +27,25 @@ const TIMING_LINE = new RegExp(
   String.raw`^(\s*)${TIMESTAMP_SOURCE}(\s+-->\s+)${TIMESTAMP_SOURCE}(.*)$`,
 );
 
+/**
+ * The text of a subtitle file. Most are UTF-8. Older Windows programs saved UTF-16, or one byte for each Western
+ * European letter (Windows-1252), which turns é and € into question marks when it is read as UTF-8.
+ */
+export function decodeSubtitles(bytes: ArrayBuffer): string {
+  const [first, second] = new Uint8Array(bytes);
+  if (first === 0xff && second === 0xfe) return new TextDecoder("utf-16le").decode(bytes);
+  if (first === 0xfe && second === 0xff) return new TextDecoder("utf-16be").decode(bytes);
+  try {
+    return new TextDecoder("utf-8", { fatal: true }).decode(bytes);
+  } catch {
+    // Not clean UTF-8. If most of the special letters are readable all the same, it is UTF-8 with a little damage.
+    const text = new TextDecoder().decode(bytes);
+    const broken = text.match(/\uFFFD/g)?.length ?? 0;
+    const readable = text.match(/[^\0-\x7F\uFFFD]/g)?.length ?? 0;
+    return readable > broken ? text : new TextDecoder("windows-1252").decode(bytes);
+  }
+}
+
 function normalizeNewlines(input: string): string {
   return input.replace(/\r\n?/g, "\n");
 }

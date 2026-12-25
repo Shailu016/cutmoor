@@ -13,7 +13,7 @@ import type { ImageJob } from "../hooks/useImageJob";
  * a fixed height, an always-present 16:9 screen, and a detail area that scrolls
  * inside itself, so no state can move the page.
  */
-export function ImageJobPanel({ job, idleHint }: { job: ImageJob; idleHint: string }) {
+export function ImageJobPanel({ job, idleHint, largerHint }: { job: ImageJob; idleHint: string; largerHint?: string }) {
   const { phase, progress, result, error, file, meta, sourcePreview, loadingNote, startedAt, wasCancelled, cancel, clear } = job;
   const percent = Math.round(progress * 100);
   const elapsed = useElapsed(startedAt, phase === "working");
@@ -166,6 +166,7 @@ export function ImageJobPanel({ job, idleHint }: { job: ImageJob; idleHint: stri
                 original={{ name: file.name, bytes: file.size, format: sourceLabel(meta.kind), detail: `${meta.width}×${meta.height}` }}
                 processed={{ name: result.name, bytes: result.size, format: sourceLabel(result.format), detail: `${result.width}×${result.height}` }}
                 processMs={result.processMs}
+                largerHint={largerHint}
               />
             )}
             {result.note && <p className="job-note">{result.note}</p>}

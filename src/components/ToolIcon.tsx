@@ -25,6 +25,8 @@ import {
   Merge,
   Mic,
   Monitor,
+  MonitorCheck,
+  Signature,
   Video,
   Minimize2,
   Music,
@@ -44,6 +46,7 @@ import {
   TimerReset,
   Volume2,
   VolumeX,
+  Wrench,
 } from "lucide-react";
 import type { ToolDef } from "../lib/tools";
 
@@ -98,6 +101,9 @@ const ICONS = {
   screen: Monitor,
   camera: Video,
   mic: Mic,
+  signature: Signature,
+  repair: Wrench,
+  "codec-test": MonitorCheck,
 };
 
 export function ToolIcon({ icon, size = 20 }: { icon: ToolDef["icon"]; size?: number }) {

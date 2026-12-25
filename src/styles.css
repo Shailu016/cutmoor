@@ -1865,7 +1865,7 @@ code {
 .article-layout {
   display: grid;
   grid-template-columns: minmax(0, 760px) 280px;
-  gap: var(--space-8);
+  column-gap: var(--space-8);
   align-items: start;
 }
 
@@ -1970,7 +1970,7 @@ code {
   white-space: nowrap;
 }
 
-.table-wrap tbody tr:last-child td {
+.table-wrap tbody tr:last-child > * {
   border-bottom: 0;
 }
 
@@ -2063,6 +2063,7 @@ code {
 }
 
 .article-aside {
+  grid-area: 1 / 2 / span 2;
   position: sticky;
   top: calc(var(--header-h) + var(--space-4));
   display: flex;
@@ -3148,6 +3149,12 @@ h4 {
   color: var(--accent);
 }
 
+/* Links in running text are underlined, so they can be told apart without seeing the colour. */
+.article-section a:not([class]) {
+  text-decoration: underline;
+  text-underline-offset: 3px;
+}
+
 .article-aside {
   border-left-color: var(--line);
 }
@@ -3256,6 +3263,10 @@ h4 {
   .legal-layout {
     grid-template-columns: 1fr;
   }
+
+  .article-aside {
+    grid-area: auto;
+  }
 }
 
 @media (max-width: 640px) {
@@ -3350,7 +3361,6 @@ h4 {
 
   .article-aside {
     position: static;
-    order: -1;
     flex-direction: row;
     flex-wrap: wrap;
     gap: 12px;
