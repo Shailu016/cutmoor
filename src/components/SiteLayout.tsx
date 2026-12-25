@@ -351,7 +351,8 @@ export function SiteLayout() {
           <div className="footer-copy">
             <span>© 2026 Cutmoor. Free to use — no account, no upload.</span>
             <span className="footer-maker">
-              Also by the maker: <a href="https://popuploom.com">PopupLoom</a>, a free popup builder.
+              Also by the maker: <a href="https://popuploom.com">PopupLoom</a>, a free popup builder, and{" "}
+              <a href="https://takehomesums.pages.dev/">Take Home Sums</a>, take-home pay calculators.
             </span>
           </div>
           <div className="footer-legal">
